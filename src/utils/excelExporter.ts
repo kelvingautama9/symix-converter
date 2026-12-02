@@ -2612,10 +2612,10 @@ export function buildSalesOrderWorksheet(
     orderMonthHeaderRow[labelColIdx] = 'PERIODE BULAN (TGL INPUT PO)';
     orderMonthHeaderRow[getColIdx(colQtyPcs)] = 'Total Order (pcs)';
     orderMonthHeaderRow[getColIdx(colQtyKg)] = 'Total Order (kg)';
-    orderMonthHeaderRow[getColIdx(colPlanPcs)] = 'K200 Murni (pcs)';
-    orderMonthHeaderRow[getColIdx(colPlanKg)] = 'K200 Murni (kg)';
-    orderMonthHeaderRow[getColIdx(colDelivPcs)] = 'K275 Murni (pcs)';
-    orderMonthHeaderRow[getColIdx(colDelivKg)] = 'K275 Murni (kg)';
+    orderMonthHeaderRow[getColIdx(colPlanPcs)] = 'K200 Only (pcs)';
+    orderMonthHeaderRow[getColIdx(colPlanKg)] = 'K200 Only (kg)';
+    orderMonthHeaderRow[getColIdx(colDelivPcs)] = 'K275 Only (pcs)';
+    orderMonthHeaderRow[getColIdx(colDelivKg)] = 'K275 Only (kg)';
     orderMonthHeaderRow[getColIdx(colSisaOsPcs)] = 'Kombinasi K200+K275 (pcs)';
     orderMonthHeaderRow[getColIdx(colSisaOsKg)] = 'Kombinasi K200+K275 (kg)';
     orderMonthHeaderRow[getColIdx(colOtherPcs)] = 'Lainnya (pcs)';
@@ -2700,17 +2700,17 @@ export function buildSalesOrderWorksheet(
     // 4B. Akumulasi Realisasi Kiriman Tiap Bulan (Acuan Tanggal Cetak Surat Jalan)
     sheetData.push([]);
     const delivMonthTitleRow: any[] = Array(totalCols).fill('');
-    delivMonthTitleRow[labelColIdx] = 'AKUMULASI REALISASI KIRIM TIAP BULAN (ACUAN TANGGAL CETAK SURAT JALAN)';
+    delivMonthTitleRow[labelColIdx] = 'AKUMULASI REALISASI KIRIM TIAP BULAN (BASE ON SJ)';
     sheetData.push(delivMonthTitleRow);
 
     const delivMonthHeaderRow: any[] = Array(totalCols).fill('');
     delivMonthHeaderRow[labelColIdx] = 'PERIODE BULAN (TGL CETAK SJ)';
     delivMonthHeaderRow[getColIdx(colQtyPcs)] = 'Total Kirim (pcs)';
     delivMonthHeaderRow[getColIdx(colQtyKg)] = 'Total Kirim (kg)';
-    delivMonthHeaderRow[getColIdx(colPlanPcs)] = 'K200 Murni (pcs)';
-    delivMonthHeaderRow[getColIdx(colPlanKg)] = 'K200 Murni (kg)';
-    delivMonthHeaderRow[getColIdx(colDelivPcs)] = 'K275 Murni (pcs)';
-    delivMonthHeaderRow[getColIdx(colDelivKg)] = 'K275 Murni (kg)';
+    delivMonthHeaderRow[getColIdx(colPlanPcs)] = 'K200 Only (pcs)';
+    delivMonthHeaderRow[getColIdx(colPlanKg)] = 'K200 Only (kg)';
+    delivMonthHeaderRow[getColIdx(colDelivPcs)] = 'K275 Only (pcs)';
+    delivMonthHeaderRow[getColIdx(colDelivKg)] = 'K275 Only (kg)';
     delivMonthHeaderRow[getColIdx(colSisaOsPcs)] = 'Kombinasi K200+K275 (pcs)';
     delivMonthHeaderRow[getColIdx(colSisaOsKg)] = 'Kombinasi K200+K275 (kg)';
     delivMonthHeaderRow[getColIdx(colOtherPcs)] = 'Lainnya (pcs)';

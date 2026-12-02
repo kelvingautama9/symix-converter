@@ -846,9 +846,9 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
         isK200 && isK275
           ? 'Kombinasi K200+K275'
           : isK200
-          ? 'K200 Murni'
+          ? 'K200 Only'
           : isK275
-          ? 'K275 Murni'
+          ? 'K275 Only'
           : 'Lainnya';
       const custName = resolveCustomerInfo(po.Artikel || '', po.customerName).customerName || '-';
       const poId = po.id || `po_rec_${idx + 1}`;
@@ -1962,8 +1962,8 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                               Order / Bulan (Tgl Input PO)
                             </th>
                             <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Total (pcs / kg)</th>
-                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K200 Murni</th>
-                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K275 Murni</th>
+                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K200 Only</th>
+                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K275 Only</th>
                             <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Kombinasi K200+K275</th>
                             <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">Lainnya</th>
                           </tr>
@@ -2136,8 +2136,8 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                               Realisasi Kirim / Bulan (Tgl SJ)
                             </th>
                             <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Total (pcs / kg)</th>
-                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K200 Murni</th>
-                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K275 Murni</th>
+                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K200 Only</th>
+                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K275 Only</th>
                             <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Kombinasi K200+K275</th>
                             <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">Lainnya</th>
                           </tr>
