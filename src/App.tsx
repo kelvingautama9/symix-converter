@@ -71,6 +71,22 @@ export default function App() {
   // Active Conversion Mode ('NORMAL' = Mode 1 Rekap Total per PO, 'DETAIL_SJ' = Mode 2 Rekap Detail Kiriman per Surat Jalan, 'SALES_ORDER' = Mode 3 Rekap Sales)
   const [conversionMode, setConversionMode] = useState<ConversionMode>('NORMAL');
   const [salesDeliveryMode, setSalesDeliveryMode] = useState<SalesDeliveryMode>('FALLBACK_DETAIL_SJ');
+  const [salesIncludeMonthlyRecap, setSalesIncludeMonthlyRecap] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('blackeye_sales_monthly_recap');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('blackeye_sales_monthly_recap', String(salesIncludeMonthlyRecap));
+    } catch {
+      // ignore
+    }
+  }, [salesIncludeMonthlyRecap]);
 
   // All converted files state
   const [convertedFiles, setConvertedFiles] = useState<ConvertedFileItem[]>([]);
@@ -360,7 +376,14 @@ export default function App() {
         outputFileName: f.outputFileName,
       }));
       if (conversionMode === 'SALES_ORDER') {
-        await downloadAllSalesOrderAsZip(items, 'ALL', true, salesDeliveryMode);
+        await downloadAllSalesOrderAsZip(
+          items,
+          'ALL',
+          true,
+          salesDeliveryMode,
+          'BLACKEYE_REKAP_SALES_BATCH',
+          salesIncludeMonthlyRecap
+        );
       } else if (conversionMode === 'DETAIL_SJ') {
         await downloadAllDetailSJAsZip(items, 'ALL');
       } else {
@@ -407,7 +430,14 @@ export default function App() {
         outputFileName: f.outputFileName,
       }));
       if (conversionMode === 'SALES_ORDER') {
-        exportCombinedSalesOrderMasterWorkbook(items, salesScope, true, salesDeliveryMode);
+        exportCombinedSalesOrderMasterWorkbook(
+          items,
+          salesScope,
+          true,
+          salesDeliveryMode,
+          'Rekap_Sales_Master_Gabungan',
+          salesIncludeMonthlyRecap
+        );
       } else if (conversionMode === 'DETAIL_SJ') {
         exportCombinedDetailSJMasterWorkbook(items, 'ALL');
       } else {
@@ -666,7 +696,8 @@ export default function App() {
                     'ALL',
                     getSalesOrderExportFileName(currentFileName, 'ALL', true, salesDeliveryMode),
                     true,
-                    salesDeliveryMode
+                    salesDeliveryMode,
+                    salesIncludeMonthlyRecap
                   );
                   setStatusMessage('Berhasil mengekspor format Rekap Sales (.xlsx).');
                 } else if (conversionMode === 'DETAIL_SJ') {
@@ -701,7 +732,14 @@ export default function App() {
                   onOpenAIChat={() => setIsAIChatOpen(true)}
                   onExportSalesOrder={() => {
                     const outName = getSalesOrderExportFileName(currentFileName, 'ALL');
-                    exportSalesOrderToExcel(data, 'ALL', outName);
+                    exportSalesOrderToExcel(
+                      data,
+                      'ALL',
+                      outName,
+                      false,
+                      'FALLBACK_DETAIL_SJ',
+                      salesIncludeMonthlyRecap
+                    );
                     setStatusMessage(`Berhasil mengekspor format Sales: ${outName}`);
                   }}
                   isCopied={isCopied}
@@ -746,6 +784,8 @@ export default function App() {
                 onShareStatus={(msg) => setStatusMessage(msg)}
                 deliveryMode={salesDeliveryMode}
                 onDeliveryModeChange={setSalesDeliveryMode}
+                includeMonthlyRecap={salesIncludeMonthlyRecap}
+                onIncludeMonthlyRecapChange={setSalesIncludeMonthlyRecap}
                 onDownloadMasterCombined={convertedFiles.length > 1 ? handleDownloadMasterCombined : undefined}
                 totalFilesCount={convertedFiles.length}
               />

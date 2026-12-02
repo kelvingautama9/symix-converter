@@ -211,7 +211,8 @@ export async function downloadAllSalesOrderAsZip(
   scope: SalesOrderExportScope = 'ALL',
   sortByPoAsc: boolean = true,
   deliveryMode: SalesDeliveryMode = 'FALLBACK_DETAIL_SJ',
-  zipBaseName: string = 'BLACKEYE_REKAP_SALES_BATCH'
+  zipBaseName: string = 'BLACKEYE_REKAP_SALES_BATCH',
+  includeMonthlyRecap: boolean = true
 ): Promise<{ success: boolean; zipFileName: string; count: number }> {
   const validItems = items.filter(
     (item) => item.status === 'success' && item.data && item.data.length > 0
@@ -235,7 +236,8 @@ export async function downloadAllSalesOrderAsZip(
       undefined,
       scope,
       sortByPoAsc,
-      deliveryMode
+      deliveryMode,
+      includeMonthlyRecap
     );
     let targetName = getSalesOrderExportFileName(item.rawFileName, scope, sortByPoAsc, deliveryMode);
 
@@ -266,6 +268,12 @@ export async function downloadAllSalesOrderAsZip(
       ? '_KHUSUS_K200_SW'
       : scope === 'K200_DW_ONLY'
       ? '_KHUSUS_K200_DW'
+      : scope === 'K275_ONLY'
+      ? '_KHUSUS_K275'
+      : scope === 'K275_SW_ONLY'
+      ? '_KHUSUS_K275_SW'
+      : scope === 'K275_DW_ONLY'
+      ? '_KHUSUS_K275_DW'
       : scope === 'OPEN_ONLY'
       ? '_CO_OPEN'
       : scope === 'CLOSED_ONLY'
@@ -1063,7 +1071,8 @@ export function exportCombinedSalesOrderMasterWorkbook(
   scope: SalesOrderExportScope = 'ALL',
   sortByPoAsc: boolean = true,
   deliveryMode: SalesDeliveryMode = 'FALLBACK_DETAIL_SJ',
-  masterBaseName: string = 'Rekap_Sales_Master_Gabungan'
+  masterBaseName: string = 'Rekap_Sales_Master_Gabungan',
+  includeMonthlyRecap: boolean = true
 ): string {
   const validItems = items.filter(
     (item) => item.status === 'success' && item.data && item.data.length > 0
@@ -1092,6 +1101,8 @@ export function exportCombinedSalesOrderMasterWorkbook(
     'Total Nilai Order (Rp)',
     'K200 SW (Pcs)',
     'K200 DW (Pcs)',
+    'K275 SW (Pcs)',
+    'K275 DW (Pcs)',
   ];
 
   const scopeLabelMap: Record<SalesOrderExportScope, string> = {
@@ -1101,6 +1112,9 @@ export function exportCombinedSalesOrderMasterWorkbook(
     K200_ONLY: 'Khusus K200 (SW & DW)',
     K200_SW_ONLY: 'Khusus K200 SW',
     K200_DW_ONLY: 'Khusus K200 DW',
+    K275_ONLY: 'Khusus K275 (SW & DW)',
+    K275_SW_ONLY: 'Khusus K275 SW',
+    K275_DW_ONLY: 'Khusus K275 DW',
     E_FLUTE_ONLY: 'Khusus E-Flute',
   };
   const scopeTagSuffixMap: Record<SalesOrderExportScope, string> = {
@@ -1110,6 +1124,9 @@ export function exportCombinedSalesOrderMasterWorkbook(
     K200_ONLY: '_KHUSUS_K200',
     K200_SW_ONLY: '_KHUSUS_K200_SW',
     K200_DW_ONLY: '_KHUSUS_K200_DW',
+    K275_ONLY: '_KHUSUS_K275',
+    K275_SW_ONLY: '_KHUSUS_K275_SW',
+    K275_DW_ONLY: '_KHUSUS_K275_DW',
     E_FLUTE_ONLY: '_KHUSUS_E_FLUTE',
   };
 
@@ -1136,6 +1153,8 @@ export function exportCombinedSalesOrderMasterWorkbook(
   let grandNilaiOrderRp = 0;
   let grandK200SwPcs = 0;
   let grandK200DwPcs = 0;
+  let grandK275SwPcs = 0;
+  let grandK275DwPcs = 0;
   let summaryAddedCount = 0;
 
   const allCombinedData: ExtractedRecord[] = [];
@@ -1168,6 +1187,8 @@ export function exportCombinedSalesOrderMasterWorkbook(
     let fileNilaiOrder = 0;
     let fileK200SwPcs = 0;
     let fileK200DwPcs = 0;
+    let fileK275SwPcs = 0;
+    let fileK275DwPcs = 0;
 
     rows.forEach((r) => {
       if (r.noPO && r.noPO !== '-') uniquePos.add(r.noPO);
@@ -1191,6 +1212,12 @@ export function exportCombinedSalesOrderMasterWorkbook(
       if (r.k200Type === 'K200_DW' && typeof r.qtyPcs === 'number') {
         fileK200DwPcs += r.qtyPcs;
       }
+      if (r.k275Type === 'K275_SW' && typeof r.qtyPcs === 'number') {
+        fileK275SwPcs += r.qtyPcs;
+      }
+      if (r.k275Type === 'K275_DW' && typeof r.qtyPcs === 'number') {
+        fileK275DwPcs += r.qtyPcs;
+      }
     });
 
     grandTotalPOs += uniquePos.size;
@@ -1206,6 +1233,8 @@ export function exportCombinedSalesOrderMasterWorkbook(
     grandNilaiOrderRp += fileNilaiOrder;
     grandK200SwPcs += fileK200SwPcs;
     grandK200DwPcs += fileK200DwPcs;
+    grandK275SwPcs += fileK275SwPcs;
+    grandK275DwPcs += fileK275DwPcs;
 
     summaryAddedCount += 1;
     const cleanName = item.rawFileName.replace(/\.[^/.]+$/, '');
@@ -1226,6 +1255,8 @@ export function exportCombinedSalesOrderMasterWorkbook(
       { t: 'n', v: fileNilaiOrder, z: '#,##0' },
       { t: 'n', v: fileK200SwPcs, z: '#,##0' },
       { t: 'n', v: fileK200DwPcs, z: '#,##0' },
+      { t: 'n', v: fileK275SwPcs, z: '#,##0' },
+      { t: 'n', v: fileK275DwPcs, z: '#,##0' },
     ]);
   });
 
@@ -1251,6 +1282,8 @@ export function exportCombinedSalesOrderMasterWorkbook(
     { t: 'n', f: `SUM(M${firstDataRow}:M${lastDataRow})`, v: grandNilaiOrderRp, z: '#,##0' },
     { t: 'n', f: `SUM(N${firstDataRow}:N${lastDataRow})`, v: grandK200SwPcs, z: '#,##0' },
     { t: 'n', f: `SUM(O${firstDataRow}:O${lastDataRow})`, v: grandK200DwPcs, z: '#,##0' },
+    { t: 'n', f: `SUM(P${firstDataRow}:P${lastDataRow})`, v: grandK275SwPcs, z: '#,##0' },
+    { t: 'n', f: `SUM(Q${firstDataRow}:Q${lastDataRow})`, v: grandK275DwPcs, z: '#,##0' },
   ]);
 
   const summaryWs = XLSX.utils.aoa_to_sheet(summaryRows);
@@ -1270,11 +1303,13 @@ export function exportCombinedSalesOrderMasterWorkbook(
     { wch: 20 },
     { wch: 16 },
     { wch: 16 },
+    { wch: 16 },
+    { wch: 16 },
   ];
 
   summaryWs['!merges'] = [
-    { s: { r: 0, c: 0 }, e: { r: 0, c: 14 } },
-    { s: { r: 1, c: 0 }, e: { r: 1, c: 14 } },
+    { s: { r: 0, c: 0 }, e: { r: 0, c: 16 } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: 16 } },
     { s: { r: summaryRows.length - 1, c: 0 }, e: { r: summaryRows.length - 1, c: 1 } },
   ];
 
@@ -1288,7 +1323,8 @@ export function exportCombinedSalesOrderMasterWorkbook(
     sortByPoAsc,
     deliveryMode,
     true, // includeCustomerColumn = true
-    true // includeSourceFileColumn = true (Adds 'Sumber File' column in Column A)
+    true, // includeSourceFileColumn = true (Adds 'Sumber File' column in Column A)
+    includeMonthlyRecap
   );
   XLSX.utils.book_append_sheet(workbook, masterWs, 'MASTER_GABUNGAN_SALES');
 
@@ -1313,7 +1349,8 @@ export function exportCombinedSalesOrderMasterWorkbook(
       sortByPoAsc,
       deliveryMode,
       true, // includeCustomerColumn = true (Customers column in Column A before No PO)
-      false // includeSourceFileColumn = false (Single file sheet doesn't need redundant source file column)
+      false, // includeSourceFileColumn = false (Single file sheet doesn't need redundant source file column)
+      includeMonthlyRecap
     );
     XLSX.utils.book_append_sheet(workbook, fileWs, sheetName);
   });

@@ -178,6 +178,28 @@ export type ExcelExportScope =
   | 'OVER_PRODUCTION_ONLY';
 
 export type K200Classification = 'K200_SW' | 'K200_DW' | 'NON_K200';
+export type K275Classification = 'K275_SW' | 'K275_DW' | 'NON_K275';
+
+export interface MonthlyRecapBucket {
+  sortKey: string; // e.g., "2026-02" or "9999-99" for unknown dates
+  year: number;
+  month: number; // 1..12, or 0 for unknown
+  label: string; // e.g., "Bulan 2 (Februari 2026)"
+  poCount: number; // Number of PO rows / SJ deliveries in this month
+  totalPcs: number;
+  totalKg: number;
+  k200Pcs: number;
+  k200Kg: number;
+  k275Pcs: number;
+  k275Kg: number;
+  otherPcs: number;
+  otherKg: number;
+}
+
+export interface SalesOrderMonthlyRecap {
+  ordersByMonth: MonthlyRecapBucket[];
+  deliveriesByMonth: MonthlyRecapBucket[];
+}
 
 export interface SalesOrderRow {
   id: string;
@@ -195,6 +217,8 @@ export interface SalesOrderRow {
   wallType?: 'SINGLEWALL' | 'DOUBLEWALL';
   isK200?: boolean;
   k200Type?: K200Classification;
+  isK275?: boolean;
+  k275Type?: K275Classification;
   sizeP: number | string;
   sizeL: number | string;
   artikel: string;
@@ -227,6 +251,9 @@ export type SalesOrderExportScope =
   | 'K200_ONLY'
   | 'K200_SW_ONLY'
   | 'K200_DW_ONLY'
+  | 'K275_ONLY'
+  | 'K275_SW_ONLY'
+  | 'K275_DW_ONLY'
   | 'E_FLUTE_ONLY';
 
 export type DetailSJExportScope =

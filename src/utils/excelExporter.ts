@@ -14,6 +14,8 @@ import {
   flattenSalesOrderRows,
   comparePoNumberAsc,
   isK200Substance,
+  isK275Substance,
+  computeSalesOrderMonthlyRecap,
 } from './parserEngine';
 import {
   getDeliveryStatusTag,
@@ -1517,6 +1519,15 @@ export function getSalesOrderExportFileName(
   if (scope === 'K200_DW_ONLY') {
     return `${baseName}_KHUSUS_K200_DW${modeSuffix}${sortSuffix}.xlsx`;
   }
+  if (scope === 'K275_ONLY') {
+    return `${baseName}_KHUSUS_K275${modeSuffix}${sortSuffix}.xlsx`;
+  }
+  if (scope === 'K275_SW_ONLY') {
+    return `${baseName}_KHUSUS_K275_SW${modeSuffix}${sortSuffix}.xlsx`;
+  }
+  if (scope === 'K275_DW_ONLY') {
+    return `${baseName}_KHUSUS_K275_DW${modeSuffix}${sortSuffix}.xlsx`;
+  }
   if (scope === 'E_FLUTE_ONLY') {
     return `${baseName}_KHUSUS_E_FLUTE${modeSuffix}${sortSuffix}.xlsx`;
   }
@@ -1529,6 +1540,7 @@ export function getSalesOrderExportFileName(
  * - When isCombinedMaster = true (and includeSourceFileColumn = false): Column A is Customers (18 cols in Total Accumulation, 22 in Fallback).
  * - When both false: Column A is NO PO (17 cols in Total Accumulation, 21 in Fallback).
  * - Row 1 has Size header merged over P & L, Row 2 has column titles, Row 3 starts data rows.
+ * - Optional includeMonthlyRecap = true appends monthly PO order (Tanggal Input PO) and SJ delivery (Tanggal Cetak SJ) accumulation tables.
  */
 export function buildSalesOrderWorksheet(
   data: ExtractedRecord[],
@@ -1537,7 +1549,8 @@ export function buildSalesOrderWorksheet(
   sortByPoAsc: boolean = false,
   deliveryMode: SalesDeliveryMode = 'FALLBACK_DETAIL_SJ',
   includeCustomerColumn: boolean = true,
-  includeSourceFileColumn: boolean = false
+  includeSourceFileColumn: boolean = false,
+  includeMonthlyRecap: boolean = true
 ): XLSX.WorkSheet {
   const isCombinedMaster = includeCustomerColumn;
   const isTotalAccumulation = deliveryMode === 'TOTAL_ACCUMULATION';
@@ -1981,6 +1994,34 @@ export function buildSalesOrderWorksheet(
   let nonK200SisaOsPcs = 0;
   let nonK200SisaOsKg = 0;
 
+  // Substance K275 specific counters
+  let k275SwQtyPcs = 0;
+  let k275SwQtyKg = 0;
+  let k275SwQtyDelivery = 0;
+  let k275SwKgDelivery = 0;
+  let k275SwActualQtyDelivery = 0;
+  let k275SwActualKgDelivery = 0;
+  let k275SwSisaOsPcs = 0;
+  let k275SwSisaOsKg = 0;
+
+  let k275DwQtyPcs = 0;
+  let k275DwQtyKg = 0;
+  let k275DwQtyDelivery = 0;
+  let k275DwKgDelivery = 0;
+  let k275DwActualQtyDelivery = 0;
+  let k275DwActualKgDelivery = 0;
+  let k275DwSisaOsPcs = 0;
+  let k275DwSisaOsKg = 0;
+
+  let nonK275QtyPcs = 0;
+  let nonK275QtyKg = 0;
+  let nonK275QtyDelivery = 0;
+  let nonK275KgDelivery = 0;
+  let nonK275ActualQtyDelivery = 0;
+  let nonK275ActualKgDelivery = 0;
+  let nonK275SisaOsPcs = 0;
+  let nonK275SisaOsKg = 0;
+
   let eFluteQtyPcs = 0;
   let eFluteQtyKg = 0;
   let eFluteQtyDelivery = 0;
@@ -2012,6 +2053,7 @@ export function buildSalesOrderWorksheet(
     const cleanFlute = String(r.flute || '').trim().toUpperCase();
     const isDw = cleanFlute === 'BC';
     const isK = Boolean(r.isK200 || isK200Substance(r.substance) || isK200Substance(r.poSubstance));
+    const isK275 = Boolean(r.isK275 || isK275Substance(r.substance) || isK275Substance(r.poSubstance));
 
     if (isDw) {
       dwQtyPcs += numQtyPcs;
@@ -2073,6 +2115,37 @@ export function buildSalesOrderWorksheet(
       nonK200ActualKgDelivery += numActualKgDelivery;
       nonK200SisaOsPcs += numSisaOsPcs;
       nonK200SisaOsKg += numSisaOsKg;
+    }
+
+    if (isK275) {
+      if (isDw) {
+        k275DwQtyPcs += numQtyPcs;
+        k275DwQtyKg += numQtyKg;
+        k275DwQtyDelivery += numQtyDelivery;
+        k275DwKgDelivery += numKgDelivery;
+        k275DwActualQtyDelivery += numActualQtyDelivery;
+        k275DwActualKgDelivery += numActualKgDelivery;
+        k275DwSisaOsPcs += numSisaOsPcs;
+        k275DwSisaOsKg += numSisaOsKg;
+      } else {
+        k275SwQtyPcs += numQtyPcs;
+        k275SwQtyKg += numQtyKg;
+        k275SwQtyDelivery += numQtyDelivery;
+        k275SwKgDelivery += numKgDelivery;
+        k275SwActualQtyDelivery += numActualQtyDelivery;
+        k275SwActualKgDelivery += numActualKgDelivery;
+        k275SwSisaOsPcs += numSisaOsPcs;
+        k275SwSisaOsKg += numSisaOsKg;
+      }
+    } else {
+      nonK275QtyPcs += numQtyPcs;
+      nonK275QtyKg += numQtyKg;
+      nonK275QtyDelivery += numQtyDelivery;
+      nonK275KgDelivery += numKgDelivery;
+      nonK275ActualQtyDelivery += numActualQtyDelivery;
+      nonK275ActualKgDelivery += numActualKgDelivery;
+      nonK275SisaOsPcs += numSisaOsPcs;
+      nonK275SisaOsKg += numSisaOsKg;
     }
 
     const excelRow = idx + 3;
@@ -2420,6 +2493,248 @@ export function buildSalesOrderWorksheet(
   nonK200RowData[getColIdx(colSisaOsKg)] = fNum(`${colSisaOsKg}${gtRow}-${colSisaOsKg}${k200SubtotalExcelRow}`, nonK200SisaOsKg, '#,##0');
   sheetData.push(nonK200RowData);
 
+  // Section 3: Special Sales Recap Box for Substance K275 (SW & DW)
+  sheetData.push([]);
+  const k275TitleRowData: any[] = Array(totalCols).fill('');
+  k275TitleRowData[labelColIdx] = 'TOTAL ORDER SUBSTANCE K275 (SW & DW)';
+  sheetData.push(k275TitleRowData);
+
+  const k275HeaderRowData: any[] = Array(totalCols).fill('');
+  k275HeaderRowData[labelColIdx] = 'KATEGORI SUBSTANCE K275';
+  k275HeaderRowData[getColIdx(colQtyPcs)] = 'PO QTY (pcs)';
+  k275HeaderRowData[getColIdx(colQtyKg)] = 'PO Weight (kg)';
+  k275HeaderRowData[getColIdx(colPlanPcs)] = 'Planning (pcs)';
+  k275HeaderRowData[getColIdx(colPlanKg)] = 'Planning (kg)';
+  k275HeaderRowData[getColIdx(colDelivPcs)] = 'Delivery (pcs)';
+  k275HeaderRowData[getColIdx(colDelivKg)] = 'Delivery (kg)';
+  k275HeaderRowData[getColIdx(colSisaOsPcs)] = 'Sisa OS (pcs)';
+  k275HeaderRowData[getColIdx(colSisaOsKg)] = 'Sisa OS (kg)';
+  sheetData.push(k275HeaderRowData);
+
+  // K275 SW Row
+  const k275SwIndex = sheetData.length;
+  const k275SwExcelRow = k275SwIndex + 1;
+  const k275SwRowData: any[] = Array(totalCols).fill('');
+  k275SwRowData[labelColIdx] = '1. K275 SW (Flute B, C, E)';
+  k275SwRowData[getColIdx(colQtyPcs)] = fNum(`SUMIFS(${colQtyPcs}$3:${colQtyPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"B")+SUMIFS(${colQtyPcs}$3:${colQtyPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"C")+SUMIFS(${colQtyPcs}$3:${colQtyPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"E")`, k275SwQtyPcs, '#,##0');
+  k275SwRowData[getColIdx(colQtyKg)] = fNum(`SUMIFS(${colQtyKg}$3:${colQtyKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"B")+SUMIFS(${colQtyKg}$3:${colQtyKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"C")+SUMIFS(${colQtyKg}$3:${colQtyKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"E")`, k275SwQtyKg, '#,##0');
+  k275SwRowData[getColIdx(colPlanPcs)] = fNum(`SUMIFS(${colPlanPcs}$3:${colPlanPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"B")+SUMIFS(${colPlanPcs}$3:${colPlanPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"C")+SUMIFS(${colPlanPcs}$3:${colPlanPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"E")`, k275SwQtyDelivery, '#,##0');
+  k275SwRowData[getColIdx(colPlanKg)] = fNum(`SUMIFS(${colPlanKg}$3:${colPlanKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"B")+SUMIFS(${colPlanKg}$3:${colPlanKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"C")+SUMIFS(${colPlanKg}$3:${colPlanKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"E")`, k275SwKgDelivery, '#,##0');
+  k275SwRowData[getColIdx(colDelivPcs)] = fNum(`SUMIFS(${colDelivPcs}$3:${colDelivPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"B")+SUMIFS(${colDelivPcs}$3:${colDelivPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"C")+SUMIFS(${colDelivPcs}$3:${colDelivPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"E")`, k275SwActualQtyDelivery, '#,##0');
+  k275SwRowData[getColIdx(colDelivKg)] = fNum(`SUMIFS(${colDelivKg}$3:${colDelivKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"B")+SUMIFS(${colDelivKg}$3:${colDelivKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"C")+SUMIFS(${colDelivKg}$3:${colDelivKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"E")`, k275SwActualKgDelivery, '#,##0');
+  k275SwRowData[getColIdx(colSisaOsPcs)] = fNum(`SUMIFS(${colSisaOsPcs}$3:${colSisaOsPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"B")+SUMIFS(${colSisaOsPcs}$3:${colSisaOsPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"C")+SUMIFS(${colSisaOsPcs}$3:${colSisaOsPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"E")`, k275SwSisaOsPcs, '#,##0');
+  k275SwRowData[getColIdx(colSisaOsKg)] = fNum(`SUMIFS(${colSisaOsKg}$3:${colSisaOsKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"B")+SUMIFS(${colSisaOsKg}$3:${colSisaOsKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"C")+SUMIFS(${colSisaOsKg}$3:${colSisaOsKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"E")`, k275SwSisaOsKg, '#,##0');
+  sheetData.push(k275SwRowData);
+
+  // K275 DW Row
+  const k275DwIndex = sheetData.length;
+  const k275DwExcelRow = k275DwIndex + 1;
+  const k275DwRowData: any[] = Array(totalCols).fill('');
+  k275DwRowData[labelColIdx] = '2. K275 DW (Flute BC)';
+  k275DwRowData[getColIdx(colQtyPcs)] = fNum(`SUMIFS(${colQtyPcs}$3:${colQtyPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"BC")`, k275DwQtyPcs, '#,##0');
+  k275DwRowData[getColIdx(colQtyKg)] = fNum(`SUMIFS(${colQtyKg}$3:${colQtyKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"BC")`, k275DwQtyKg, '#,##0');
+  k275DwRowData[getColIdx(colPlanPcs)] = fNum(`SUMIFS(${colPlanPcs}$3:${colPlanPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"BC")`, k275DwQtyDelivery, '#,##0');
+  k275DwRowData[getColIdx(colPlanKg)] = fNum(`SUMIFS(${colPlanKg}$3:${colPlanKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"BC")`, k275DwKgDelivery, '#,##0');
+  k275DwRowData[getColIdx(colDelivPcs)] = fNum(`SUMIFS(${colDelivPcs}$3:${colDelivPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"BC")`, k275DwActualQtyDelivery, '#,##0');
+  k275DwRowData[getColIdx(colDelivKg)] = fNum(`SUMIFS(${colDelivKg}$3:${colDelivKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"BC")`, k275DwActualKgDelivery, '#,##0');
+  k275DwRowData[getColIdx(colSisaOsPcs)] = fNum(`SUMIFS(${colSisaOsPcs}$3:${colSisaOsPcs}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"BC")`, k275DwSisaOsPcs, '#,##0');
+  k275DwRowData[getColIdx(colSisaOsKg)] = fNum(`SUMIFS(${colSisaOsKg}$3:${colSisaOsKg}$${lastRow},${colSub}$3:${colSub}$${lastRow},"*K275*",${colFlu}$3:${colFlu}$${lastRow},"BC")`, k275DwSisaOsKg, '#,##0');
+  sheetData.push(k275DwRowData);
+
+  // K275 Subtotal Row
+  const k275SubtotalIndex = sheetData.length;
+  const k275SubtotalExcelRow = k275SubtotalIndex + 1;
+  const k275TotalQtyPcs = k275SwQtyPcs + k275DwQtyPcs;
+  const k275TotalQtyKg = k275SwQtyKg + k275DwQtyKg;
+  const k275TotalQtyDelivery = k275SwQtyDelivery + k275DwQtyDelivery;
+  const k275TotalKgDelivery = k275SwKgDelivery + k275DwKgDelivery;
+  const k275TotalActualQtyDelivery = k275SwActualQtyDelivery + k275DwActualQtyDelivery;
+  const k275TotalActualKgDelivery = k275SwActualKgDelivery + k275DwActualKgDelivery;
+  const k275TotalSisaOsPcs = k275SwSisaOsPcs + k275DwSisaOsPcs;
+  const k275TotalSisaOsKg = k275SwSisaOsKg + k275DwSisaOsKg;
+
+  const k275SubtotalRowData: any[] = Array(totalCols).fill('');
+  k275SubtotalRowData[labelColIdx] = 'SUBTOTAL ORDER K275 (SW & DW)';
+  k275SubtotalRowData[getColIdx(colQtyPcs)] = fNum(`${colQtyPcs}${k275SwExcelRow}+${colQtyPcs}${k275DwExcelRow}`, k275TotalQtyPcs, '#,##0');
+  k275SubtotalRowData[getColIdx(colQtyKg)] = fNum(`${colQtyKg}${k275SwExcelRow}+${colQtyKg}${k275DwExcelRow}`, k275TotalQtyKg, '#,##0');
+  k275SubtotalRowData[getColIdx(colPlanPcs)] = fNum(`${colPlanPcs}${k275SwExcelRow}+${colPlanPcs}${k275DwExcelRow}`, k275TotalQtyDelivery, '#,##0');
+  k275SubtotalRowData[getColIdx(colPlanKg)] = fNum(`${colPlanKg}${k275SwExcelRow}+${colPlanKg}${k275DwExcelRow}`, k275TotalKgDelivery, '#,##0');
+  k275SubtotalRowData[getColIdx(colDelivPcs)] = fNum(`${colDelivPcs}${k275SwExcelRow}+${colDelivPcs}${k275DwExcelRow}`, k275TotalActualQtyDelivery, '#,##0');
+  k275SubtotalRowData[getColIdx(colDelivKg)] = fNum(`${colDelivKg}${k275SwExcelRow}+${colDelivKg}${k275DwExcelRow}`, k275TotalActualKgDelivery, '#,##0');
+  k275SubtotalRowData[getColIdx(colSisaOsPcs)] = fNum(`${colSisaOsPcs}${k275SwExcelRow}+${colSisaOsPcs}${k275DwExcelRow}`, k275TotalSisaOsPcs, '#,##0');
+  k275SubtotalRowData[getColIdx(colSisaOsKg)] = fNum(`${colSisaOsKg}${k275SwExcelRow}+${colSisaOsKg}${k275DwExcelRow}`, k275TotalSisaOsKg, '#,##0');
+  sheetData.push(k275SubtotalRowData);
+
+  // Non-K275 Row
+  const nonK275RowData: any[] = Array(totalCols).fill('');
+  nonK275RowData[labelColIdx] = '3. SUBSTANCE NON-K275 (Substance Lainnya)';
+  nonK275RowData[getColIdx(colQtyPcs)] = fNum(`${colQtyPcs}${gtRow}-${colQtyPcs}${k275SubtotalExcelRow}`, nonK275QtyPcs, '#,##0');
+  nonK275RowData[getColIdx(colQtyKg)] = fNum(`${colQtyKg}${gtRow}-${colQtyKg}${k275SubtotalExcelRow}`, nonK275QtyKg, '#,##0');
+  nonK275RowData[getColIdx(colPlanPcs)] = fNum(`${colPlanPcs}${gtRow}-${colPlanPcs}${k275SubtotalExcelRow}`, nonK275QtyDelivery, '#,##0');
+  nonK275RowData[getColIdx(colPlanKg)] = fNum(`${colPlanKg}${gtRow}-${colPlanKg}${k275SubtotalExcelRow}`, nonK275KgDelivery, '#,##0');
+  nonK275RowData[getColIdx(colDelivPcs)] = fNum(`${colDelivPcs}${gtRow}-${colDelivPcs}${k275SubtotalExcelRow}`, nonK275ActualQtyDelivery, '#,##0');
+  nonK275RowData[getColIdx(colDelivKg)] = fNum(`${colDelivKg}${gtRow}-${colDelivKg}${k275SubtotalExcelRow}`, nonK275ActualKgDelivery, '#,##0');
+  nonK275RowData[getColIdx(colSisaOsPcs)] = fNum(`${colSisaOsPcs}${gtRow}-${colSisaOsPcs}${k275SubtotalExcelRow}`, nonK275SisaOsPcs, '#,##0');
+  nonK275RowData[getColIdx(colSisaOsKg)] = fNum(`${colSisaOsKg}${gtRow}-${colSisaOsKg}${k275SubtotalExcelRow}`, nonK275SisaOsKg, '#,##0');
+  sheetData.push(nonK275RowData);
+
+  // Section 4 (Toggleable 1 Set): Akumulasi Order Tiap Bulan (Tanggal Input PO) & Realisasi Kiriman Tiap Bulan (Tanggal Cetak SJ)
+  if (includeMonthlyRecap) {
+    const monthlyRecap = computeSalesOrderMonthlyRecap(data, scope);
+
+    // 4A. Akumulasi Order Tiap Bulan (Acuan Tanggal Input PO)
+    sheetData.push([]);
+    const orderMonthTitleRow: any[] = Array(totalCols).fill('');
+    orderMonthTitleRow[labelColIdx] = 'AKUMULASI ORDER TIAP BULAN (ACUAN TANGGAL INPUT PO)';
+    sheetData.push(orderMonthTitleRow);
+
+    const orderMonthHeaderRow: any[] = Array(totalCols).fill('');
+    orderMonthHeaderRow[labelColIdx] = 'PERIODE BULAN (TGL INPUT PO)';
+    orderMonthHeaderRow[getColIdx(colQtyPcs)] = 'Total Order (pcs)';
+    orderMonthHeaderRow[getColIdx(colQtyKg)] = 'Total Order (kg)';
+    orderMonthHeaderRow[getColIdx(colPlanPcs)] = 'Order K200 (pcs)';
+    orderMonthHeaderRow[getColIdx(colPlanKg)] = 'Order K200 (kg)';
+    orderMonthHeaderRow[getColIdx(colDelivPcs)] = 'Order K275 (pcs)';
+    orderMonthHeaderRow[getColIdx(colDelivKg)] = 'Order K275 (kg)';
+    orderMonthHeaderRow[getColIdx(colSisaOsPcs)] = 'Lainnya (pcs)';
+    orderMonthHeaderRow[getColIdx(colSisaOsKg)] = 'Lainnya (kg)';
+    sheetData.push(orderMonthHeaderRow);
+
+    const firstOrderMonthExcelRow = sheetData.length + 1;
+    let omTotPcs = 0;
+    let omTotKg = 0;
+    let omK200Pcs = 0;
+    let omK200Kg = 0;
+    let omK275Pcs = 0;
+    let omK275Kg = 0;
+    let omOtherPcs = 0;
+    let omOtherKg = 0;
+
+    if (monthlyRecap.ordersByMonth.length === 0) {
+      const emptyOrderRow: any[] = Array(totalCols).fill('');
+      emptyOrderRow[labelColIdx] = 'Tidak ada data order';
+      sheetData.push(emptyOrderRow);
+    } else {
+      monthlyRecap.ordersByMonth.forEach((b) => {
+        omTotPcs += b.totalPcs;
+        omTotKg += b.totalKg;
+        omK200Pcs += b.k200Pcs;
+        omK200Kg += b.k200Kg;
+        omK275Pcs += b.k275Pcs;
+        omK275Kg += b.k275Kg;
+        omOtherPcs += b.otherPcs;
+        omOtherKg += b.otherKg;
+
+        const row: any[] = Array(totalCols).fill('');
+        row[labelColIdx] = b.label;
+        row[getColIdx(colQtyPcs)] = { t: 'n', v: b.totalPcs, z: '#,##0' };
+        row[getColIdx(colQtyKg)] = { t: 'n', v: b.totalKg, z: '#,##0' };
+        row[getColIdx(colPlanPcs)] = { t: 'n', v: b.k200Pcs, z: '#,##0' };
+        row[getColIdx(colPlanKg)] = { t: 'n', v: b.k200Kg, z: '#,##0' };
+        row[getColIdx(colDelivPcs)] = { t: 'n', v: b.k275Pcs, z: '#,##0' };
+        row[getColIdx(colDelivKg)] = { t: 'n', v: b.k275Kg, z: '#,##0' };
+        row[getColIdx(colSisaOsPcs)] = { t: 'n', v: b.otherPcs, z: '#,##0' };
+        row[getColIdx(colSisaOsKg)] = { t: 'n', v: b.otherKg, z: '#,##0' };
+        sheetData.push(row);
+      });
+    }
+
+    const lastOrderMonthExcelRow = Math.max(firstOrderMonthExcelRow, sheetData.length);
+    const orderMonthTotalRow: any[] = Array(totalCols).fill('');
+    orderMonthTotalRow[labelColIdx] = 'TOTAL AKUMULASI ORDER BULANAN';
+    if (monthlyRecap.ordersByMonth.length > 0) {
+      orderMonthTotalRow[getColIdx(colQtyPcs)] = fNum(`SUM(${colQtyPcs}${firstOrderMonthExcelRow}:${colQtyPcs}${lastOrderMonthExcelRow})`, omTotPcs, '#,##0');
+      orderMonthTotalRow[getColIdx(colQtyKg)] = fNum(`SUM(${colQtyKg}${firstOrderMonthExcelRow}:${colQtyKg}${lastOrderMonthExcelRow})`, omTotKg, '#,##0');
+      orderMonthTotalRow[getColIdx(colPlanPcs)] = fNum(`SUM(${colPlanPcs}${firstOrderMonthExcelRow}:${colPlanPcs}${lastOrderMonthExcelRow})`, omK200Pcs, '#,##0');
+      orderMonthTotalRow[getColIdx(colPlanKg)] = fNum(`SUM(${colPlanKg}${firstOrderMonthExcelRow}:${colPlanKg}${lastOrderMonthExcelRow})`, omK200Kg, '#,##0');
+      orderMonthTotalRow[getColIdx(colDelivPcs)] = fNum(`SUM(${colDelivPcs}${firstOrderMonthExcelRow}:${colDelivPcs}${lastOrderMonthExcelRow})`, omK275Pcs, '#,##0');
+      orderMonthTotalRow[getColIdx(colDelivKg)] = fNum(`SUM(${colDelivKg}${firstOrderMonthExcelRow}:${colDelivKg}${lastOrderMonthExcelRow})`, omK275Kg, '#,##0');
+      orderMonthTotalRow[getColIdx(colSisaOsPcs)] = fNum(`SUM(${colSisaOsPcs}${firstOrderMonthExcelRow}:${colSisaOsPcs}${lastOrderMonthExcelRow})`, omOtherPcs, '#,##0');
+      orderMonthTotalRow[getColIdx(colSisaOsKg)] = fNum(`SUM(${colSisaOsKg}${firstOrderMonthExcelRow}:${colSisaOsKg}${lastOrderMonthExcelRow})`, omOtherKg, '#,##0');
+    } else {
+      [colQtyPcs, colQtyKg, colPlanPcs, colPlanKg, colDelivPcs, colDelivKg, colSisaOsPcs, colSisaOsKg].forEach((c) => {
+        orderMonthTotalRow[getColIdx(c)] = { t: 'n', v: 0, z: '#,##0' };
+      });
+    }
+    sheetData.push(orderMonthTotalRow);
+
+    // 4B. Akumulasi Realisasi Kiriman Tiap Bulan (Acuan Tanggal Cetak Surat Jalan)
+    sheetData.push([]);
+    const delivMonthTitleRow: any[] = Array(totalCols).fill('');
+    delivMonthTitleRow[labelColIdx] = 'AKUMULASI REALISASI KIRIM TIAP BULAN (ACUAN TANGGAL CETAK SURAT JALAN)';
+    sheetData.push(delivMonthTitleRow);
+
+    const delivMonthHeaderRow: any[] = Array(totalCols).fill('');
+    delivMonthHeaderRow[labelColIdx] = 'PERIODE BULAN (TGL CETAK SJ)';
+    delivMonthHeaderRow[getColIdx(colQtyPcs)] = 'Total Kirim (pcs)';
+    delivMonthHeaderRow[getColIdx(colQtyKg)] = 'Total Kirim (kg)';
+    delivMonthHeaderRow[getColIdx(colPlanPcs)] = 'Kirim K200 (pcs)';
+    delivMonthHeaderRow[getColIdx(colPlanKg)] = 'Kirim K200 (kg)';
+    delivMonthHeaderRow[getColIdx(colDelivPcs)] = 'Kirim K275 (pcs)';
+    delivMonthHeaderRow[getColIdx(colDelivKg)] = 'Kirim K275 (kg)';
+    delivMonthHeaderRow[getColIdx(colSisaOsPcs)] = 'Lainnya (pcs)';
+    delivMonthHeaderRow[getColIdx(colSisaOsKg)] = 'Lainnya (kg)';
+    sheetData.push(delivMonthHeaderRow);
+
+    const firstDelivMonthExcelRow = sheetData.length + 1;
+    let dmTotPcs = 0;
+    let dmTotKg = 0;
+    let dmK200Pcs = 0;
+    let dmK200Kg = 0;
+    let dmK275Pcs = 0;
+    let dmK275Kg = 0;
+    let dmOtherPcs = 0;
+    let dmOtherKg = 0;
+
+    if (monthlyRecap.deliveriesByMonth.length === 0) {
+      const emptyDelivRow: any[] = Array(totalCols).fill('');
+      emptyDelivRow[labelColIdx] = 'Belum ada realisasi kiriman SJ';
+      sheetData.push(emptyDelivRow);
+    } else {
+      monthlyRecap.deliveriesByMonth.forEach((b) => {
+        dmTotPcs += b.totalPcs;
+        dmTotKg += b.totalKg;
+        dmK200Pcs += b.k200Pcs;
+        dmK200Kg += b.k200Kg;
+        dmK275Pcs += b.k275Pcs;
+        dmK275Kg += b.k275Kg;
+        dmOtherPcs += b.otherPcs;
+        dmOtherKg += b.otherKg;
+
+        const row: any[] = Array(totalCols).fill('');
+        row[labelColIdx] = b.label;
+        row[getColIdx(colQtyPcs)] = { t: 'n', v: b.totalPcs, z: '#,##0' };
+        row[getColIdx(colQtyKg)] = { t: 'n', v: b.totalKg, z: '#,##0' };
+        row[getColIdx(colPlanPcs)] = { t: 'n', v: b.k200Pcs, z: '#,##0' };
+        row[getColIdx(colPlanKg)] = { t: 'n', v: b.k200Kg, z: '#,##0' };
+        row[getColIdx(colDelivPcs)] = { t: 'n', v: b.k275Pcs, z: '#,##0' };
+        row[getColIdx(colDelivKg)] = { t: 'n', v: b.k275Kg, z: '#,##0' };
+        row[getColIdx(colSisaOsPcs)] = { t: 'n', v: b.otherPcs, z: '#,##0' };
+        row[getColIdx(colSisaOsKg)] = { t: 'n', v: b.otherKg, z: '#,##0' };
+        sheetData.push(row);
+      });
+    }
+
+    const lastDelivMonthExcelRow = Math.max(firstDelivMonthExcelRow, sheetData.length);
+    const delivMonthTotalRow: any[] = Array(totalCols).fill('');
+    delivMonthTotalRow[labelColIdx] = 'TOTAL REALISASI KIRIM BULANAN';
+    if (monthlyRecap.deliveriesByMonth.length > 0) {
+      delivMonthTotalRow[getColIdx(colQtyPcs)] = fNum(`SUM(${colQtyPcs}${firstDelivMonthExcelRow}:${colQtyPcs}${lastDelivMonthExcelRow})`, dmTotPcs, '#,##0');
+      delivMonthTotalRow[getColIdx(colQtyKg)] = fNum(`SUM(${colQtyKg}${firstDelivMonthExcelRow}:${colQtyKg}${lastDelivMonthExcelRow})`, dmTotKg, '#,##0');
+      delivMonthTotalRow[getColIdx(colPlanPcs)] = fNum(`SUM(${colPlanPcs}${firstDelivMonthExcelRow}:${colPlanPcs}${lastDelivMonthExcelRow})`, dmK200Pcs, '#,##0');
+      delivMonthTotalRow[getColIdx(colPlanKg)] = fNum(`SUM(${colPlanKg}${firstDelivMonthExcelRow}:${colPlanKg}${lastDelivMonthExcelRow})`, dmK200Kg, '#,##0');
+      delivMonthTotalRow[getColIdx(colDelivPcs)] = fNum(`SUM(${colDelivPcs}${firstDelivMonthExcelRow}:${colDelivPcs}${lastDelivMonthExcelRow})`, dmK275Pcs, '#,##0');
+      delivMonthTotalRow[getColIdx(colDelivKg)] = fNum(`SUM(${colDelivKg}${firstDelivMonthExcelRow}:${colDelivKg}${lastDelivMonthExcelRow})`, dmK275Kg, '#,##0');
+      delivMonthTotalRow[getColIdx(colSisaOsPcs)] = fNum(`SUM(${colSisaOsPcs}${firstDelivMonthExcelRow}:${colSisaOsPcs}${lastDelivMonthExcelRow})`, dmOtherPcs, '#,##0');
+      delivMonthTotalRow[getColIdx(colSisaOsKg)] = fNum(`SUM(${colSisaOsKg}${firstDelivMonthExcelRow}:${colSisaOsKg}${lastDelivMonthExcelRow})`, dmOtherKg, '#,##0');
+    } else {
+      [colQtyPcs, colQtyKg, colPlanPcs, colPlanKg, colDelivPcs, colDelivKg, colSisaOsPcs, colSisaOsKg].forEach((c) => {
+        delivMonthTotalRow[getColIdx(c)] = { t: 'n', v: 0, z: '#,##0' };
+      });
+    }
+    sheetData.push(delivMonthTotalRow);
+  }
+
   const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
 
   // Column Widths
@@ -2612,7 +2927,8 @@ export function generateSalesOrderExcelBlobAndFile(
   customFileName?: string,
   scope: SalesOrderExportScope = 'ALL',
   sortByPoAsc: boolean = false,
-  deliveryMode: SalesDeliveryMode = 'FALLBACK_DETAIL_SJ'
+  deliveryMode: SalesDeliveryMode = 'FALLBACK_DETAIL_SJ',
+  includeMonthlyRecap: boolean = true
 ): GenerateExcelResult {
   if (!data || data.length === 0) {
     throw new Error('Tidak ada data yang dapat diekspor.');
@@ -2622,7 +2938,16 @@ export function generateSalesOrderExcelBlobAndFile(
   const customerName = data[0]?.customerName || 'PURBAYASA';
   const cleanCustName = customerName.replace(/^PT\.?\s*/i, '').trim().toUpperCase();
   const sheetName = `RECAP ORDER ${cleanCustName || 'PURBAYASA'}`.slice(0, 31);
-  const worksheet = buildSalesOrderWorksheet(data, scope, customerName, sortByPoAsc, deliveryMode);
+  const worksheet = buildSalesOrderWorksheet(
+    data,
+    scope,
+    customerName,
+    sortByPoAsc,
+    deliveryMode,
+    true,
+    false,
+    includeMonthlyRecap
+  );
   XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
 
   const outputFileName =
@@ -2654,9 +2979,17 @@ export function exportSalesOrderToExcel(
   scope: SalesOrderExportScope = 'ALL',
   customFileName?: string,
   sortByPoAsc: boolean = false,
-  deliveryMode: SalesDeliveryMode = 'FALLBACK_DETAIL_SJ'
+  deliveryMode: SalesDeliveryMode = 'FALLBACK_DETAIL_SJ',
+  includeMonthlyRecap: boolean = true
 ): void {
-  const result = generateSalesOrderExcelBlobAndFile(data, customFileName, scope, sortByPoAsc, deliveryMode);
+  const result = generateSalesOrderExcelBlobAndFile(
+    data,
+    customFileName,
+    scope,
+    sortByPoAsc,
+    deliveryMode,
+    includeMonthlyRecap
+  );
   XLSX.writeFile(result.workbook, result.outputFileName, { compression: true });
 }
 
@@ -2669,14 +3002,16 @@ export async function shareSalesOrderExcelFileToWhatsApp(
   scope: SalesOrderExportScope = 'ALL',
   customFileName?: string,
   sortByPoAsc: boolean = false,
-  deliveryMode: SalesDeliveryMode = 'FALLBACK_DETAIL_SJ'
+  deliveryMode: SalesDeliveryMode = 'FALLBACK_DETAIL_SJ',
+  includeMonthlyRecap: boolean = true
 ): Promise<ShareExcelResult> {
   const { blob, file, outputFileName } = generateSalesOrderExcelBlobAndFile(
     data,
     customFileName,
     scope,
     sortByPoAsc,
-    deliveryMode
+    deliveryMode,
+    includeMonthlyRecap
   );
 
   const canShareFiles =

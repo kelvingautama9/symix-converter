@@ -6,7 +6,10 @@ import {
   SalesDeliveryMode,
   CoStatus,
 } from '../types';
-import { flattenSalesOrderRows } from '../utils/parserEngine';
+import {
+  flattenSalesOrderRows,
+  computeSalesOrderMonthlyRecap,
+} from '../utils/parserEngine';
 import {
   exportSalesOrderToExcel,
   shareSalesOrderExcelFileToWhatsApp,
@@ -40,6 +43,8 @@ interface SalesOrderViewProps {
   onShareStatus?: (msg: string) => void;
   deliveryMode?: SalesDeliveryMode;
   onDeliveryModeChange?: (mode: SalesDeliveryMode) => void;
+  includeMonthlyRecap?: boolean;
+  onIncludeMonthlyRecapChange?: (enabled: boolean) => void;
   onDownloadMasterCombined?: (scope?: SalesOrderExportScope) => void;
   totalFilesCount?: number;
 }
@@ -50,6 +55,8 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
   onShareStatus,
   deliveryMode: propDeliveryMode,
   onDeliveryModeChange,
+  includeMonthlyRecap: propIncludeMonthlyRecap,
+  onIncludeMonthlyRecapChange,
   onDownloadMasterCombined,
   totalFilesCount = 1,
 }) => {
@@ -58,7 +65,14 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
   const [fluteFilter, setFluteFilter] = useState<string>('ALL');
   const [customerFilter, setCustomerFilter] = useState<string>('ALL');
   const [substanceK200Filter, setSubstanceK200Filter] = useState<
-    'ALL' | 'K200_ALL' | 'K200_SW' | 'K200_DW' | 'NON_K200'
+    | 'ALL'
+    | 'K200_ALL'
+    | 'K200_SW'
+    | 'K200_DW'
+    | 'NON_K200'
+    | 'K275_ALL'
+    | 'K275_SW'
+    | 'K275_DW'
   >('ALL');
   const [highlightK200, setHighlightK200] = useState<boolean>(true);
   const [sortByPoAsc, setSortByPoAsc] = useState<boolean>(true);
@@ -67,6 +81,27 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
   const setDeliveryMode = (mode: SalesDeliveryMode) => {
     setInternalDeliveryMode(mode);
     onDeliveryModeChange?.(mode);
+  };
+  const [internalIncludeMonthlyRecap, setInternalIncludeMonthlyRecap] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('blackeye_sales_monthly_recap');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const includeMonthlyRecap =
+    propIncludeMonthlyRecap !== undefined
+      ? propIncludeMonthlyRecap
+      : internalIncludeMonthlyRecap;
+  const setIncludeMonthlyRecap = (enabled: boolean) => {
+    setInternalIncludeMonthlyRecap(enabled);
+    onIncludeMonthlyRecapChange?.(enabled);
+    try {
+      localStorage.setItem('blackeye_sales_monthly_recap', String(enabled));
+    } catch {
+      // ignore
+    }
   };
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
   const [isDisplayMenuOpen, setIsDisplayMenuOpen] = useState(false);
@@ -78,10 +113,18 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
       return true;
     }
   });
-  const [summaryTab, setSummaryTab] = useState<'ALL' | 'FLUTE' | 'K200'>(() => {
+  const [summaryTab, setSummaryTab] = useState<'ALL' | 'FLUTE' | 'K200' | 'K275' | 'MONTHLY'>(() => {
     try {
       const saved = localStorage.getItem('blackeye_sales_summary_tab');
-      if (saved === 'FLUTE' || saved === 'K200' || saved === 'ALL') return saved;
+      if (
+        saved === 'FLUTE' ||
+        saved === 'K200' ||
+        saved === 'K275' ||
+        saved === 'MONTHLY' ||
+        saved === 'ALL'
+      ) {
+        return saved;
+      }
     } catch {
       // ignore
     }
@@ -204,11 +247,14 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
         if (rowFlute !== fluteFilter.toUpperCase()) return false;
       }
 
-      // Substance K200 Filter
+      // Substance K200 & K275 Filter
       if (substanceK200Filter === 'K200_ALL' && !r.isK200) return false;
       if (substanceK200Filter === 'K200_SW' && r.k200Type !== 'K200_SW') return false;
       if (substanceK200Filter === 'K200_DW' && r.k200Type !== 'K200_DW') return false;
       if (substanceK200Filter === 'NON_K200' && r.isK200) return false;
+      if (substanceK200Filter === 'K275_ALL' && !r.isK275) return false;
+      if (substanceK200Filter === 'K275_SW' && r.k275Type !== 'K275_SW') return false;
+      if (substanceK200Filter === 'K275_DW' && r.k275Type !== 'K275_DW') return false;
 
       // Search term
       if (searchTerm.trim()) {
@@ -298,6 +344,37 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
     let nonK200ActualQtyDelivery = 0;
     let nonK200ActualKgDelivery = 0;
 
+    // K275 specific breakdown: K275 SW & K275 DW
+    const k275SwUniquePos = new Set<string>();
+    const k275SwUniqueArtikels = new Set<string>();
+    const k275SwUniqueSJs = new Set<string>();
+    let k275SwQtyPcs = 0;
+    let k275SwQtyKg = 0;
+    let k275SwQtyDelivery = 0;
+    let k275SwKgDelivery = 0;
+    let k275SwActualQtyDelivery = 0;
+    let k275SwActualKgDelivery = 0;
+
+    const k275DwUniquePos = new Set<string>();
+    const k275DwUniqueArtikels = new Set<string>();
+    const k275DwUniqueSJs = new Set<string>();
+    let k275DwQtyPcs = 0;
+    let k275DwQtyKg = 0;
+    let k275DwQtyDelivery = 0;
+    let k275DwKgDelivery = 0;
+    let k275DwActualQtyDelivery = 0;
+    let k275DwActualKgDelivery = 0;
+
+    const nonK275UniquePos = new Set<string>();
+    const nonK275UniqueArtikels = new Set<string>();
+    const nonK275UniqueSJs = new Set<string>();
+    let nonK275QtyPcs = 0;
+    let nonK275QtyKg = 0;
+    let nonK275QtyDelivery = 0;
+    let nonK275KgDelivery = 0;
+    let nonK275ActualQtyDelivery = 0;
+    let nonK275ActualKgDelivery = 0;
+
     // Dedicated E Flute tracking
     const eFluteUniquePos = new Set<string>();
     const eFluteUniqueArtikels = new Set<string>();
@@ -314,6 +391,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
       const isDW = cleanFlute === 'BC';
       const isE = cleanFlute === 'E';
       const isK = Boolean(r.isK200);
+      const isK275 = Boolean(r.isK275);
 
       if (r.noPO && r.noPO !== '-') {
         uniquePos.add(r.noPO);
@@ -326,6 +404,13 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
           else k200SwUniquePos.add(r.noPO);
         } else {
           nonK200UniquePos.add(r.noPO);
+        }
+
+        if (isK275) {
+          if (isDW) k275DwUniquePos.add(r.noPO);
+          else k275SwUniquePos.add(r.noPO);
+        } else {
+          nonK275UniquePos.add(r.noPO);
         }
       }
 
@@ -341,6 +426,13 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
         } else {
           nonK200UniqueArtikels.add(r.artikel);
         }
+
+        if (isK275) {
+          if (isDW) k275DwUniqueArtikels.add(r.artikel);
+          else k275SwUniqueArtikels.add(r.artikel);
+        } else {
+          nonK275UniqueArtikels.add(r.artikel);
+        }
       }
 
       if (r.noSJ && r.noSJ !== '-') {
@@ -354,6 +446,13 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
           else k200SwUniqueSJs.add(r.noSJ);
         } else {
           nonK200UniqueSJs.add(r.noSJ);
+        }
+
+        if (isK275) {
+          if (isDW) k275DwUniqueSJs.add(r.noSJ);
+          else k275SwUniqueSJs.add(r.noSJ);
+        } else {
+          nonK275UniqueSJs.add(r.noSJ);
         }
       }
 
@@ -369,6 +468,13 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
         } else {
           nonK200QtyPcs += r.qtyPcs;
         }
+
+        if (isK275) {
+          if (isDW) k275DwQtyPcs += r.qtyPcs;
+          else k275SwQtyPcs += r.qtyPcs;
+        } else {
+          nonK275QtyPcs += r.qtyPcs;
+        }
       }
 
       if (typeof r.qtyKg === 'number') {
@@ -382,6 +488,13 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
           else k200SwQtyKg += r.qtyKg;
         } else {
           nonK200QtyKg += r.qtyKg;
+        }
+
+        if (isK275) {
+          if (isDW) k275DwQtyKg += r.qtyKg;
+          else k275SwQtyKg += r.qtyKg;
+        } else {
+          nonK275QtyKg += r.qtyKg;
         }
       }
 
@@ -397,6 +510,13 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
         } else {
           nonK200QtyDelivery += r.qtyDelivery;
         }
+
+        if (isK275) {
+          if (isDW) k275DwQtyDelivery += r.qtyDelivery;
+          else k275SwQtyDelivery += r.qtyDelivery;
+        } else {
+          nonK275QtyDelivery += r.qtyDelivery;
+        }
       }
 
       if (typeof r.kgDelivery === 'number') {
@@ -410,6 +530,13 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
           else k200SwKgDelivery += r.kgDelivery;
         } else {
           nonK200KgDelivery += r.kgDelivery;
+        }
+
+        if (isK275) {
+          if (isDW) k275DwKgDelivery += r.kgDelivery;
+          else k275SwKgDelivery += r.kgDelivery;
+        } else {
+          nonK275KgDelivery += r.kgDelivery;
         }
       }
 
@@ -425,6 +552,13 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
         } else {
           nonK200ActualQtyDelivery += r.actualQtyDelivery;
         }
+
+        if (isK275) {
+          if (isDW) k275DwActualQtyDelivery += r.actualQtyDelivery;
+          else k275SwActualQtyDelivery += r.actualQtyDelivery;
+        } else {
+          nonK275ActualQtyDelivery += r.actualQtyDelivery;
+        }
       }
 
       if (typeof r.actualKgDelivery === 'number') {
@@ -438,6 +572,13 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
           else k200SwActualKgDelivery += r.actualKgDelivery;
         } else {
           nonK200ActualKgDelivery += r.actualKgDelivery;
+        }
+
+        if (isK275) {
+          if (isDW) k275DwActualKgDelivery += r.actualKgDelivery;
+          else k275SwActualKgDelivery += r.actualKgDelivery;
+        } else {
+          nonK275ActualKgDelivery += r.actualKgDelivery;
         }
       }
 
@@ -456,6 +597,13 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
     const k200TotalKgDelivery = k200SwKgDelivery + k200DwKgDelivery;
     const k200TotalActualQtyDelivery = k200SwActualQtyDelivery + k200DwActualQtyDelivery;
     const k200TotalActualKgDelivery = k200SwActualKgDelivery + k200DwActualKgDelivery;
+
+    const k275TotalQtyPcs = k275SwQtyPcs + k275DwQtyPcs;
+    const k275TotalQtyKg = k275SwQtyKg + k275DwQtyKg;
+    const k275TotalQtyDelivery = k275SwQtyDelivery + k275DwQtyDelivery;
+    const k275TotalKgDelivery = k275SwKgDelivery + k275DwKgDelivery;
+    const k275TotalActualQtyDelivery = k275SwActualQtyDelivery + k275DwActualQtyDelivery;
+    const k275TotalActualKgDelivery = k275SwActualKgDelivery + k275DwActualKgDelivery;
 
     return {
       totalPos: uniquePos.size,
@@ -557,8 +705,72 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
         percentQtyPcs: sumQtyPcs > 0 ? (nonK200QtyPcs / sumQtyPcs) * 100 : 0,
         percentQtyKg: sumQtyKg > 0 ? (nonK200QtyKg / sumQtyKg) * 100 : 0,
       },
+      k275Sw: {
+        totalPos: k275SwUniquePos.size,
+        totalArtikels: k275SwUniqueArtikels.size,
+        totalSJs: k275SwUniqueSJs.size,
+        sumQtyPcs: k275SwQtyPcs,
+        sumQtyKg: k275SwQtyKg,
+        sumQtyDelivery: k275SwQtyDelivery,
+        sumKgDelivery: k275SwKgDelivery,
+        sumActualQtyDelivery: k275SwActualQtyDelivery,
+        sumActualKgDelivery: k275SwActualKgDelivery,
+        percentQtyPcs: sumQtyPcs > 0 ? (k275SwQtyPcs / sumQtyPcs) * 100 : 0,
+        percentQtyKg: sumQtyKg > 0 ? (k275SwQtyKg / sumQtyKg) * 100 : 0,
+      },
+      k275Dw: {
+        totalPos: k275DwUniquePos.size,
+        totalArtikels: k275DwUniqueArtikels.size,
+        totalSJs: k275DwUniqueSJs.size,
+        sumQtyPcs: k275DwQtyPcs,
+        sumQtyKg: k275DwQtyKg,
+        sumQtyDelivery: k275DwQtyDelivery,
+        sumKgDelivery: k275DwKgDelivery,
+        sumActualQtyDelivery: k275DwActualQtyDelivery,
+        sumActualKgDelivery: k275DwActualKgDelivery,
+        percentQtyPcs: sumQtyPcs > 0 ? (k275DwQtyPcs / sumQtyPcs) * 100 : 0,
+        percentQtyKg: sumQtyKg > 0 ? (k275DwQtyKg / sumQtyKg) * 100 : 0,
+      },
+      k275Total: {
+        totalPos: new Set([...k275SwUniquePos, ...k275DwUniquePos]).size,
+        totalArtikels: new Set([...k275SwUniqueArtikels, ...k275DwUniqueArtikels]).size,
+        totalSJs: new Set([...k275SwUniqueSJs, ...k275DwUniqueSJs]).size,
+        sumQtyPcs: k275TotalQtyPcs,
+        sumQtyKg: k275TotalQtyKg,
+        sumQtyDelivery: k275TotalQtyDelivery,
+        sumKgDelivery: k275TotalKgDelivery,
+        sumActualQtyDelivery: k275TotalActualQtyDelivery,
+        sumActualKgDelivery: k275TotalActualKgDelivery,
+        percentQtyPcs: sumQtyPcs > 0 ? (k275TotalQtyPcs / sumQtyPcs) * 100 : 0,
+        percentQtyKg: sumQtyKg > 0 ? (k275TotalQtyKg / sumQtyKg) * 100 : 0,
+      },
+      nonK275: {
+        totalPos: nonK275UniquePos.size,
+        totalArtikels: nonK275UniqueArtikels.size,
+        totalSJs: nonK275UniqueSJs.size,
+        sumQtyPcs: nonK275QtyPcs,
+        sumQtyKg: nonK275QtyKg,
+        sumQtyDelivery: nonK275QtyDelivery,
+        sumKgDelivery: nonK275KgDelivery,
+        sumActualQtyDelivery: nonK275ActualQtyDelivery,
+        sumActualKgDelivery: nonK275ActualKgDelivery,
+        percentQtyPcs: sumQtyPcs > 0 ? (nonK275QtyPcs / sumQtyPcs) * 100 : 0,
+        percentQtyKg: sumQtyKg > 0 ? (nonK275QtyKg / sumQtyKg) * 100 : 0,
+      },
     };
   }, [filteredRows]);
+
+  // Monthly recap computed from raw PO records matching the active filtered rows
+  const monthlyRecap = useMemo(() => {
+    if (filteredRows.length === 0) {
+      return { ordersByMonth: [], deliveriesByMonth: [] };
+    }
+    const activePoIds = new Set(filteredRows.map((r) => r.poRecordId));
+    const matchingRecords = data.filter((po, idx) =>
+      activePoIds.has(po.id || `po_rec_${idx + 1}`)
+    );
+    return computeSalesOrderMonthlyRecap(matchingRecords, 'ALL');
+  }, [data, filteredRows]);
 
   // Resolve active UI filter into Excel export scope
   const resolveActiveExportScope = (): SalesOrderExportScope => {
@@ -566,6 +778,9 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
     if (substanceK200Filter === 'K200_ALL') return 'K200_ONLY';
     if (substanceK200Filter === 'K200_SW') return 'K200_SW_ONLY';
     if (substanceK200Filter === 'K200_DW') return 'K200_DW_ONLY';
+    if (substanceK200Filter === 'K275_ALL') return 'K275_ONLY';
+    if (substanceK200Filter === 'K275_SW') return 'K275_SW_ONLY';
+    if (substanceK200Filter === 'K275_DW') return 'K275_DW_ONLY';
     if (coFilter === 'OPEN') return 'OPEN_ONLY';
     if (coFilter === 'CLOSED') return 'CLOSED_ONLY';
     return 'ALL';
@@ -603,7 +818,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
     });
 
     const outName = getSalesOrderExportFileName(fileName, scope, shouldSort, modeToUse);
-    exportSalesOrderToExcel(data, scope, outName, shouldSort, modeToUse);
+    exportSalesOrderToExcel(data, scope, outName, shouldSort, modeToUse, includeMonthlyRecap);
     if (onShareStatus) {
       onShareStatus(`Export selesai: ${outName}`);
     }
@@ -634,7 +849,14 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
 
     haptic.medium();
     const outName = getSalesOrderExportFileName(fileName, scope, shouldSort, modeToUse);
-    const res = await shareSalesOrderExcelFileToWhatsApp(data, scope, outName, shouldSort, modeToUse);
+    const res = await shareSalesOrderExcelFileToWhatsApp(
+      data,
+      scope,
+      outName,
+      shouldSort,
+      modeToUse,
+      includeMonthlyRecap
+    );
     if (onShareStatus) {
       onShareStatus(res.message);
     }
@@ -831,7 +1053,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     </span>
                   </button>
 
-                  {/* Slider Toggle: Ringkasan Flute & K200 */}
+                  {/* Slider Toggle: Ringkasan Flute & Substance */}
                   <button
                     type="button"
                     onClick={() => {
@@ -840,10 +1062,33 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     }}
                     className="w-full px-2 py-1.5 rounded-lg hover:bg-slate-50 flex items-center justify-between gap-2 text-left cursor-pointer"
                   >
-                    <span className="text-[11px] font-medium text-slate-700">Ringkasan Flute & K200</span>
+                    <span className="text-[11px] font-medium text-slate-700">Ringkasan Flute & Substance</span>
                     <span
                       className={`w-8 h-4.5 rounded-full p-0.5 transition-colors flex items-center ${
                         showSummarySection ? 'bg-slate-900 justify-end' : 'bg-slate-200 justify-start'
+                      }`}
+                    >
+                      <span className="w-3.5 h-3.5 rounded-full bg-white shadow-xs" />
+                    </span>
+                  </button>
+
+                  {/* Slider Toggle: Rekap Bulanan (1 Set Order + SJ) */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      haptic.selection();
+                      setIncludeMonthlyRecap(!includeMonthlyRecap);
+                    }}
+                    className="w-full px-2 py-1.5 rounded-lg hover:bg-slate-50 flex items-center justify-between gap-2 text-left cursor-pointer"
+                    title="Aktif/Nonaktifkan Akumulasi Order (Tgl PO) & Realisasi Kirim (Tgl SJ) tiap bulan"
+                  >
+                    <div>
+                      <div className="text-[11px] font-medium text-slate-700">Rekap Bulanan (Order & SJ)</div>
+                      <div className="text-[9px] text-slate-400">Tgl Input PO & Tgl Cetak SJ</div>
+                    </div>
+                    <span
+                      className={`w-8 h-4.5 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
+                        includeMonthlyRecap ? 'bg-emerald-600 justify-end' : 'bg-slate-200 justify-start'
                       }`}
                     >
                       <span className="w-3.5 h-3.5 rounded-full bg-white shadow-xs" />
@@ -875,6 +1120,8 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                 <span>
                   {fluteFilter.toUpperCase() === 'E'
                     ? 'Export E-Flute (.xlsx)'
+                    : substanceK200Filter === 'K275_ALL'
+                    ? 'Export K275 (.xlsx)'
                     : 'Export (.xlsx)'}
                 </span>
               </button>
@@ -888,7 +1135,30 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
               </button>
 
               {isExportMenuOpen && (
-                <div className="absolute right-0 top-full mt-1.5 w-68 bg-white rounded-xl shadow-xl border border-slate-200 z-50 py-1.5 text-[11px] text-slate-800 max-h-[85vh] overflow-y-auto">
+                <div className="absolute right-0 top-full mt-1.5 w-72 bg-white rounded-xl shadow-xl border border-slate-200 z-50 py-1.5 text-[11px] text-slate-800 max-h-[85vh] overflow-y-auto">
+                  {/* Toggle 1 Set: Rekap Bulanan Order & SJ */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      haptic.selection();
+                      setIncludeMonthlyRecap(!includeMonthlyRecap);
+                    }}
+                    className="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <div>
+                      <div className="font-semibold text-slate-800">Rekap Bulanan (Order & SJ)</div>
+                      <div className="text-[10px] text-slate-400">Tgl Input PO & Tgl Cetak SJ</div>
+                    </div>
+                    <span
+                      className={`w-8 h-4.5 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
+                        includeMonthlyRecap ? 'bg-emerald-600 justify-end' : 'bg-slate-200 justify-start'
+                      }`}
+                    >
+                      <span className="w-3.5 h-3.5 rounded-full bg-white shadow-xs" />
+                    </span>
+                  </button>
+
+                  <div className="border-t border-slate-100 my-1" />
                   <div className="px-3 py-1 font-semibold text-slate-400 uppercase tracking-wider text-[10px]">
                     Mode Penjumlahan
                   </div>
@@ -959,7 +1229,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
 
                   <div className="border-t border-slate-100 my-1" />
                   <div className="px-3 py-1 font-semibold text-slate-400 uppercase tracking-wider text-[10px]">
-                    Filter Flute, K200 & Status CO
+                    Filter Flute, K200, K275 & Status CO
                   </div>
                   <button
                     type="button"
@@ -994,6 +1264,30 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                   >
                     <span>K200 Doublewall (Biru)</span>
                     <span className="text-[10px] font-mono text-sky-700">{totals.k200Dw.sumQtyPcs.toLocaleString('id-ID')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleExport('K275_ONLY')}
+                    className="w-full text-left px-3 py-1.5 hover:bg-violet-50/60 flex items-center justify-between cursor-pointer text-violet-950 font-medium"
+                  >
+                    <span>Semua K275 (SW + DW)</span>
+                    <span className="text-[10px] font-mono text-violet-700">{totals.k275Total.sumQtyPcs.toLocaleString('id-ID')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleExport('K275_SW_ONLY')}
+                    className="w-full text-left px-3 py-1.5 hover:bg-violet-50/40 flex items-center justify-between cursor-pointer text-violet-900"
+                  >
+                    <span>K275 Singlewall (SW)</span>
+                    <span className="text-[10px] font-mono text-violet-600">{totals.k275Sw.sumQtyPcs.toLocaleString('id-ID')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleExport('K275_DW_ONLY')}
+                    className="w-full text-left px-3 py-1.5 hover:bg-violet-50/40 flex items-center justify-between cursor-pointer text-violet-900"
+                  >
+                    <span>K275 Doublewall (DW)</span>
+                    <span className="text-[10px] font-mono text-violet-600">{totals.k275Dw.sumQtyPcs.toLocaleString('id-ID')}</span>
                   </button>
                   <button
                     type="button"
@@ -1125,15 +1419,15 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
         </div>
       </div>
 
-      {/* Minimalist Collapsible Ringkasan Flute (SW/DW/E) & Substance K200 */}
+      {/* Minimalist Collapsible Ringkasan Flute (SW/DW/E), Substance K200/K275 & Rekap Bulanan */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="px-3.5 py-2 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 flex-wrap">
             <span className="text-xs font-semibold text-slate-800">
-              Ringkasan Flute & Substance K200
+              Ringkasan Flute, Substance & Bulanan
             </span>
             {showSummarySection ? (
-              <div className="inline-flex items-center bg-slate-200/70 p-0.5 rounded-lg">
+              <div className="inline-flex items-center bg-slate-200/70 p-0.5 rounded-lg flex-wrap">
                 <button
                   type="button"
                   onClick={() => setSummaryTab('ALL')}
@@ -1165,18 +1459,40 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Substance K200
+                  K200
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSummaryTab('K275')}
+                  className={`px-2 py-0.5 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
+                    summaryTab === 'K275'
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  K275
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSummaryTab('MONTHLY')}
+                  className={`px-2 py-0.5 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
+                    summaryTab === 'MONTHLY'
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Bulanan {includeMonthlyRecap ? '' : '(OFF)'}
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-slate-500">
+              <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-slate-500 flex-wrap">
                 <span>SW {totals.sw.sumQtyPcs.toLocaleString('id-ID')}</span>
                 <span className="text-slate-300">·</span>
                 <span>DW {totals.dw.sumQtyPcs.toLocaleString('id-ID')}</span>
                 <span className="text-slate-300">·</span>
-                <span>E {totals.eFlute.sumQtyPcs.toLocaleString('id-ID')}</span>
+                <span>K200 {totals.k200Total.sumQtyPcs.toLocaleString('id-ID')}</span>
                 <span className="text-slate-300">·</span>
-                <span>K200 {totals.k200Total.sumQtyPcs.toLocaleString('id-ID')} pcs</span>
+                <span>K275 {totals.k275Total.sumQtyPcs.toLocaleString('id-ID')} pcs</span>
               </div>
             )}
           </div>
@@ -1199,18 +1515,195 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
         </div>
 
         {showSummarySection && (
-          <div
-            className={`border-t border-slate-100 grid grid-cols-1 ${
-              summaryTab === 'ALL' ? 'xl:grid-cols-2 divide-y xl:divide-y-0 xl:divide-x divide-slate-100' : ''
-            }`}
-          >
-            {/* Panel 1: Tipe Flute (SW, DW, E) */}
-            {(summaryTab === 'ALL' || summaryTab === 'FLUTE') && (
+          <div className="border-t border-slate-100 divide-y divide-slate-100">
+            {/* Row 1: Tipe Flute & K200 */}
+            {(summaryTab === 'ALL' || summaryTab === 'FLUTE' || summaryTab === 'K200') && (
+              <div
+                className={`grid grid-cols-1 ${
+                  summaryTab === 'ALL'
+                    ? 'xl:grid-cols-2 divide-y xl:divide-y-0 xl:divide-x divide-slate-100'
+                    : ''
+                }`}
+              >
+                {/* Panel 1: Tipe Flute (SW, DW, E) */}
+                {(summaryTab === 'ALL' || summaryTab === 'FLUTE') && (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-slate-100 text-[10px] font-medium text-slate-400">
+                          <th className="py-2 pl-3.5 pr-2 font-medium">Tipe Flute</th>
+                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO / Item</th>
+                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO QTY (pcs)</th>
+                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Planning (pcs)</th>
+                          <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">Delivery (pcs)</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 text-xs">
+                        <tr className="hover:bg-slate-50/70 transition-colors">
+                          <td className="py-2 pl-3.5 pr-2">
+                            <div className="font-medium text-slate-900">Singlewall (SW)</div>
+                            <div className="text-[10px] text-slate-400">Flute B, C, E · 3-Ply</div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-500 whitespace-nowrap">
+                            {totals.sw.totalPos} · {totals.sw.totalArtikels}
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-slate-900">{totals.sw.sumQtyPcs.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-400">{totals.sw.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-blue-700">{totals.sw.sumQtyDelivery.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-400">{totals.sw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
+                          </td>
+                          <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-emerald-700">{totals.sw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-400">{totals.sw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
+                          </td>
+                        </tr>
+
+                        <tr className="hover:bg-slate-50/70 transition-colors">
+                          <td className="py-2 pl-3.5 pr-2">
+                            <div className="font-medium text-slate-900">Doublewall (DW)</div>
+                            <div className="text-[10px] text-slate-400">Flute BC · 5-Ply</div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-500 whitespace-nowrap">
+                            {totals.dw.totalPos} · {totals.dw.totalArtikels}
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-slate-900">{totals.dw.sumQtyPcs.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-400">{totals.dw.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-blue-700">{totals.dw.sumQtyDelivery.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-400">{totals.dw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
+                          </td>
+                          <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-emerald-700">{totals.dw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-400">{totals.dw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
+                          </td>
+                        </tr>
+
+                        <tr className="hover:bg-slate-50/70 transition-colors">
+                          <td className="py-2 pl-3.5 pr-2">
+                            <div className="font-medium text-slate-900">Khusus E-Flute</div>
+                            <div className="text-[10px] text-slate-400">Flute E · 3-Ply</div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-500 whitespace-nowrap">
+                            {totals.eFlute.totalPos} · {totals.eFlute.totalArtikels}
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-slate-900">{totals.eFlute.sumQtyPcs.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-400">{totals.eFlute.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-blue-700">{totals.eFlute.sumQtyDelivery.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-400">{totals.eFlute.sumKgDelivery.toLocaleString('id-ID')} kg</div>
+                          </td>
+                          <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-emerald-700">{totals.eFlute.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-400">{totals.eFlute.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {/* Panel 2: Order Substance K200 */}
+                {(summaryTab === 'ALL' || summaryTab === 'K200') && (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-slate-100 text-[10px] font-medium text-slate-400">
+                          <th className="py-2 pl-3.5 pr-2 font-medium">Substance K200</th>
+                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO / Item</th>
+                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO QTY (pcs)</th>
+                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Planning (pcs)</th>
+                          <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">Delivery (pcs)</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 text-xs">
+                        <tr className="bg-amber-50/45 hover:bg-amber-50/80 transition-colors">
+                          <td className="py-2 pl-3.5 pr-2">
+                            <div className="font-medium text-amber-950">K200 Singlewall</div>
+                            <div className="text-[10px] text-amber-700/80">Flute B, C, E · Kuning</div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-amber-800/80 whitespace-nowrap">
+                            {totals.k200Sw.totalPos} · {totals.k200Sw.totalArtikels}
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-slate-900">{totals.k200Sw.sumQtyPcs.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-500">{totals.k200Sw.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-blue-700">{totals.k200Sw.sumQtyDelivery.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-500">{totals.k200Sw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
+                          </td>
+                          <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-emerald-700">{totals.k200Sw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-500">{totals.k200Sw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
+                          </td>
+                        </tr>
+
+                        <tr className="bg-sky-50/45 hover:bg-sky-50/80 transition-colors">
+                          <td className="py-2 pl-3.5 pr-2">
+                            <div className="font-medium text-sky-950">K200 Doublewall</div>
+                            <div className="text-[10px] text-sky-700/80">Flute BC · Biru</div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-sky-800/80 whitespace-nowrap">
+                            {totals.k200Dw.totalPos} · {totals.k200Dw.totalArtikels}
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-slate-900">{totals.k200Dw.sumQtyPcs.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-500">{totals.k200Dw.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-blue-700">{totals.k200Dw.sumQtyDelivery.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-500">{totals.k200Dw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
+                          </td>
+                          <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
+                            <div className="font-semibold text-emerald-700">{totals.k200Dw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-500">{totals.k200Dw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
+                          </td>
+                        </tr>
+
+                        <tr className="bg-slate-50/60 hover:bg-slate-50 transition-colors">
+                          <td className="py-2 pl-3.5 pr-2">
+                            <div className="font-semibold text-slate-900">Subtotal K200 (SW & DW)</div>
+                            <div className="text-[10px] text-slate-500 font-mono tabular-nums">
+                              {totals.k200Total.percentQtyPcs.toFixed(1)}% dari total pcs
+                            </div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-600 whitespace-nowrap">
+                            {totals.k200Total.totalPos} PO
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums">
+                            <div className="font-bold text-slate-900">{totals.k200Total.sumQtyPcs.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-500">{totals.k200Total.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums">
+                            <div className="font-bold text-blue-700">{totals.k200Total.sumQtyDelivery.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-500">{totals.k200Total.sumKgDelivery.toLocaleString('id-ID')} kg</div>
+                          </td>
+                          <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
+                            <div className="font-bold text-emerald-700">{totals.k200Total.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
+                            <div className="text-[10px] text-slate-500">{totals.k200Total.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Row 2: Order Substance K275 (SW & DW) */}
+            {(summaryTab === 'ALL' || summaryTab === 'K275') && (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-100 text-[10px] font-medium text-slate-400">
-                      <th className="py-2 pl-3.5 pr-2 font-medium">Tipe Flute</th>
+                    <tr className="border-b border-slate-100 text-[10px] font-medium text-slate-400 bg-slate-50/40">
+                      <th className="py-2 pl-3.5 pr-2 font-medium">Substance K275 (SW & DW)</th>
                       <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO / Item</th>
                       <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO QTY (pcs)</th>
                       <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Planning (pcs)</th>
@@ -1218,69 +1711,71 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs">
-                    <tr className="hover:bg-slate-50/70 transition-colors">
+                    <tr className="bg-violet-50/35 hover:bg-violet-50/70 transition-colors">
                       <td className="py-2 pl-3.5 pr-2">
-                        <div className="font-medium text-slate-900">Singlewall (SW)</div>
-                        <div className="text-[10px] text-slate-400">Flute B, C, E · 3-Ply</div>
+                        <div className="font-medium text-violet-950">K275 Singlewall</div>
+                        <div className="text-[10px] text-violet-700/80">Flute B, C, E</div>
                       </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-500 whitespace-nowrap">
-                        {totals.sw.totalPos} · {totals.sw.totalArtikels}
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-slate-900">{totals.sw.sumQtyPcs.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-400">{totals.sw.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                      <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-violet-800/80 whitespace-nowrap">
+                        {totals.k275Sw.totalPos} · {totals.k275Sw.totalArtikels}
                       </td>
                       <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-blue-700">{totals.sw.sumQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-400">{totals.sw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
+                        <div className="font-semibold text-slate-900">{totals.k275Sw.sumQtyPcs.toLocaleString('id-ID')}</div>
+                        <div className="text-[10px] text-slate-500">{totals.k275Sw.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                      </td>
+                      <td className="py-2 px-2 text-right font-mono tabular-nums">
+                        <div className="font-semibold text-blue-700">{totals.k275Sw.sumQtyDelivery.toLocaleString('id-ID')}</div>
+                        <div className="text-[10px] text-slate-500">{totals.k275Sw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
                       </td>
                       <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-emerald-700">{totals.sw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-400">{totals.sw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
+                        <div className="font-semibold text-emerald-700">{totals.k275Sw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
+                        <div className="text-[10px] text-slate-500">{totals.k275Sw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
                       </td>
                     </tr>
 
                     <tr className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-2 pl-3.5 pr-2">
-                        <div className="font-medium text-slate-900">Doublewall (DW)</div>
-                        <div className="text-[10px] text-slate-400">Flute BC · 5-Ply</div>
+                        <div className="font-medium text-slate-900">K275 Doublewall</div>
+                        <div className="text-[10px] text-slate-500">Flute BC</div>
                       </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-500 whitespace-nowrap">
-                        {totals.dw.totalPos} · {totals.dw.totalArtikels}
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-slate-900">{totals.dw.sumQtyPcs.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-400">{totals.dw.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                      <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-600 whitespace-nowrap">
+                        {totals.k275Dw.totalPos} · {totals.k275Dw.totalArtikels}
                       </td>
                       <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-blue-700">{totals.dw.sumQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-400">{totals.dw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
+                        <div className="font-semibold text-slate-900">{totals.k275Dw.sumQtyPcs.toLocaleString('id-ID')}</div>
+                        <div className="text-[10px] text-slate-500">{totals.k275Dw.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                      </td>
+                      <td className="py-2 px-2 text-right font-mono tabular-nums">
+                        <div className="font-semibold text-blue-700">{totals.k275Dw.sumQtyDelivery.toLocaleString('id-ID')}</div>
+                        <div className="text-[10px] text-slate-500">{totals.k275Dw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
                       </td>
                       <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-emerald-700">{totals.dw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-400">{totals.dw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
+                        <div className="font-semibold text-emerald-700">{totals.k275Dw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
+                        <div className="text-[10px] text-slate-500">{totals.k275Dw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
                       </td>
                     </tr>
 
-                    <tr className="hover:bg-slate-50/70 transition-colors">
+                    <tr className="bg-slate-50/60 hover:bg-slate-50 transition-colors">
                       <td className="py-2 pl-3.5 pr-2">
-                        <div className="font-medium text-slate-900">Khusus E-Flute</div>
-                        <div className="text-[10px] text-slate-400">Flute E · 3-Ply</div>
+                        <div className="font-semibold text-slate-900">Subtotal K275 (SW & DW)</div>
+                        <div className="text-[10px] text-slate-500 font-mono tabular-nums">
+                          {totals.k275Total.percentQtyPcs.toFixed(1)}% dari total pcs
+                        </div>
                       </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-500 whitespace-nowrap">
-                        {totals.eFlute.totalPos} · {totals.eFlute.totalArtikels}
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-slate-900">{totals.eFlute.sumQtyPcs.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-400">{totals.eFlute.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                      <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-600 whitespace-nowrap">
+                        {totals.k275Total.totalPos} PO
                       </td>
                       <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-blue-700">{totals.eFlute.sumQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-400">{totals.eFlute.sumKgDelivery.toLocaleString('id-ID')} kg</div>
+                        <div className="font-bold text-slate-900">{totals.k275Total.sumQtyPcs.toLocaleString('id-ID')}</div>
+                        <div className="text-[10px] text-slate-500">{totals.k275Total.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                      </td>
+                      <td className="py-2 px-2 text-right font-mono tabular-nums">
+                        <div className="font-bold text-blue-700">{totals.k275Total.sumQtyDelivery.toLocaleString('id-ID')}</div>
+                        <div className="text-[10px] text-slate-500">{totals.k275Total.sumKgDelivery.toLocaleString('id-ID')} kg</div>
                       </td>
                       <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-emerald-700">{totals.eFlute.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-400">{totals.eFlute.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
+                        <div className="font-bold text-emerald-700">{totals.k275Total.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
+                        <div className="text-[10px] text-slate-500">{totals.k275Total.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
                       </td>
                     </tr>
                   </tbody>
@@ -1288,89 +1783,121 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
               </div>
             )}
 
-            {/* Panel 2: Order Substance K200 */}
-            {(summaryTab === 'ALL' || summaryTab === 'K200') && (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-100 text-[10px] font-medium text-slate-400">
-                      <th className="py-2 pl-3.5 pr-2 font-medium">Substance K200</th>
-                      <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO / Item</th>
-                      <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO QTY (pcs)</th>
-                      <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Planning (pcs)</th>
-                      <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">Delivery (pcs)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs">
-                    <tr className="bg-amber-50/45 hover:bg-amber-50/80 transition-colors">
-                      <td className="py-2 pl-3.5 pr-2">
-                        <div className="font-medium text-amber-950">K200 Singlewall</div>
-                        <div className="text-[10px] text-amber-700/80">Flute B, C, E · Kuning</div>
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-amber-800/80 whitespace-nowrap">
-                        {totals.k200Sw.totalPos} · {totals.k200Sw.totalArtikels}
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-slate-900">{totals.k200Sw.sumQtyPcs.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k200Sw.sumQtyKg.toLocaleString('id-ID')} kg</div>
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-blue-700">{totals.k200Sw.sumQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k200Sw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
-                      </td>
-                      <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-emerald-700">{totals.k200Sw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k200Sw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
-                      </td>
-                    </tr>
+            {/* Row 3: Rekap Bulanan 1 Set (Akumulasi Order Tgl Input PO + Realisasi Kiriman Tgl SJ) */}
+            {(summaryTab === 'ALL' || summaryTab === 'MONTHLY') && (
+              <div>
+                {!includeMonthlyRecap ? (
+                  <div className="px-3.5 py-2.5 bg-slate-50/50 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <span>
+                      Rekap bulanan (Order by Tgl Input PO & Kirim by Tgl Cetak SJ) sedang{' '}
+                      <strong className="text-slate-700">dinonaktifkan</strong> pada export Excel & tampilan.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        haptic.selection();
+                        setIncludeMonthlyRecap(true);
+                      }}
+                      className="px-2.5 py-1 rounded-md bg-slate-900 text-white font-medium hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                    >
+                      Aktifkan Rekap Bulanan
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 xl:grid-cols-2 divide-y xl:divide-y-0 xl:divide-x divide-slate-100">
+                    {/* Table A: Akumulasi Order Tiap Bulan (Acuan Tanggal Input PO) */}
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="border-b border-slate-100 text-[10px] font-medium text-slate-400 bg-slate-50/40">
+                            <th className="py-2 pl-3.5 pr-2 font-medium text-slate-600">
+                              Order / Bulan (Tgl Input PO)
+                            </th>
+                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Total (pcs / kg)</th>
+                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K200 (pcs / kg)</th>
+                            <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">K275 (pcs / kg)</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 text-xs">
+                          {monthlyRecap.ordersByMonth.length === 0 ? (
+                            <tr>
+                              <td colSpan={4} className="py-3 px-3.5 text-center text-[11px] text-slate-400">
+                                Tidak ada data order bulanan.
+                              </td>
+                            </tr>
+                          ) : (
+                            monthlyRecap.ordersByMonth.map((b) => (
+                              <tr key={b.sortKey} className="hover:bg-slate-50/70 transition-colors">
+                                <td className="py-1.5 pl-3.5 pr-2">
+                                  <div className="font-medium text-slate-900">{b.label}</div>
+                                  <div className="text-[10px] text-slate-400 font-mono">{b.poCount} baris PO</div>
+                                </td>
+                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                                  <div className="font-semibold text-slate-900">{b.totalPcs.toLocaleString('id-ID')}</div>
+                                  <div className="text-[10px] text-slate-400">{b.totalKg.toLocaleString('id-ID')} kg</div>
+                                </td>
+                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                                  <div className="font-semibold text-amber-800">{b.k200Pcs.toLocaleString('id-ID')}</div>
+                                  <div className="text-[10px] text-slate-400">{b.k200Kg.toLocaleString('id-ID')} kg</div>
+                                </td>
+                                <td className="py-1.5 pl-2 pr-3.5 text-right font-mono tabular-nums">
+                                  <div className="font-semibold text-violet-800">{b.k275Pcs.toLocaleString('id-ID')}</div>
+                                  <div className="text-[10px] text-slate-400">{b.k275Kg.toLocaleString('id-ID')} kg</div>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
 
-                    <tr className="bg-sky-50/45 hover:bg-sky-50/80 transition-colors">
-                      <td className="py-2 pl-3.5 pr-2">
-                        <div className="font-medium text-sky-950">K200 Doublewall</div>
-                        <div className="text-[10px] text-sky-700/80">Flute BC · Biru</div>
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-sky-800/80 whitespace-nowrap">
-                        {totals.k200Dw.totalPos} · {totals.k200Dw.totalArtikels}
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-slate-900">{totals.k200Dw.sumQtyPcs.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k200Dw.sumQtyKg.toLocaleString('id-ID')} kg</div>
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-blue-700">{totals.k200Dw.sumQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k200Dw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
-                      </td>
-                      <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-emerald-700">{totals.k200Dw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k200Dw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
-                      </td>
-                    </tr>
-
-                    <tr className="bg-slate-50/60 hover:bg-slate-50 transition-colors">
-                      <td className="py-2 pl-3.5 pr-2">
-                        <div className="font-semibold text-slate-900">Subtotal K200 (SW & DW)</div>
-                        <div className="text-[10px] text-slate-500 font-mono tabular-nums">
-                          {totals.k200Total.percentQtyPcs.toFixed(1)}% dari total pcs
-                        </div>
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-600 whitespace-nowrap">
-                        {totals.k200Total.totalPos} PO
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-bold text-slate-900">{totals.k200Total.sumQtyPcs.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k200Total.sumQtyKg.toLocaleString('id-ID')} kg</div>
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-bold text-blue-700">{totals.k200Total.sumQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k200Total.sumKgDelivery.toLocaleString('id-ID')} kg</div>
-                      </td>
-                      <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                        <div className="font-bold text-emerald-700">{totals.k200Total.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k200Total.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                    {/* Table B: Akumulasi Realisasi Kiriman Tiap Bulan (Acuan Tanggal Cetak SJ) */}
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="border-b border-slate-100 text-[10px] font-medium text-slate-400 bg-slate-50/40">
+                            <th className="py-2 pl-3.5 pr-2 font-medium text-slate-600">
+                              Realisasi Kirim / Bulan (Tgl SJ)
+                            </th>
+                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Total (pcs / kg)</th>
+                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K200 (pcs / kg)</th>
+                            <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">K275 (pcs / kg)</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 text-xs">
+                          {monthlyRecap.deliveriesByMonth.length === 0 ? (
+                            <tr>
+                              <td colSpan={4} className="py-3 px-3.5 text-center text-[11px] text-slate-400">
+                                Belum ada realisasi kiriman SJ.
+                              </td>
+                            </tr>
+                          ) : (
+                            monthlyRecap.deliveriesByMonth.map((b) => (
+                              <tr key={b.sortKey} className="hover:bg-slate-50/70 transition-colors">
+                                <td className="py-1.5 pl-3.5 pr-2">
+                                  <div className="font-medium text-slate-900">{b.label}</div>
+                                  <div className="text-[10px] text-slate-400 font-mono">{b.poCount} SJ terkirim</div>
+                                </td>
+                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                                  <div className="font-semibold text-emerald-700">{b.totalPcs.toLocaleString('id-ID')}</div>
+                                  <div className="text-[10px] text-slate-400">{b.totalKg.toLocaleString('id-ID')} kg</div>
+                                </td>
+                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                                  <div className="font-semibold text-amber-800">{b.k200Pcs.toLocaleString('id-ID')}</div>
+                                  <div className="text-[10px] text-slate-400">{b.k200Kg.toLocaleString('id-ID')} kg</div>
+                                </td>
+                                <td className="py-1.5 pl-2 pr-3.5 text-right font-mono tabular-nums">
+                                  <div className="font-semibold text-violet-800">{b.k275Pcs.toLocaleString('id-ID')}</div>
+                                  <div className="text-[10px] text-slate-400">{b.k275Kg.toLocaleString('id-ID')} kg</div>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -1443,7 +1970,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
             <button
               type="button"
               onClick={() => setSubstanceK200Filter('ALL')}
-              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer ${
+              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
                 substanceK200Filter === 'ALL'
                   ? 'bg-slate-900 text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -1454,7 +1981,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
             <button
               type="button"
               onClick={() => setSubstanceK200Filter('K200_ALL')}
-              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer ${
+              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
                 substanceK200Filter === 'K200_ALL'
                   ? 'bg-amber-500 text-slate-950 font-semibold'
                   : 'bg-amber-50 text-amber-900 hover:bg-amber-100'
@@ -1465,7 +1992,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
             <button
               type="button"
               onClick={() => setSubstanceK200Filter('K200_SW')}
-              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer ${
+              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
                 substanceK200Filter === 'K200_SW'
                   ? 'bg-amber-300 text-amber-950 font-semibold'
                   : 'bg-amber-50/70 text-amber-800 hover:bg-amber-100'
@@ -1476,7 +2003,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
             <button
               type="button"
               onClick={() => setSubstanceK200Filter('K200_DW')}
-              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer ${
+              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
                 substanceK200Filter === 'K200_DW'
                   ? 'bg-sky-300 text-sky-950 font-semibold'
                   : 'bg-sky-50 text-sky-800 hover:bg-sky-100'
@@ -1487,13 +2014,46 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
             <button
               type="button"
               onClick={() => setSubstanceK200Filter('NON_K200')}
-              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer ${
+              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
                 substanceK200Filter === 'NON_K200'
                   ? 'bg-slate-700 text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
               Non-K200
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubstanceK200Filter('K275_ALL')}
+              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
+                substanceK200Filter === 'K275_ALL'
+                  ? 'bg-violet-600 text-white font-semibold'
+                  : 'bg-violet-50 text-violet-900 hover:bg-violet-100'
+              }`}
+            >
+              K275 (SW+DW)
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubstanceK200Filter('K275_SW')}
+              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
+                substanceK200Filter === 'K275_SW'
+                  ? 'bg-violet-400 text-white font-semibold'
+                  : 'bg-violet-50/70 text-violet-800 hover:bg-violet-100'
+              }`}
+            >
+              K275 SW
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubstanceK200Filter('K275_DW')}
+              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
+                substanceK200Filter === 'K275_DW'
+                  ? 'bg-violet-500 text-white font-semibold'
+                  : 'bg-violet-50/70 text-violet-800 hover:bg-violet-100'
+              }`}
+            >
+              K275 DW
             </button>
           </div>
 
@@ -1828,15 +2388,17 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                         )}
                       </td>
 
-                      {/* 2. Date Receive PO (kosong/diabaikan) */}
-                      <td className="px-2 py-2 border border-slate-200 text-center text-slate-300">
-                        -
+                      {/* 2. Date Receive PO (Tanggal Input PO) */}
+                      <td className="px-2 py-2 border border-slate-200 text-center font-mono text-slate-700">
+                        {r.dateReceivePO || ''}
                       </td>
 
                       {/* 3. Substance */}
                       <td className="px-3 py-2 border border-slate-200 font-mono text-slate-800">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className={r.isK200 ? 'font-bold text-slate-950' : ''}>{r.substance}</span>
+                          <span className={r.isK200 || r.isK275 ? 'font-bold text-slate-950' : ''}>
+                            {r.substance}
+                          </span>
                           {isK200SW && (
                             <span
                               className="text-[9px] font-bold px-1 py-0.2 rounded bg-amber-200 text-amber-950 border border-amber-400 font-mono"
@@ -1851,6 +2413,22 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                               title="K200 Doublewall (DW - Biru)"
                             >
                               K200 DW
+                            </span>
+                          )}
+                          {r.k275Type === 'K275_SW' && (
+                            <span
+                              className="text-[9px] font-bold px-1 py-0.2 rounded bg-violet-100 text-violet-900 border border-violet-300 font-mono"
+                              title="K275 Singlewall (SW)"
+                            >
+                              K275 SW
+                            </span>
+                          )}
+                          {r.k275Type === 'K275_DW' && (
+                            <span
+                              className="text-[9px] font-bold px-1 py-0.2 rounded bg-violet-200 text-violet-950 border border-violet-400 font-mono"
+                              title="K275 Doublewall (DW)"
+                            >
+                              K275 DW
                             </span>
                           )}
                         </div>

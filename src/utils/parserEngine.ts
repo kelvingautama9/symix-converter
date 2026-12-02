@@ -14,11 +14,15 @@ import {
   SalesOrderExportScope,
   SalesDeliveryMode,
   K200Classification,
+  K275Classification,
+  MonthlyRecapBucket,
+  SalesOrderMonthlyRecap,
 } from '../types';
 import {
   calculateLeadTimeDays,
   getDeliveryStatusTag,
   calculateOrderAgingDetails,
+  parsePoDate,
 } from './agingUtils';
 import { resolveCustomerInfo } from './customerManager';
 
@@ -1344,6 +1348,209 @@ export function isK200Substance(substance: string | undefined | null): boolean {
 }
 
 /**
+ * Helper: Identifies if a substance contains K275 (Kraft 275).
+ */
+export function isK275Substance(substance: string | undefined | null): boolean {
+  if (!substance) return false;
+  const clean = String(substance).toUpperCase().replace(/[\s\-_/]/g, '');
+  return clean.includes('K275');
+}
+
+/**
+ * Shared filter helper for Sales Order scope across table flattening and monthly recap aggregation.
+ */
+export function filterSalesOrderRecordsByScope(
+  records: ExtractedRecord[],
+  scope: CoFilterStatus | SalesOrderExportScope = 'ALL'
+): ExtractedRecord[] {
+  if (!records || records.length === 0) return [];
+  return records.filter((po) => {
+    if (scope === 'OPEN_ONLY' || scope === 'OPEN') return po.coStatus === 'OPEN';
+    if (scope === 'CLOSED_ONLY' || scope === 'CLOSED') return po.coStatus === 'CLOSED';
+    const sub = po.PureSubstance || po.Substance || '';
+    const isK200 = isK200Substance(sub) || isK200Substance(po.Substance);
+    const isK275 = isK275Substance(sub) || isK275Substance(po.Substance);
+    const parsedSub = parseSubstanceAndFlute(sub);
+    const flt = String(po.Flute && po.Flute !== '-' ? po.Flute : parsedSub.flute || '').trim().toUpperCase();
+    const isDW = flt === 'BC';
+    if (scope === 'K200_ONLY') return isK200;
+    if (scope === 'K200_SW_ONLY') return isK200 && !isDW;
+    if (scope === 'K200_DW_ONLY') return isK200 && isDW;
+    if (scope === 'K275_ONLY') return isK275;
+    if (scope === 'K275_SW_ONLY') return isK275 && !isDW;
+    if (scope === 'K275_DW_ONLY') return isK275 && isDW;
+    if (scope === 'E_FLUTE_ONLY') return flt === 'E';
+    return true;
+  });
+}
+
+const INDONESIAN_MONTH_NAMES = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
+function resolveMonthBucketInfo(dateStr: string | undefined | null): {
+  sortKey: string;
+  year: number;
+  month: number;
+  label: string;
+} {
+  const trimmed = String(dateStr || '').trim();
+  if (trimmed && trimmed !== '-') {
+    // Check explicit DD/MM/YYYY or DD/MM/YY first so month > 12 fallback stays accurate
+    const dmyMatch = trimmed.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
+    if (dmyMatch) {
+      let day = parseInt(dmyMatch[1], 10);
+      let month = parseInt(dmyMatch[2], 10);
+      let year = parseInt(dmyMatch[3], 10);
+      if (year < 100) year += 2000;
+      if (month > 12 && day >= 1 && day <= 12) {
+        const tmp = month;
+        month = day;
+        day = tmp;
+      }
+      if (month >= 1 && month <= 12 && year >= 1990 && year <= 2100) {
+        return {
+          sortKey: `${year}-${String(month).padStart(2, '0')}`,
+          year,
+          month,
+          label: `Bulan ${month} (${INDONESIAN_MONTH_NAMES[month - 1]} ${year})`,
+        };
+      }
+    }
+
+    const parsed = parsePoDate(trimmed);
+    if (parsed && !isNaN(parsed.getTime())) {
+      const year = parsed.getFullYear();
+      const month = parsed.getMonth() + 1;
+      return {
+        sortKey: `${year}-${String(month).padStart(2, '0')}`,
+        year,
+        month,
+        label: `Bulan ${month} (${INDONESIAN_MONTH_NAMES[month - 1]} ${year})`,
+      };
+    }
+  }
+
+  return {
+    sortKey: '9999-99',
+    year: 9999,
+    month: 0,
+    label: 'Tanggal Tidak Diketahui',
+  };
+}
+
+/**
+ * Computes monthly accumulation of PO Orders (by Tanggal Input PO) and Realisasi Kiriman (by Tanggal Cetak SJ)
+ * directly from ExtractedRecord[] so multi-SJ lines are never collapsed or double-counted regardless of deliveryMode.
+ */
+export function computeSalesOrderMonthlyRecap(
+  records: ExtractedRecord[],
+  scope: CoFilterStatus | SalesOrderExportScope = 'ALL'
+): SalesOrderMonthlyRecap {
+  const filteredPOs = filterSalesOrderRecordsByScope(records, scope);
+  const orderMap = new Map<string, MonthlyRecapBucket>();
+  const deliveryMap = new Map<string, MonthlyRecapBucket>();
+
+  const getOrCreateBucket = (
+    map: Map<string, MonthlyRecapBucket>,
+    info: { sortKey: string; year: number; month: number; label: string }
+  ): MonthlyRecapBucket => {
+    let bucket = map.get(info.sortKey);
+    if (!bucket) {
+      bucket = {
+        sortKey: info.sortKey,
+        year: info.year,
+        month: info.month,
+        label: info.label,
+        poCount: 0,
+        totalPcs: 0,
+        totalKg: 0,
+        k200Pcs: 0,
+        k200Kg: 0,
+        k275Pcs: 0,
+        k275Kg: 0,
+        otherPcs: 0,
+        otherKg: 0,
+      };
+      map.set(info.sortKey, bucket);
+    }
+    return bucket;
+  };
+
+  for (const po of filteredPOs) {
+    const qtyPoPcs = Number(po['QTY PO (pcs)']) || 0;
+    const beratPoKg = Number(po['Berat PO (KG)']) || 0;
+    const sub = po.PureSubstance || po.Substance || '';
+    const isK200 = isK200Substance(sub) || isK200Substance(po.Substance);
+    const isK275 = isK275Substance(sub) || isK275Substance(po.Substance);
+
+    // 1. Akumulasi Order tiap bulan (Acuan Tanggal Input PO)
+    const poMonthInfo = resolveMonthBucketInfo(po['Tanggal Input PO']);
+    const orderBucket = getOrCreateBucket(orderMap, poMonthInfo);
+    orderBucket.poCount += 1;
+    orderBucket.totalPcs += qtyPoPcs;
+    orderBucket.totalKg += beratPoKg;
+    if (isK200) {
+      orderBucket.k200Pcs += qtyPoPcs;
+      orderBucket.k200Kg += beratPoKg;
+    }
+    if (isK275) {
+      orderBucket.k275Pcs += qtyPoPcs;
+      orderBucket.k275Kg += beratPoKg;
+    }
+    if (!isK200 && !isK275) {
+      orderBucket.otherPcs += qtyPoPcs;
+      orderBucket.otherKg += beratPoKg;
+    }
+
+    // 2. Akumulasi Realisasi Kiriman tiap bulan (Acuan Tanggal Cetak Surat Jalan)
+    const realDeliveries = (po.deliveries || []).filter(
+      (d) => !d.isFallbackNoDelivery && d.noSJ && d.noSJ !== '-'
+    );
+    for (const d of realDeliveries) {
+      const sjPcs = Number(d.qtyKirimPcs) || 0;
+      const sjKg = Number(d.beratKirimKg) || 0;
+      const sjMonthInfo = resolveMonthBucketInfo(d.tanggalKirim);
+      const delivBucket = getOrCreateBucket(deliveryMap, sjMonthInfo);
+      delivBucket.poCount += 1;
+      delivBucket.totalPcs += sjPcs;
+      delivBucket.totalKg += sjKg;
+      if (isK200) {
+        delivBucket.k200Pcs += sjPcs;
+        delivBucket.k200Kg += sjKg;
+      }
+      if (isK275) {
+        delivBucket.k275Pcs += sjPcs;
+        delivBucket.k275Kg += sjKg;
+      }
+      if (!isK200 && !isK275) {
+        delivBucket.otherPcs += sjPcs;
+        delivBucket.otherKg += sjKg;
+      }
+    }
+  }
+
+  const sortBuckets = (a: MonthlyRecapBucket, b: MonthlyRecapBucket) =>
+    a.sortKey.localeCompare(b.sortKey);
+
+  return {
+    ordersByMonth: Array.from(orderMap.values()).sort(sortBuckets),
+    deliveriesByMonth: Array.from(deliveryMap.values()).sort(sortBuckets),
+  };
+}
+
+/**
  * Formats singlewall paper substance into slash-separated layers (e.g. K275K200K275 -> K275/K200/K275, M100M100M100 -> M100/M100/M100).
  * If the flute is 'BC' (Doublewall), returns the substance unchanged as default because raw data for BC is not printed with complete layers.
  */
@@ -1376,15 +1583,7 @@ export function formatSubstanceLayers(
 }
 
 /**
- * Flattens extracted PO records into rows matching the 20-column Rekap Order Sales format.
- * - Substance and Flute are strictly separated into their own columns.
- * - Singlewall substances are formatted with slashes between layers (e.g. K275/K200/K275).
- * - Doublewall BC substances remain default.
- * - Substance K200 is classified into K200 (SW) and K200 (DW).
- * - Dimensions P and L are extracted.
- * - Delivery schedules and real Surat Jalan fallback downwards on additional rows.
- * - Harga and Rp/Kg (Harga divided by berat/pcs) are populated on Column S and T.
- * - Optionally sorts records naturally by No. PO in ascending order.
+ * Flattens extracted PO records into rows matching the Rekap Order Sales format.
  */
 export function flattenSalesOrderRows(
   records: ExtractedRecord[],
@@ -1394,20 +1593,7 @@ export function flattenSalesOrderRows(
 ): SalesOrderRow[] {
   if (!records || records.length === 0) return [];
 
-  let filteredPOs = records.filter((po) => {
-    if (scope === 'OPEN_ONLY' || scope === 'OPEN') return po.coStatus === 'OPEN';
-    if (scope === 'CLOSED_ONLY' || scope === 'CLOSED') return po.coStatus === 'CLOSED';
-    const sub = po.PureSubstance || po.Substance || '';
-    const isK = isK200Substance(sub);
-    const parsedSub = parseSubstanceAndFlute(sub);
-    const flt = String(po.Flute && po.Flute !== '-' ? po.Flute : parsedSub.flute || '').trim().toUpperCase();
-    const isDW = flt === 'BC';
-    if (scope === 'K200_ONLY') return isK;
-    if (scope === 'K200_SW_ONLY') return isK && !isDW;
-    if (scope === 'K200_DW_ONLY') return isK && isDW;
-    if (scope === 'E_FLUTE_ONLY') return flt === 'E';
-    return true;
-  });
+  let filteredPOs = filterSalesOrderRecordsByScope(records, scope);
 
   if (sortByPoAsc) {
     filteredPOs = [...filteredPOs].sort((a, b) => {
@@ -1443,6 +1629,12 @@ export function flattenSalesOrderRows(
         ? 'K200_DW'
         : 'K200_SW'
       : 'NON_K200';
+    const isK275 = isK275Substance(rawPureSubstance) || isK275Substance(po.Substance);
+    const k275Type: K275Classification = isK275
+      ? wallType === 'DOUBLEWALL'
+        ? 'K275_DW'
+        : 'K275_SW'
+      : 'NON_K275';
 
     // Resolve dimensions P & L
     const dims = parseDimensions(po.RawSize, po['Item Description']);
@@ -1582,13 +1774,15 @@ export function flattenSalesOrderRows(
         coNumber: po.CO || '-',
         coStatus: po.coStatus || 'UNKNOWN',
         noPO: isFirst ? cleanNoPO : '',
-        dateReceivePO: '',
+        dateReceivePO: isFirst ? (po['Tanggal Input PO'] || '-') : '',
         substance: isFirst ? pureSubstance : '',
         poSubstance: pureSubstance,
         flute: flute,
         wallType,
         isK200,
         k200Type,
+        isK275,
+        k275Type,
         sizeP: isFirst ? sizeP : '',
         sizeL: isFirst ? sizeL : '',
         artikel: isFirst ? po.Artikel || '-' : '',
