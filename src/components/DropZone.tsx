@@ -88,36 +88,36 @@ export const DropZone: React.FC<DropZoneProps> = ({
           haptic.light();
           fileInputRef.current?.click();
         }}
-        className={`relative group cursor-pointer transition-all duration-150 bg-white border-2 border-[#141414] shadow-[4px_4px_0px_#141414] p-8 md:p-12 flex flex-col justify-center items-center text-center ${
+        className={`relative group cursor-pointer transition-colors duration-150 bg-white border border-slate-200 rounded-xl p-8 md:p-12 flex flex-col justify-center items-center text-center shadow-xs ${
           isDragOver
-            ? 'bg-[#E8F5E9] border-[#141414] scale-[0.995]'
-            : 'hover:bg-[#FAFAFA]'
+            ? 'bg-[#24612A]/5 border-[#24612A]'
+            : 'hover:bg-slate-50/60 hover:border-slate-300'
         }`}
       >
-        {/* Inner subtle border accent */}
-        <div className="absolute inset-0 border-2 border-dashed border-[#141414] opacity-15 m-3 pointer-events-none" />
+        {/* Inner subtle dashed border */}
+        <div className="absolute inset-0 border border-dashed border-slate-300 rounded-lg m-3 pointer-events-none" />
 
         <div className="text-center z-10 flex flex-col items-center">
-          <div className="mb-4 text-[#141414] select-none flex items-center justify-center">
+          <div className="mb-4 text-[#334155] select-none flex items-center justify-center">
             {isLoading ? (
-              <div className="w-12 h-12 border-4 border-[#141414] border-t-transparent rounded-full animate-spin inline-block" />
+              <div className="w-12 h-12 border-4 border-[#334155] border-t-transparent rounded-full animate-spin inline-block" />
             ) : (
-              <div className="w-16 h-16 bg-[#F0F0EE] border-2 border-[#141414] shadow-[2px_2px_0px_#141414] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <UploadCloud className="w-8 h-8 text-[#141414]" />
+              <div className="w-14 h-14 bg-slate-100 border border-slate-200 rounded-xl flex items-center justify-center group-hover:bg-slate-200/70 transition-colors">
+                <UploadCloud className="w-7 h-7 text-[#334155]" />
               </div>
             )}
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#141414] mb-2">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mb-2">
             {isLoading ? 'Processing ERP Excel Data...' : 'Drop ERP Excel File'}
           </h2>
 
-          <p className="text-sm text-[#141414]/60 max-w-md mb-6 font-mono leading-relaxed">
-            Drag and drop <span className="font-bold text-[#141414]">.xls</span> or{' '}
-            <span className="font-bold text-[#141414]">.xlsx</span> source files here to begin parsing
+          <p className="text-xs sm:text-sm text-slate-500 max-w-md mb-6 leading-relaxed">
+            Drag and drop <span className="font-semibold text-slate-800">.xls</span> or{' '}
+            <span className="font-semibold text-slate-800">.xlsx</span> source files here to begin parsing
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
               id="btn-browse-file"
@@ -125,7 +125,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
                 e.stopPropagation();
                 fileInputRef.current?.click();
               }}
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#141414] hover:bg-black text-white font-bold text-xs uppercase tracking-wider transition-all border-2 border-[#141414] cursor-pointer shadow-[2px_2px_0px_#141414] active:translate-x-0.5 active:translate-y-0.5"
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#334155] hover:bg-[#1E293B] text-white font-semibold text-xs rounded-lg transition-colors cursor-pointer"
             >
               <FileSpreadsheet className="w-4 h-4" />
               Browse Files
@@ -140,33 +140,32 @@ export const DropZone: React.FC<DropZoneProps> = ({
                   haptic.selection();
                   onSwitchToBatchMode();
                 }}
-                className="inline-flex items-center gap-2 px-5 py-3.5 bg-white hover:bg-[#F0F0EE] text-[#141414] font-bold text-xs uppercase tracking-wider transition-all border-2 border-[#141414] cursor-pointer shadow-[2px_2px_0px_#141414] active:translate-x-0.5 active:translate-y-0.5"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs rounded-lg transition-colors border border-slate-200 cursor-pointer"
                 title="Buka konversi sekaligus banyak file tanpa batas"
               >
-                <span className="w-2 h-2 rounded-full bg-[#FF6B35] animate-ping" />
-                <span>Konversi Banyak File (Batch) ➔</span>
+                <span>Konversi Banyak File (Batch)</span>
               </button>
             )}
           </div>
 
           {currentFileName && !isLoading && (
-            <div className="mt-5 inline-flex items-center gap-2 px-3 py-1 bg-[#DEDEDE] border border-[#141414] text-[#141414] text-xs font-mono font-bold">
-              <CheckCircle2 className="w-3.5 h-3.5 text-green-700" />
+            <div className="mt-5 inline-flex items-center gap-2 px-3 py-1 bg-[#24612A]/10 border border-[#24612A]/25 rounded-md text-[#24612A] text-xs font-mono font-semibold">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#24612A]" />
               <span>ACTIVE_SOURCE: {currentFileName}</span>
             </div>
           )}
         </div>
 
-        {/* Industrial bottom tags */}
-        <div className="absolute bottom-3 left-4 flex flex-wrap gap-2 pointer-events-none">
-          <span className="text-[10px] border border-[#141414] bg-white px-2 py-0.5 font-bold font-mono text-[#141414]">
+        {/* Clean technical metadata tags */}
+        <div className="mt-6 sm:mt-0 sm:absolute sm:bottom-3 sm:left-4 flex flex-wrap gap-1.5 pointer-events-none">
+          <span className="text-[10px] border border-slate-200 bg-slate-50 rounded px-2 py-0.5 font-medium font-mono text-slate-500">
             MAX: 50MB
           </span>
-          <span className="text-[10px] border border-[#141414] bg-white px-2 py-0.5 font-bold font-mono text-[#141414]">
+          <span className="text-[10px] border border-slate-200 bg-slate-50 rounded px-2 py-0.5 font-medium font-mono text-slate-500">
             FORMAT: XLSX / XLS
           </span>
-          <span className="text-[10px] border border-[#141414] bg-white px-2 py-0.5 font-bold font-mono text-[#141414] hidden sm:inline">
-            ENGINE: CLIENT_ONLY
+          <span className="text-[10px] border border-slate-200 bg-slate-50 rounded px-2 py-0.5 font-medium font-mono text-slate-500 hidden sm:inline">
+            CLIENT-SIDE PARSER
           </span>
         </div>
       </div>
@@ -174,12 +173,12 @@ export const DropZone: React.FC<DropZoneProps> = ({
       {errorMessage && (
         <div
           id="error-banner"
-          className="mt-3 p-4 bg-[#FFEEEE] border-2 border-[#141414] text-[#141414] text-sm flex items-start gap-3"
+          className="mt-3 p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-900 text-sm flex items-start gap-3"
         >
-          <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold uppercase tracking-tight text-red-700 text-xs">Extraction Failed</p>
-            <p className="mt-0.5 text-xs font-mono text-[#141414]">{errorMessage}</p>
+            <p className="font-semibold text-rose-800 text-xs">Extraction Failed</p>
+            <p className="mt-0.5 text-xs font-mono text-rose-700">{errorMessage}</p>
           </div>
         </div>
       )}

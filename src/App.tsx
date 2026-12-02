@@ -51,20 +51,7 @@ import { ParserRulesModal } from './components/ParserRulesModal';
 import { AIChatDrawer } from './components/AIChatDrawer';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { useLanguage } from './i18n/LanguageContext';
-import {
-  FileSpreadsheet,
-  CheckCircle2,
-  Cpu,
-  Share2,
-  Info,
-  RefreshCw,
-  Layers,
-  X,
-  Truck,
-  BookOpen,
-  Bot,
-} from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { X } from 'lucide-react';
 
 export default function App() {
   const { t } = useLanguage();
@@ -226,12 +213,6 @@ export default function App() {
           : `${file.name} ${t.fileConvertedSuccess} (${converted.data.length} ${t.unitPoShort}).`
       );
       haptic.success();
-      confetti({
-        particleCount: 50,
-        spread: 60,
-        origin: { y: 0.6 },
-        colors: ['#10b981', '#38bdf8', '#fbbf24'],
-      });
     } catch (err: any) {
       console.error('Single conversion error:', err);
       haptic.error();
@@ -280,12 +261,6 @@ export default function App() {
       });
       setActiveFileId(results[0].id);
       haptic.success();
-      confetti({
-        particleCount: 70,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#25D366', '#FF6B35', '#141414'],
-      });
       setStatusMessage(
         `${results.length} file berhasil dikonversi.` +
           (errors.length > 0 ? ` (${errors.length} file bermasalah)` : '')
@@ -390,12 +365,6 @@ export default function App() {
         await downloadAllAsZip(items);
       }
       haptic.success();
-      confetti({
-        particleCount: 50,
-        spread: 60,
-        origin: { y: 0.7 },
-        colors: ['#25D366', '#FF6B35', '#141414'],
-      });
       setStatusMessage(
         conversionMode === 'SALES_ORDER'
           ? `Berhasil mengunduh ZIP Rekap Sales (.xlsx) untuk ${convertedFiles.length} file.`
@@ -444,12 +413,6 @@ export default function App() {
         exportCombinedMasterWorkbook(items);
       }
       haptic.success();
-      confetti({
-        particleCount: 50,
-        spread: 60,
-        origin: { y: 0.7 },
-        colors: ['#10b981', '#FF6B35', '#141414'],
-      });
       setStatusMessage(
         conversionMode === 'SALES_ORDER'
           ? salesScope === 'E_FLUTE_ONLY'
@@ -478,12 +441,6 @@ export default function App() {
       const result = await shareExcelFileToWhatsApp(data, scope, filename);
       if (result.success) {
         haptic.success();
-        confetti({
-          particleCount: 40,
-          spread: 50,
-          origin: { y: 0.8 },
-          colors: ['#128C7E', '#25D366', '#FF6B35', '#141414'],
-        });
         setStatusMessage(result.message);
         setTimeout(() => setStatusMessage(null), 5000);
       } else if (result.method !== 'cancelled') {
@@ -505,12 +462,6 @@ export default function App() {
       const result = await shareDetailSJExcelFileToWhatsApp(data, scope, filename);
       if (result.success) {
         haptic.success();
-        confetti({
-          particleCount: 40,
-          spread: 50,
-          origin: { y: 0.8 },
-          colors: ['#128C7E', '#25D366', '#FF6B35', '#141414'],
-        });
         setStatusMessage(result.message);
         setTimeout(() => setStatusMessage(null), 5000);
       } else if (result.method !== 'cancelled') {
@@ -572,7 +523,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans selection:bg-[#0F172A] selection:text-white pb-12 relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans selection:bg-[#334155] selection:text-white pb-12 relative overflow-x-hidden">
       {/* Top Header Bar (3-Zone Contract: Brand — Mode Switcher — Actions) */}
       <header className="border-b border-slate-200 bg-white sticky top-0 z-40">
         <div className="w-full max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 h-13 sm:h-14 flex items-center justify-between gap-2 sm:gap-4">
@@ -607,7 +558,7 @@ export default function App() {
               }}
               className={`px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 conversionMode === 'NORMAL'
-                  ? 'bg-white text-slate-900 shadow-2xs'
+                  ? 'bg-[#334155] text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -622,7 +573,7 @@ export default function App() {
               }}
               className={`px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1 ${
                 conversionMode === 'DETAIL_SJ'
-                  ? 'bg-slate-900 text-white shadow-2xs'
+                  ? 'bg-[#334155] text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -646,7 +597,7 @@ export default function App() {
               }}
               className={`px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1 ${
                 conversionMode === 'SALES_ORDER'
-                  ? 'bg-slate-900 text-white shadow-2xs'
+                  ? 'bg-[#334155] text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -831,7 +782,7 @@ export default function App() {
       {statusMessage && (
         <div
           id="toast-notification"
-          className="fixed top-16 right-4 sm:right-6 z-50 flex items-center gap-2 px-2.5 py-1.5 bg-slate-900 text-white rounded-lg shadow-lg text-[11px] animate-in fade-in duration-150"
+          className="fixed top-16 right-4 sm:right-6 z-50 flex items-center gap-2 px-2.5 py-1.5 bg-[#334155] text-white rounded-lg shadow-lg text-[11px] animate-in fade-in duration-150"
         >
           <span className="font-medium pr-1">{statusMessage}</span>
           <button

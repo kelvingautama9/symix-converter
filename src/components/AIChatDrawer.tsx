@@ -629,7 +629,7 @@ export const AIChatDrawer: React.FC<AIChatDrawerProps> = ({
           <div className="relative z-10 apple-liquid-glass-badge p-2 sm:px-3.5 sm:py-2 flex items-center gap-2.5 sm:gap-3 rounded-full">
             {/* 3D Specular curved glass sheen overlay */}
             <div
-              className="absolute inset-x-0 top-0 h-[48%] rounded-t-full pointer-events-none bg-gradient-to-b from-white/70 via-white/20 to-transparent"
+              className="absolute inset-x-0 top-0 h-[48%] rounded-t-full pointer-events-none bg-gradient-to-b from-white/50 via-white/10 to-transparent"
               aria-hidden="true"
             />
 
@@ -683,10 +683,10 @@ export const AIChatDrawer: React.FC<AIChatDrawerProps> = ({
       {isOpen && (
         <div
           id="ai-chat-drawer-container"
-          className={`${getContainerSizeClasses()} bg-white/70 backdrop-blur-2xl flex flex-col overflow-hidden font-sans transition-all duration-200 ease-out shadow-[0_20px_60px_-15px_rgba(0,0,19,0.14),0_0_0_1px_rgba(255,255,255,0.7)]`}
+          className={`${getContainerSizeClasses()} bg-white/55 backdrop-blur-2xl flex flex-col overflow-hidden font-sans transition-all duration-200 ease-out shadow-[0_20px_60px_-15px_rgba(0,0,19,0.14),0_0_0_1px_rgba(255,255,255,0.7)]`}
         >
           {/* Minimalist Frosted Glass Header */}
-          <div className="px-3.5 sm:px-4 py-3 bg-white/75 backdrop-blur-2xl border-b border-white/80 flex items-center justify-between gap-2 shrink-0 select-none text-[#000013]">
+          <div className="px-3.5 sm:px-4 py-3 bg-white/35 border-b border-white/60 flex items-center justify-between gap-2 shrink-0 select-none text-[#000013]">
             {/* Left: Brand Identity */}
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <div className="w-8 h-8 rounded-xl bg-gradient-to-b from-[#1F83B4] to-[#19719C] text-white flex items-center justify-center shrink-0 shadow-sm shadow-[#19719C]/25 border border-white/30">
@@ -824,7 +824,7 @@ export const AIChatDrawer: React.FC<AIChatDrawerProps> = ({
           </div>
 
           {/* Context Status Banner */}
-          <div className="px-3.5 sm:px-4 py-2 bg-white/45 backdrop-blur-md border-b border-white/60 flex items-center justify-between text-xs shrink-0">
+          <div className="px-3.5 sm:px-4 py-2 bg-white/20 border-b border-white/50 flex items-center justify-between text-xs shrink-0">
             <div className="flex items-center gap-2 truncate">
               <span
                 className={`w-2 h-2 rounded-full shrink-0 ${
@@ -902,7 +902,7 @@ export const AIChatDrawer: React.FC<AIChatDrawerProps> = ({
           {/* Messages Scroll Area */}
           <div
             ref={messagesContainerRef}
-            className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-5 bg-gradient-to-b from-[#F5F6F7]/50 via-[#E7EAED]/30 to-[#F2F4F6]/50 backdrop-blur-lg"
+            className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-5 bg-gradient-to-b from-slate-100/25 via-slate-200/15 to-slate-100/25"
           >
             {messages.map((msg) => {
               const isUser = msg.role === 'user';
@@ -1154,7 +1154,7 @@ export const AIChatDrawer: React.FC<AIChatDrawerProps> = ({
           </div>
 
           {/* Quick Prompts Carousel with Left/Right Arrows, Wheel & Touch Pan */}
-          <div className="relative bg-white/60 backdrop-blur-xl border-t border-white/70 px-2 py-2 flex items-center gap-1.5 shrink-0">
+          <div className="relative bg-white/30 border-t border-white/55 px-2 py-2 flex items-center gap-1.5 shrink-0">
             {/* Left Scroll Button */}
             <button
               type="button"
@@ -1220,7 +1220,7 @@ export const AIChatDrawer: React.FC<AIChatDrawerProps> = ({
               e.preventDefault();
               handleSendMessage();
             }}
-            className="p-3 bg-white/70 backdrop-blur-xl border-t border-white/80 flex items-center gap-2 shrink-0"
+            className="p-3 bg-white/40 border-t border-white/60 flex items-center gap-2 shrink-0"
           >
             <div className="relative flex-1">
               <input

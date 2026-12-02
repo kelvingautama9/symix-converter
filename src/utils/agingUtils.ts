@@ -68,9 +68,9 @@ export function calculatePoAging(
       category: 'UNKNOWN',
       label: 'Format tanggal tidak valid',
       shortLabel: '-',
-      badgeClass: 'bg-zinc-100/80 text-zinc-500 border-zinc-200/60',
-      dotClass: 'bg-zinc-400',
-      textClass: 'text-zinc-500',
+      badgeClass: 'bg-slate-100 text-slate-500 border-slate-200',
+      dotClass: 'bg-slate-400',
+      textClass: 'text-slate-500',
     };
   }
 
@@ -86,9 +86,9 @@ export function calculatePoAging(
       category: 'SAFE',
       label: '< 7 Hari (Aman / Baru)',
       shortLabel: `${days}h Aman`,
-      badgeClass: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/25',
-      dotClass: 'bg-emerald-500',
-      textClass: 'text-emerald-700',
+      badgeClass: 'bg-[#24612A]/10 text-[#24612A] border-[#24612A]/25',
+      dotClass: 'bg-[#24612A]',
+      textClass: 'text-[#24612A]',
     };
   }
 
@@ -98,8 +98,8 @@ export function calculatePoAging(
       category: 'FOLLOW_UP',
       label: '8 – 14 Hari (Perlu Follow UP)',
       shortLabel: `${days}h Follow Up`,
-      badgeClass: 'bg-amber-500/10 text-amber-700 border-amber-500/25',
-      dotClass: 'bg-amber-500',
+      badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
+      dotClass: 'bg-amber-600',
       textClass: 'text-amber-700',
     };
   }
@@ -109,8 +109,8 @@ export function calculatePoAging(
     category: 'CRITICAL',
     label: days > 30 ? `> 30 Hari (${days} hari - Kritis)` : `> 14 Hari (${days} hari - Telat)`,
     shortLabel: `${days}h Kritis`,
-    badgeClass: 'bg-rose-500/10 text-rose-700 border-rose-500/25',
-    dotClass: 'bg-rose-500',
+    badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+    dotClass: 'bg-rose-600',
     textClass: 'text-rose-700',
   };
 }

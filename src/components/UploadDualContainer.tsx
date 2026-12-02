@@ -1,11 +1,9 @@
 // Dual Upload Container: Konversi 1 File & Konversi Banyak File (Format Standar 15 Kolom ERP)
 import React, { useRef, useState } from 'react';
 import {
-  FileSpreadsheet,
   Files,
   Upload,
   AlertCircle,
-  Sparkles,
 } from 'lucide-react';
 import { haptic } from '../utils/haptics';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -95,16 +93,16 @@ export const UploadDualContainer: React.FC<UploadDualContainerProps> = ({
 
       {/* Loading Progress State */}
       {isLoading && (
-        <div className="p-5 glass-panel rounded-3xl space-y-3 animate-fade-in">
+        <div className="p-5 bg-white border border-slate-200 rounded-xl space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-5 h-5 border-2 border-[#EA5413] border-t-transparent rounded-full animate-spin shrink-0" />
-              <span className="font-semibold text-xs tracking-tight text-[#1E2024]">
+              <div className="w-5 h-5 border-2 border-[#334155] border-t-transparent rounded-full animate-spin shrink-0" />
+              <span className="font-semibold text-xs tracking-tight text-slate-900">
                 {loadingMessage || 'Memproses file...'}
               </span>
             </div>
             {loadingProgress && (
-              <span className="text-xs font-mono font-medium text-[#5C6068]">
+              <span className="text-xs font-mono font-medium text-slate-500">
                 {loadingProgress.current} / {loadingProgress.total} File
               </span>
             )}
@@ -112,15 +110,15 @@ export const UploadDualContainer: React.FC<UploadDualContainerProps> = ({
 
           {loadingProgress && (
             <div>
-              <div className="w-full h-2.5 bg-zinc-200/60 rounded-full overflow-hidden p-0.5 backdrop-blur-sm">
+              <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#FF7B35] to-[#10B981] rounded-full transition-all duration-200 shadow-sm"
+                  className="h-full bg-[#334155] rounded-full transition-all duration-200"
                   style={{
                     width: `${Math.round((loadingProgress.current / loadingProgress.total) * 100)}%`,
                   }}
                 />
               </div>
-              <p className="text-[11px] font-mono text-[#5C6068] mt-1.5 truncate">
+              <p className="text-[11px] font-mono text-slate-500 mt-1.5 truncate">
                 File: {loadingProgress.fileName}
               </p>
             </div>
@@ -130,8 +128,8 @@ export const UploadDualContainer: React.FC<UploadDualContainerProps> = ({
 
       {/* Error Message */}
       {errorMessage && !isLoading && (
-        <div className="p-3.5 px-4 bg-red-500/10 border border-red-500/20 backdrop-blur-md rounded-2xl flex items-center gap-2.5 text-xs text-red-700 font-mono shadow-sm">
-          <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
+        <div className="p-3.5 px-4 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-2.5 text-xs text-rose-700 font-mono">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
           <span className="font-semibold">{errorMessage}</span>
         </div>
       )}
@@ -238,7 +236,7 @@ export const UploadDualContainer: React.FC<UploadDualContainerProps> = ({
                 multiInputRef.current?.click();
               }}
               disabled={isLoading}
-              className="inline-flex items-center justify-center gap-2 h-10 sm:h-11 min-w-[148px] sm:min-w-[160px] px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white shadow-2xs transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 h-10 sm:h-11 min-w-[148px] sm:min-w-[160px] px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-[#334155] hover:bg-[#1E293B] text-white shadow-2xs transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
             >
               <Files className="w-4 h-4 text-slate-200 shrink-0" />
               <span>{t.multiConvertBtn}</span>

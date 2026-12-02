@@ -132,7 +132,7 @@ export const FileSwitcherBar: React.FC<FileSwitcherBarProps> = ({
               id="btn-download-all-zip"
               onClick={onDownloadAllZip}
               disabled={isZipping}
-              className="liquid-glass-clear inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
               title={
                 conversionMode === 'SALES_ORDER'
                   ? 'Download semua file Rekap Sales dalam format ZIP'
@@ -160,7 +160,7 @@ export const FileSwitcherBar: React.FC<FileSwitcherBarProps> = ({
               id="btn-download-master-combined"
               onClick={onDownloadMasterCombined}
               disabled={isMerging}
-              className="liquid-glass-clear inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
               title={
                 conversionMode === 'SALES_ORDER'
                   ? 'Gabung semua file ke 1 Excel Rekap Sales (Dilengkapi Tab Summary Ringkasan File & Master)'
@@ -169,7 +169,7 @@ export const FileSwitcherBar: React.FC<FileSwitcherBarProps> = ({
                   : t.mergeMasterBtn
               }
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[#24612A]" />
               <span>
                 {isMerging
                   ? t.processingMsg
@@ -189,7 +189,7 @@ export const FileSwitcherBar: React.FC<FileSwitcherBarProps> = ({
               haptic.selection();
               addFileInputRef.current?.click();
             }}
-            className="liquid-glass-clear inline-flex items-center gap-1 px-3 py-1.5 text-xs cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 transition-colors cursor-pointer whitespace-nowrap"
             title={t.addFileBtn}
           >
             <Upload className="w-3.5 h-3.5 text-slate-600" />
@@ -203,7 +203,7 @@ export const FileSwitcherBar: React.FC<FileSwitcherBarProps> = ({
               haptic.heavy();
               onReset();
             }}
-            className="liquid-glass-clear inline-flex items-center gap-1 px-3 py-1.5 text-xs cursor-pointer text-slate-600 hover:text-slate-900 whitespace-nowrap"
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer whitespace-nowrap"
             title={t.resetBtn}
           >
             <RefreshCw className="w-3.5 h-3.5" />

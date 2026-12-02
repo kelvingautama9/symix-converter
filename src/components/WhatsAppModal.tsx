@@ -15,10 +15,8 @@ import {
   FileSpreadsheet,
   Download,
   Loader2,
-  FileCheck2,
   ShieldCheck,
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface WhatsAppModalProps {
@@ -131,12 +129,6 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
 
   const handleSendText = () => {
     haptic.success();
-    confetti({
-      particleCount: 40,
-      spread: 50,
-      origin: { y: 0.7 },
-      colors: ['#22c55e', '#16a34a', '#4ade80'],
-    });
     shareToWhatsApp(data, activeScope);
   };
 
@@ -155,12 +147,6 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
       const result = await shareExcelFileToWhatsApp(data, activeScope as ExcelExportScope, scopeFileName);
       if (result.success) {
         haptic.success();
-        confetti({
-          particleCount: 50,
-          spread: 60,
-          origin: { y: 0.7 },
-          colors: ['#128C7E', '#25D366', '#FF6B35', '#141414'],
-        });
         setShareNotice(result.message);
       } else if (result.method !== 'cancelled') {
         setShareNotice(result.message);
@@ -182,32 +168,32 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
   return (
     <div
       id="whatsapp-modal-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs"
       onClick={handleClose}
     >
       <div
         id="whatsapp-modal-dialog"
-        className="w-full max-w-2xl glass-panel rounded-3xl overflow-hidden flex flex-col max-h-[90vh] shadow-2xl"
+        className="w-full max-w-2xl bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col max-h-[90vh] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-zinc-200/60 flex items-center justify-between bg-white/40">
+        <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shadow-xs shrink-0 text-emerald-600">
+            <div className="w-10 h-10 rounded-xl bg-[#24612A]/10 border border-[#24612A]/25 flex items-center justify-center shrink-0 text-[#24612A]">
               <FileSpreadsheet className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-bold tracking-tight text-[#1E2024]">
+              <h3 className="text-sm sm:text-base font-bold tracking-tight text-slate-900">
                 {t.waModalTitle}
               </h3>
-              <p className="text-[11px] sm:text-xs text-[#5C6068]">
+              <p className="text-[11px] sm:text-xs text-slate-500">
                 {t.waModalSubtitle}
               </p>
             </div>
           </div>
           <button
             onClick={handleClose}
-            className="liquid-glass-clear p-1.5 rounded-full text-zinc-500 hover:text-zinc-900 cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer"
             aria-label={t.closeBtn}
           >
             <X className="w-4 h-4" />
@@ -215,19 +201,19 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
         </div>
 
         {/* Primary Format Mode Switcher Tabs */}
-        <div className="p-2 sm:px-4 bg-white/30 border-b border-zinc-200/60">
-          <div className="grid grid-cols-2 p-1 bg-zinc-200/50 rounded-2xl text-xs font-semibold">
+        <div className="p-2.5 sm:px-4 bg-white border-b border-slate-200">
+          <div className="grid grid-cols-2 p-1 bg-slate-100 border border-slate-200 rounded-xl text-xs font-semibold">
             <button
               type="button"
               id="wa-modal-mode-excel"
               onClick={() => handleModeChange('EXCEL_FILE')}
-              className={`py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer ${
+              className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                 activeMode === 'EXCEL_FILE'
-                  ? 'bg-white text-emerald-800 font-bold shadow-xs'
-                  : 'text-[#5C6068] hover:text-[#1E2024]'
+                  ? 'bg-[#334155] text-white font-semibold'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+              <FileSpreadsheet className={`w-4 h-4 ${activeMode === 'EXCEL_FILE' ? 'text-white' : 'text-[#24612A]'}`} />
               <span className="truncate">{t.waFormatFile}</span>
             </button>
 
@@ -235,34 +221,34 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
               type="button"
               id="wa-modal-mode-text"
               onClick={() => handleModeChange('TEXT_SUMMARY')}
-              className={`py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer ${
+              className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                 activeMode === 'TEXT_SUMMARY'
-                  ? 'bg-white text-[#1E2024] font-bold shadow-xs'
-                  : 'text-[#5C6068] hover:text-[#1E2024]'
+                  ? 'bg-[#334155] text-white font-semibold'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <MessageSquare className="w-4 h-4 text-emerald-500" />
+              <MessageSquare className={`w-4 h-4 ${activeMode === 'TEXT_SUMMARY' ? 'text-white' : 'text-slate-500'}`} />
               <span className="truncate">{t.waFormatText}</span>
             </button>
           </div>
         </div>
 
         {/* Filter Scope Selection Tabs */}
-        <div className="p-3 sm:px-4 bg-white/20 border-b border-zinc-200/60 flex flex-wrap gap-1.5 sm:gap-2">
+        <div className="p-3 sm:px-4 bg-slate-50/60 border-b border-slate-200 flex flex-wrap gap-1.5 sm:gap-2">
           {/* Tab 1: All CO */}
           <button
             type="button"
             id="wa-tab-all"
             onClick={() => handleScopeChange('ALL')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeScope === 'ALL'
-                ? 'liquid-glass-dark text-white'
-                : 'liquid-glass-clear text-[#1E2024]'
+                ? 'bg-[#334155] border-[#334155] text-white'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
             <span>{t.scopeAllCo}</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${activeScope === 'ALL' ? 'bg-white/20 text-white' : 'bg-zinc-200/70 text-zinc-700'}`}>
+            <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono ${activeScope === 'ALL' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'}`}>
               {countAll}
             </span>
           </button>
@@ -272,15 +258,14 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
             type="button"
             id="wa-tab-open"
             onClick={() => handleScopeChange('OPEN_ONLY')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeScope === 'OPEN_ONLY'
-                ? 'liquid-glass-emerald text-white'
-                : 'liquid-glass-clear text-emerald-800'
+                ? 'bg-[#24612A] border-[#24612A] text-white'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-500 border border-white" />
             <span>{t.scopeCoOpen}</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${activeScope === 'OPEN_ONLY' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}`}>
+            <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono ${activeScope === 'OPEN_ONLY' ? 'bg-white/20 text-white' : 'bg-[#24612A]/10 text-[#24612A]'}`}>
               {countOpen}
             </span>
           </button>
@@ -290,15 +275,15 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
             type="button"
             id="wa-tab-stock-ready-all"
             onClick={() => handleScopeChange('STOCK_READY_ALL')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeScope === 'STOCK_READY_ALL'
-                ? 'liquid-glass-orange text-white'
-                : 'liquid-glass-clear text-[#EA5413]'
+                ? 'bg-[#24612A] border-[#24612A] text-white'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
             }`}
           >
-            <Zap className="w-3.5 h-3.5 fill-current" />
+            <Zap className="w-3.5 h-3.5" />
             <span>{t.scopeStockReady} ({t.filterAll})</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${activeScope === 'STOCK_READY_ALL' ? 'bg-white/20 text-white' : 'bg-orange-100 text-orange-800'}`}>
+            <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono font-bold ${activeScope === 'STOCK_READY_ALL' ? 'bg-white/20 text-white' : 'bg-[#24612A]/10 text-[#24612A]'}`}>
               {countStockReadyAll}
             </span>
           </button>
@@ -308,15 +293,15 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
             type="button"
             id="wa-tab-stock-ready-open"
             onClick={() => handleScopeChange('STOCK_READY_OPEN')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeScope === 'STOCK_READY_OPEN'
-                ? 'liquid-glass-emerald text-white'
-                : 'liquid-glass-clear text-emerald-800'
+                ? 'bg-[#24612A] border-[#24612A] text-white'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
             }`}
           >
-            <Zap className="w-3.5 h-3.5 fill-current text-emerald-400" />
+            <Zap className="w-3.5 h-3.5" />
             <span>{t.scopeStockReady} ({t.statusOpenShort})</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${activeScope === 'STOCK_READY_OPEN' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-900 border border-emerald-300'}`}>
+            <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono font-bold ${activeScope === 'STOCK_READY_OPEN' ? 'bg-white/20 text-white' : 'bg-[#24612A]/10 text-[#24612A]'}`}>
               {countStockReadyOpen}
             </span>
           </button>
@@ -326,15 +311,14 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
             type="button"
             id="wa-tab-over-stock-gudang"
             onClick={() => handleScopeChange('OVER_STOCK_GUDANG')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeScope === 'OVER_STOCK_GUDANG' || activeScope === 'OVER_PRODUCTION_ONLY'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'liquid-glass-clear text-indigo-700'
+                ? 'bg-amber-700 border-amber-700 text-white'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-indigo-500" />
             <span>{t.scopeOverStock}</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${activeScope === 'OVER_STOCK_GUDANG' || activeScope === 'OVER_PRODUCTION_ONLY' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-900 border border-indigo-200'}`}>
+            <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono font-bold ${activeScope === 'OVER_STOCK_GUDANG' || activeScope === 'OVER_PRODUCTION_ONLY' ? 'bg-white/20 text-white' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
               {countOverStockGudang}
             </span>
           </button>
@@ -344,61 +328,60 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
             type="button"
             id="wa-tab-over-kiriman"
             onClick={() => handleScopeChange('OVER_KIRIMAN')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeScope === 'OVER_KIRIMAN'
-                ? 'bg-teal-700 text-white shadow-xs'
-                : 'liquid-glass-clear text-teal-700'
+                ? 'bg-amber-700 border-amber-700 text-white'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-teal-500" />
             <span>{t.scopeOverDelivery}</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${activeScope === 'OVER_KIRIMAN' ? 'bg-white/20 text-white' : 'bg-teal-100 text-teal-900 border border-teal-200'}`}>
+            <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono font-bold ${activeScope === 'OVER_KIRIMAN' ? 'bg-white/20 text-white' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
               {countOverKiriman}
             </span>
           </button>
         </div>
 
         {/* Modal Main Body: Excel File Mode vs Text Summary Mode */}
-        <div className="p-3.5 sm:p-5 overflow-y-auto flex-1 bg-transparent">
+        <div className="p-3.5 sm:p-5 overflow-y-auto flex-1 bg-white">
           {activeMode === 'EXCEL_FILE' ? (
             <div className="space-y-4">
               {/* Excel File Document Card */}
-              <div className="p-4 sm:p-5 glass-card rounded-2xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex flex-col items-center justify-center shrink-0 shadow-xs">
-                  <FileSpreadsheet className="w-7 h-7 text-emerald-600" />
-                  <span className="text-[9px] font-black font-mono text-emerald-900 -mt-0.5">XLSX</span>
+              <div className="p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div className="w-14 h-14 rounded-xl bg-[#24612A]/10 border border-[#24612A]/25 flex flex-col items-center justify-center shrink-0">
+                  <FileSpreadsheet className="w-7 h-7 text-[#24612A]" />
+                  <span className="text-[9px] font-black font-mono text-[#24612A] -mt-0.5">XLSX</span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="text-sm font-bold font-mono text-[#1E2024] truncate">
+                    <h4 className="text-sm font-bold font-mono text-slate-900 truncate">
                       {scopeFileName}
                     </h4>
-                    <span className="px-2.5 py-0.5 bg-emerald-500/10 text-emerald-800 border border-emerald-500/30 text-[10px] font-bold rounded-full uppercase">
+                    <span className="px-2 py-0.5 bg-[#24612A]/10 text-[#24612A] border border-[#24612A]/25 text-[10px] font-bold rounded uppercase">
                       {t.waOnlyXlsxBadge}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2.5 text-xs text-[#5C6068]">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2.5 text-xs text-slate-500">
                     <div>
-                      <span className="text-[#5C6068]/70 block text-[10px] uppercase">Format</span>
-                      <strong className="text-[#1E2024]">Excel Spreadsheet</strong>
+                      <span className="text-slate-400 block text-[10px] uppercase">Format</span>
+                      <strong className="text-slate-900">Excel Spreadsheet</strong>
                     </div>
                     <div>
-                      <span className="text-[#5C6068]/70 block text-[10px] uppercase">{t.columnsBtn}</span>
-                      <strong className="text-[#1E2024]">19 {t.columnsBtn}</strong>
+                      <span className="text-slate-400 block text-[10px] uppercase">{t.columnsBtn}</span>
+                      <strong className="text-slate-900">19 {t.columnsBtn}</strong>
                     </div>
                     <div>
-                      <span className="text-[#5C6068]/70 block text-[10px] uppercase">{t.scopeAllData}</span>
-                      <strong className="text-emerald-700 font-mono font-bold">{activeCount} {t.unitPoShort}</strong>
+                      <span className="text-slate-400 block text-[10px] uppercase">{t.scopeAllData}</span>
+                      <strong className="text-[#24612A] font-mono font-bold">{activeCount} {t.unitPoShort}</strong>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Clarification Notice: Only File, No Text */}
-              <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-start gap-3">
-                <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                <div className="text-xs text-emerald-950 leading-relaxed">
-                  <strong className="font-bold text-[#1E2024] block mb-0.5">
+              <div className="p-3.5 rounded-xl bg-[#24612A]/5 border border-[#24612A]/20 flex items-start gap-3">
+                <ShieldCheck className="w-5 h-5 text-[#24612A] shrink-0 mt-0.5" />
+                <div className="text-xs text-slate-700 leading-relaxed">
+                  <strong className="font-bold text-slate-900 block mb-0.5">
                     {t.waCleanSendTitle}
                   </strong>
                   {t.waCleanSendDesc}
@@ -408,7 +391,7 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
           ) : (
             /* Text Summary Mode */
             <div className="relative">
-              <pre className="w-full p-4 glass-card rounded-2xl text-[#1E2024] font-mono text-xs leading-relaxed whitespace-pre-wrap select-all max-h-[40vh] overflow-y-auto">
+              <pre className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-mono text-xs leading-relaxed whitespace-pre-wrap select-all max-h-[40vh] overflow-y-auto">
                 {summaryText}
               </pre>
             </div>
@@ -417,15 +400,15 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
 
         {/* Notification Banner for File Sharing Result */}
         {shareNotice && (
-          <div className="px-4 py-2.5 bg-emerald-500/10 border-t border-emerald-500/20 text-xs font-mono text-emerald-900 flex items-center justify-between gap-2 animate-fade-in">
+          <div className="px-4 py-2.5 bg-[#24612A]/10 border-t border-[#24612A]/20 text-xs font-mono text-[#24612A] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Check className="w-4 h-4 text-emerald-700 shrink-0" />
+              <Check className="w-4 h-4 text-[#24612A] shrink-0" />
               <span>{shareNotice}</span>
             </div>
             <button
               type="button"
               onClick={() => setShareNotice(null)}
-              className="p-1 hover:bg-emerald-100 rounded text-emerald-700 transition-colors cursor-pointer"
+              className="p-1 hover:bg-[#24612A]/15 rounded text-[#24612A] transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -433,10 +416,10 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
         )}
 
         {/* Actions Footer */}
-        <div className="p-3.5 sm:p-4 border-t border-zinc-200/60 bg-white/40 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="text-xs text-[#5C6068] text-center sm:text-left">
+        <div className="p-3.5 sm:p-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="text-xs text-slate-600 text-center sm:text-left">
             {t.waSelectedOption}{' '}
-            <span className="font-bold text-[#1E2024]">
+            <span className="font-bold text-slate-900">
               {activeScope === 'STOCK_READY_ALL'
                 ? `${t.scopeStockReady} (${countStockReadyAll} ${t.unitPoShort})`
                 : activeScope === 'STOCK_READY_OPEN'
@@ -455,9 +438,9 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
                   type="button"
                   id="btn-download-excel-modal"
                   onClick={handleDownloadExcelOnly}
-                  className="flex-1 sm:flex-none liquid-glass-clear inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs uppercase tracking-wider cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer transition-colors"
                 >
-                  <Download className="w-4 h-4 text-zinc-600" />
+                  <Download className="w-4 h-4 text-slate-600" />
                   <span>{t.waDownloadXlsxBtn}</span>
                 </button>
 
@@ -467,7 +450,7 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
                   id="btn-share-excel-wa-modal"
                   onClick={handleShareExcelFile}
                   disabled={isSharingExcel || activeCount === 0}
-                  className="flex-1 sm:flex-none liquid-glass-emerald inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs uppercase tracking-wider disabled:opacity-50 cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-lg bg-[#24612A] hover:bg-[#1D4F22] text-white disabled:opacity-50 cursor-pointer transition-colors"
                 >
                   {isSharingExcel ? (
                     <>
@@ -489,9 +472,9 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
                   type="button"
                   id="btn-copy-wa-modal"
                   onClick={handleCopy}
-                  className="flex-1 sm:flex-none liquid-glass-clear inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs uppercase tracking-wider cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer transition-colors"
                 >
-                  {isCopied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-zinc-600" />}
+                  {isCopied ? <Check className="w-4 h-4 text-[#24612A]" /> : <Copy className="w-4 h-4 text-slate-600" />}
                   <span>{isCopied ? t.copiedSuccess : t.copyTextBtn}</span>
                 </button>
 
@@ -500,7 +483,7 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
                   type="button"
                   id="btn-open-wa-modal"
                   onClick={handleSendText}
-                  className="flex-1 sm:flex-none liquid-glass-emerald inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-xs uppercase tracking-wider cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-lg bg-[#24612A] hover:bg-[#1D4F22] text-white cursor-pointer transition-colors"
                 >
                   <Send className="w-4 h-4 text-white" />
                   <span>{t.waSendTextBtn}</span>

@@ -5,17 +5,11 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronsUpDown,
-  Filter,
-  Layers,
-  CheckCircle2,
-  Clock,
   Maximize2,
   Minimize2,
   Lock,
   Unlock,
   ArrowUp,
-  Table as TableIcon,
-  Eye,
   EyeOff,
   SlidersHorizontal,
   RotateCcw,
@@ -515,7 +509,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
       className={
         isFullscreen
           ? "fixed inset-0 z-50 bg-[#F8FAFC] flex flex-col p-3 sm:p-4 overflow-hidden"
-          : "glass-panel rounded-xl overflow-hidden relative z-10"
+          : "bg-white border border-slate-200 rounded-xl overflow-hidden relative z-10"
       }
     >
       {/* Fullscreen Dedicated Top Bar */}
@@ -536,7 +530,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               haptic.medium();
               setIsFullscreen(false);
             }}
-            className="liquid-glass-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer shrink-0"
+            className="bg-[#334155] hover:bg-[#1E293B] text-white font-semibold rounded-lg transition-colors inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer shrink-0"
           >
             <Minimize2 className="w-3.5 h-3.5" />
             <span>{t.exitBtn}</span>
@@ -560,7 +554,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                 setCurrentPage(1);
               }}
               placeholder={t.searchPlaceholder}
-              className="w-full pl-8 pr-8 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#EA5413] min-h-[34px] transition-colors"
+              className="w-full pl-8 pr-8 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#334155] min-h-[34px] transition-colors"
             />
             {searchTerm && (
               <button
@@ -580,7 +574,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
           {/* Table Controls (Scroll Mode, Fullscreen, Manage Columns) */}
           <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 flex-wrap shrink-0">
             {/* Scroll Mode */}
-            <div className="glass-segmented inline-flex items-center shrink-0">
+            <div className="bg-slate-100 p-0.5 rounded-lg border border-slate-200 inline-flex items-center shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -589,7 +583,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                 }}
                 className={`flex items-center gap-1 px-1.5 sm:px-2 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   scrollMode === 'page'
-                    ? 'glass-segmented-active text-slate-900'
+                    ? 'bg-[#334155] text-white font-semibold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
                 title={t.scrollFree}
@@ -605,7 +599,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                 }}
                 className={`flex items-center gap-1 px-1.5 sm:px-2 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   scrollMode === 'box'
-                    ? 'glass-segmented-active text-slate-900'
+                    ? 'bg-[#334155] text-white font-semibold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
                 title={t.scrollBox}
@@ -622,7 +616,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                 haptic.medium();
                 setIsFullscreen(!isFullscreen);
               }}
-              className="liquid-glass-clear inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer shrink-0"
               title={isFullscreen ? t.exitBtn : t.fullscreenBtn}
             >
               {isFullscreen ? (
@@ -643,7 +637,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               <button
                 type="button"
                 onClick={showAllColumns}
-                className="inline-flex items-center gap-1 px-2 py-0.5 sm:py-1 bg-amber-50 border border-amber-200 text-amber-800 text-[11px] sm:text-xs font-medium rounded-lg cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1 px-2 py-1 bg-amber-50 border border-amber-200 text-amber-800 text-[11px] sm:text-xs font-medium rounded-lg cursor-pointer shrink-0"
                 title={t.resetBtnShort}
               >
                 <RotateCcw className="w-3 h-3" />
@@ -658,8 +652,10 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                 haptic.light();
                 setIsManageColumnsOpen(true);
               }}
-              className={`liquid-glass-clear inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs cursor-pointer shrink-0 ${
-                hiddenColumnCount > 0 ? 'border-[#EA5413]/40 text-[#EA5413]' : ''
+              className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-lg border transition-colors cursor-pointer shrink-0 ${
+                hiddenColumnCount > 0
+                  ? 'border-amber-300 bg-amber-50 text-amber-800'
+                  : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
               }`}
               title={t.columnsBtn}
             >
@@ -676,14 +672,14 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
             {/* Filter 1: Status CO */}
             <div className="flex items-center gap-1 shrink-0">
               <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 shrink-0">CO:</span>
-              <div className="glass-segmented inline-flex items-center shrink-0 flex-nowrap">
+              <div className="bg-slate-100 p-0.5 rounded-lg border border-slate-200 inline-flex items-center shrink-0 flex-nowrap">
                 <button
                   type="button"
                   id="filter-co-all"
                   onClick={() => handleCoFilterChange('ALL')}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     coFilter === 'ALL'
-                      ? 'glass-segmented-active text-slate-900'
+                      ? 'bg-[#334155] text-white font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -695,8 +691,8 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                   onClick={() => handleCoFilterChange('OPEN')}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     coFilter === 'OPEN'
-                      ? 'bg-emerald-600 text-white font-semibold'
-                      : 'text-slate-600 hover:text-emerald-700'
+                      ? 'bg-[#24612A] text-white font-semibold'
+                      : 'text-slate-600 hover:text-[#24612A]'
                   }`}
                 >
                   {t.statusOpenShort} ({coCounts.open})
@@ -707,7 +703,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                   onClick={() => handleCoFilterChange('CLOSED')}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     coFilter === 'CLOSED'
-                      ? 'bg-slate-700 text-white font-semibold'
+                      ? 'bg-[#334155] text-white font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -723,13 +719,13 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 shrink-0">
                 {t.filterStatusLabel}
               </span>
-              <div className="glass-segmented inline-flex items-center shrink-0 flex-nowrap">
+              <div className="bg-slate-100 p-0.5 rounded-lg border border-slate-200 inline-flex items-center shrink-0 flex-nowrap">
                 <button
                   type="button"
                   onClick={() => handleDeliveryFilterChange('ALL')}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     filterStatus === 'ALL'
-                      ? 'glass-segmented-active text-slate-900'
+                      ? 'bg-[#334155] text-white font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -740,8 +736,8 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                   onClick={() => handleDeliveryFilterChange('PARTIAL_DELIVERY')}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     filterStatus === 'PARTIAL_DELIVERY'
-                      ? 'bg-[#EA5413] text-white font-semibold'
-                      : 'text-slate-600 hover:text-[#EA5413]'
+                      ? 'bg-amber-700 text-white font-semibold'
+                      : 'text-slate-600 hover:text-amber-700'
                   }`}
                 >
                   {t.filterPartial} ({filterCounts.partial})
@@ -751,7 +747,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                   onClick={() => handleDeliveryFilterChange('FULL_PENDING')}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     filterStatus === 'FULL_PENDING'
-                      ? 'bg-slate-700 text-white font-semibold'
+                      ? 'bg-[#334155] text-white font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -762,8 +758,8 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                   onClick={() => handleDeliveryFilterChange('STOCK_READY')}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     filterStatus === 'STOCK_READY'
-                      ? 'bg-emerald-600 text-white font-semibold'
-                      : 'text-slate-600 hover:text-emerald-700'
+                      ? 'bg-[#24612A] text-white font-semibold'
+                      : 'text-slate-600 hover:text-[#24612A]'
                   }`}
                 >
                   {t.filterStockReady} ({filterCounts.stockReady})
@@ -773,8 +769,8 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                   onClick={() => handleDeliveryFilterChange('OVER_STOCK_GUDANG')}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     filterStatus === 'OVER_STOCK_GUDANG' || filterStatus === 'OVER_PRODUCTION'
-                      ? 'bg-indigo-600 text-white font-semibold'
-                      : 'text-slate-600 hover:text-indigo-700'
+                      ? 'bg-amber-700 text-white font-semibold'
+                      : 'text-slate-600 hover:text-amber-700'
                   }`}
                 >
                   {t.filterOverStock} ({filterCounts.overStockGudang})
@@ -784,8 +780,8 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                   onClick={() => handleDeliveryFilterChange('OVER_KIRIMAN')}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     filterStatus === 'OVER_KIRIMAN'
-                      ? 'bg-teal-700 text-white font-semibold'
-                      : 'text-slate-600 hover:text-teal-700'
+                      ? 'bg-amber-700 text-white font-semibold'
+                      : 'text-slate-600 hover:text-amber-700'
                   }`}
                 >
                   {t.filterOverKirim} ({filterCounts.overKiriman})
@@ -800,7 +796,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 shrink-0">
                 {t.filterAgingLabel}
               </span>
-              <div className="glass-segmented inline-flex items-center shrink-0 flex-nowrap">
+              <div className="bg-slate-100 p-0.5 rounded-lg border border-slate-200 inline-flex items-center shrink-0 flex-nowrap">
                 <button
                   type="button"
                   onClick={() => {
@@ -809,7 +805,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                   }}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     agingFilter === 'ALL'
-                      ? 'glass-segmented-active text-slate-900'
+                      ? 'bg-[#334155] text-white font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -823,8 +819,8 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                   }}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     agingFilter === 'SAFE'
-                      ? 'bg-emerald-600 text-white font-semibold'
-                      : 'text-slate-600 hover:text-emerald-700'
+                      ? 'bg-[#24612A] text-white font-semibold'
+                      : 'text-slate-600 hover:text-[#24612A]'
                   }`}
                 >
                   {t.agingSafeShort} ({agingCounts.safe})
@@ -837,7 +833,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                   }}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     agingFilter === 'FOLLOW_UP'
-                      ? 'bg-amber-600 text-white font-semibold'
+                      ? 'bg-amber-700 text-white font-semibold'
                       : 'text-slate-600 hover:text-amber-700'
                   }`}
                 >
@@ -851,7 +847,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                   }}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     agingFilter === 'CRITICAL'
-                      ? 'bg-rose-600 text-white font-semibold'
+                      ? 'bg-rose-700 text-white font-semibold'
                       : 'text-slate-600 hover:text-rose-700'
                   }`}
                 >
@@ -894,18 +890,18 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
         }
       >
         <table id="erp-extracted-table" className="w-full text-left text-xs whitespace-nowrap border-collapse">
-          <thead className={`${isStickyHeader ? 'sticky top-0 z-20 shadow-xs' : 'relative z-10'} bg-[#18222C]`}>
-            <tr className="bg-[#18222C] text-white text-[11px] font-mono font-semibold tracking-wider">
-              <th className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 pl-4 border-r border-white/10`}>#</th>
+          <thead className={`${isStickyHeader ? 'sticky top-0 z-20 shadow-xs' : 'relative z-10'} bg-[#334155]`}>
+            <tr className="bg-[#334155] text-white text-[11px] font-mono font-semibold tracking-wider">
+              <th className={`${thStickyClass} bg-[#334155] py-2.5 px-3 pl-4 border-r border-slate-500/40`}>#</th>
 
               {visibleColumns.co && (
                 <th
                   onClick={() => handleSort('CO')}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 cursor-pointer hover:bg-black/30 transition-colors border-r border-white/10 min-w-[140px]`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40 min-w-[140px]`}
                 >
                   <div className="flex items-center gap-1.5">
                     <span>{t.thNoCO}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -913,11 +909,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.artikel && (
                 <th
                   onClick={() => handleSort('Artikel')}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 cursor-pointer hover:bg-black/30 transition-colors border-r border-white/10`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40`}
                 >
                   <div className="flex items-center gap-1.5">
                     <span>{t.thArtikel}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -925,11 +921,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.itemDescription && (
                 <th
                   onClick={() => handleSort('Item Description')}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 cursor-pointer hover:bg-black/30 transition-colors min-w-[200px] border-r border-white/10`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 cursor-pointer hover:bg-[#1E293B] transition-colors min-w-[200px] border-r border-slate-500/40`}
                 >
                   <div className="flex items-center gap-1.5">
                     <span>{t.thDeskripsi}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -937,11 +933,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.tanggalInput && (
                 <th
                   onClick={() => handleSort('Tanggal Input PO')}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 cursor-pointer hover:bg-black/30 transition-colors border-r border-white/10 min-w-[135px]`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40 min-w-[135px]`}
                 >
                   <div className="flex items-center gap-1.5">
                     <span>{t.thTglPO}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -949,11 +945,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.noPo && (
                 <th
                   onClick={() => handleSort('No PO')}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 cursor-pointer hover:bg-black/30 transition-colors border-r border-white/10`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40`}
                 >
                   <div className="flex items-center gap-1.5">
                     <span>{t.thNoPO}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -961,11 +957,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.substance && (
                 <th
                   onClick={() => handleSort('Substance')}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 cursor-pointer hover:bg-black/30 transition-colors border-r border-white/10`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40`}
                 >
                   <div className="flex items-center gap-1.5">
                     <span>{t.thSubstance}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -973,11 +969,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.qtyPo && (
                 <th
                   onClick={() => handleSort('QTY PO (pcs)')}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right cursor-pointer hover:bg-black/30 transition-colors border-r border-white/10`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40`}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>{t.thQtyPO}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -985,11 +981,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.beratPo && (
                 <th
                   onClick={() => handleSort('Berat PO (KG)')}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right cursor-pointer hover:bg-black/30 transition-colors border-r border-white/10`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40`}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>{t.thBeratPO}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -997,11 +993,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.stockPcs && (
                 <th
                   onClick={() => handleSort('Stock (pcs)')}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right cursor-pointer hover:bg-black/30 transition-colors border-r border-white/10`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40`}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>{t.thStockPcs}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -1009,11 +1005,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.stockKg && (
                 <th
                   onClick={() => handleSort('Stock (kg)')}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right cursor-pointer hover:bg-black/30 transition-colors border-r border-white/10`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40`}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>{t.thStockKg}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -1021,11 +1017,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.sisaOsPcs && (
                 <th
                   onClick={() => handleSort('Sisa OS (pcs)')}
-                  className={`${thStickyClass} py-2.5 px-3 text-right cursor-pointer hover:opacity-90 transition-colors border-r border-white/10 bg-[#EA5413]`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40 text-amber-200`}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>{t.thSisaOS}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-white/80" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-amber-200/80" />
                   </div>
                 </th>
               )}
@@ -1033,11 +1029,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.sisaOsKg && (
                 <th
                   onClick={() => handleSort('Sisa OS (kg)')}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right cursor-pointer hover:bg-black/30 transition-colors border-r border-white/10`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40`}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>{t.thSisaOSKg}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -1045,11 +1041,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.terkirimPcs && (
                 <th
                   onClick={() => handleSort('Terkirim (PCS)')}
-                  className={`${thStickyClass} py-2.5 px-3 text-right cursor-pointer hover:opacity-90 transition-colors border-r border-white/10 bg-[#059669]`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40 text-emerald-200`}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>{t.thTerkirim}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-white/80" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-emerald-200/80" />
                   </div>
                 </th>
               )}
@@ -1057,11 +1053,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.terkirimKg && (
                 <th
                   onClick={() => handleSort('Terkirim (KG)')}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right cursor-pointer hover:bg-black/30 transition-colors border-r border-white/10`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40`}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>{t.thTerkirimKg}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -1069,11 +1065,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.overStockGudangPcs && (
                 <th
                   onClick={() => handleSort('Over Stock Gudang (PCS)' as keyof ExtractedRecord)}
-                  className={`${thStickyClass} py-2.5 px-3 text-right cursor-pointer hover:opacity-90 transition-colors border-r border-white/10 bg-indigo-900 text-indigo-100`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40 text-amber-200`}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>{t.thOverStock}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-indigo-300" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-amber-200/80" />
                   </div>
                 </th>
               )}
@@ -1081,11 +1077,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.overStockGudangKg && (
                 <th
                   onClick={() => handleSort('Over Stock Gudang (KG)' as keyof ExtractedRecord)}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right cursor-pointer hover:bg-black/30 transition-colors border-r border-white/10`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40`}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>{t.thOverStockKg}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -1093,11 +1089,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.overKirimanPcs && (
                 <th
                   onClick={() => handleSort('Over Kiriman (PCS)' as keyof ExtractedRecord)}
-                  className={`${thStickyClass} py-2.5 px-3 text-right cursor-pointer hover:opacity-90 transition-colors border-r border-white/10 bg-teal-900 text-teal-100`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40 text-amber-200`}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>{t.thOverKirim}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-teal-300" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-amber-200/80" />
                   </div>
                 </th>
               )}
@@ -1105,11 +1101,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.overKirimanKg && (
                 <th
                   onClick={() => handleSort('Over Kiriman (KG)' as keyof ExtractedRecord)}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right cursor-pointer hover:bg-black/30 transition-colors border-r border-white/10`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right cursor-pointer hover:bg-[#1E293B] transition-colors border-r border-slate-500/40`}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>{t.thOverKirimKg}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -1117,11 +1113,11 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               {visibleColumns.harga && (
                 <th
                   onClick={() => handleSort('Harga')}
-                  className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 pr-4 text-right cursor-pointer hover:bg-black/30 transition-colors`}
+                  className={`${thStickyClass} bg-[#334155] py-2.5 px-3 pr-4 text-right cursor-pointer hover:bg-[#1E293B] transition-colors`}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>{t.thHarga}</span>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                   </div>
                 </th>
               )}
@@ -1161,7 +1157,7 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                           <span>{row.CO || '-'}</span>
                           {isCOOpen && (
                             <span
-                              className="px-1.5 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-semibold uppercase rounded"
+                              className="px-1.5 py-0.5 bg-[#24612A]/10 border border-[#24612A]/25 text-[#24612A] text-[10px] font-semibold uppercase rounded"
                               title="CO Status: OPEN"
                             >
                               OPEN
@@ -1180,24 +1176,22 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                     )}
 
                     {visibleColumns.artikel && (
-                      <td className="py-2.5 px-3 font-semibold text-[#1E2024] border-r border-zinc-200/40">
-                        <span className="px-2 py-0.5 bg-white/80 border border-zinc-200/80 text-[#1E2024] text-[11px] font-mono rounded-md">
-                          {row.Artikel}
-                        </span>
+                      <td className="py-2 px-3 font-semibold text-slate-900 border-r border-slate-200/60">
+                        <span className="font-mono text-xs">{row.Artikel}</span>
                       </td>
                     )}
 
                     {visibleColumns.itemDescription && (
-                      <td className="py-2.5 px-3 text-[#1E2024] font-sans font-medium whitespace-normal max-w-xs line-clamp-1 group-hover:line-clamp-none border-r border-zinc-200/40">
+                      <td className="py-2 px-3 text-slate-800 font-sans font-medium whitespace-normal max-w-xs line-clamp-1 group-hover:line-clamp-none border-r border-slate-200/60">
                         {row['Item Description']}
                       </td>
                     )}
 
                     {visibleColumns.tanggalInput && (
-                      <td className="py-2.5 px-3 text-[#5C6068] font-mono border-r border-zinc-200/40">
+                      <td className="py-2 px-3 text-slate-600 font-mono border-r border-slate-200/60">
                         {row['Tanggal Input PO'] && row['Tanggal Input PO'] !== '-' ? (
                           <div className="flex flex-col gap-1 items-start">
-                            <span className="px-2 py-0.5 bg-white/60 border border-zinc-200/60 text-[#5C6068] text-[11px] font-mono rounded whitespace-nowrap">
+                            <span className="text-slate-700 text-[11px] font-mono whitespace-nowrap">
                               {row['Tanggal Input PO']}
                             </span>
                             {(() => {
@@ -1211,52 +1205,49 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                                   : t.agingCriticalWord;
                               return (
                                 <span
-                                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium border font-mono whitespace-nowrap ${aging.badgeClass}`}
+                                  className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium border font-mono whitespace-nowrap ${aging.badgeClass}`}
                                   title={`${aging.days}${t.dayUnitShort} (${translatedWord})`}
                                 >
-                                  <span className={`w-1.5 h-1.5 rounded-full ${aging.dotClass}`} />
-                                  <span>
-                                    {aging.days}
-                                    {t.dayUnitShort} {translatedWord}
-                                  </span>
+                                  {aging.days}
+                                  {t.dayUnitShort} {translatedWord}
                                 </span>
                               );
                             })()}
                           </div>
                         ) : (
-                          <span className="text-zinc-400">-</span>
+                          <span className="text-slate-400">-</span>
                         )}
                       </td>
                     )}
 
                     {visibleColumns.noPo && (
-                      <td className="py-2.5 px-3 font-semibold text-[#1E2024] font-mono border-r border-zinc-200/40">
+                      <td className="py-2 px-3 font-semibold text-slate-900 font-mono border-r border-slate-200/60">
                         {row['No PO'] || '-'}
                       </td>
                     )}
 
                     {visibleColumns.substance && (
-                      <td className="py-2.5 px-3 text-[#5C6068] font-sans border-r border-zinc-200/40">
+                      <td className="py-2 px-3 text-slate-600 font-sans border-r border-slate-200/60">
                         {row.Substance || '-'}
                       </td>
                     )}
 
                     {visibleColumns.qtyPo && (
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-[#1E2024] border-r border-zinc-200/40">
+                      <td className="py-2 px-3 text-right font-mono font-bold text-slate-900 border-r border-slate-200/60">
                         {row['QTY PO (pcs)'].toLocaleString('id-ID')}
                       </td>
                     )}
 
                     {visibleColumns.beratPo && (
-                      <td className="py-2.5 px-3 text-right font-mono text-[#5C6068] border-r border-zinc-200/40">
+                      <td className="py-2 px-3 text-right font-mono text-slate-600 border-r border-slate-200/60">
                         {row['Berat PO (KG)'].toLocaleString('id-ID')}
                       </td>
                     )}
 
                     {visibleColumns.stockPcs && (
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-[#1E2024] border-r border-zinc-200/40">
+                      <td className="py-2 px-3 text-right font-mono font-bold text-slate-900 border-r border-slate-200/60">
                         {row['Stock (pcs)'] > 0 ? (
-                          <span className="text-emerald-700 font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                          <span className="text-[#24612A] font-bold bg-[#24612A]/10 px-1.5 py-0.5 rounded">
                             {row['Stock (pcs)'].toLocaleString('id-ID')}
                           </span>
                         ) : (
@@ -1266,32 +1257,29 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                     )}
 
                     {visibleColumns.stockKg && (
-                      <td className="py-2.5 px-3 text-right font-mono text-[#5C6068] border-r border-zinc-200/40">
+                      <td className="py-2 px-3 text-right font-mono text-slate-600 border-r border-slate-200/60">
                         {row['Stock (kg)'].toLocaleString('id-ID')}
                       </td>
                     )}
 
                     {visibleColumns.sisaOsPcs && (
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-[#EA5413] border-r border-zinc-200/40 bg-[#EA5413]/5">
+                      <td className="py-2 px-3 text-right font-mono font-bold text-amber-700 border-r border-slate-200/60 bg-amber-50/40">
                         <div className="flex flex-col items-end">
                           <div>
                             {row['Sisa OS (pcs)'].toLocaleString('id-ID')}
                             {isDeliveredPartial && (
-                              <span className="ml-1 inline-block text-[10px] text-emerald-700 font-sans font-semibold">
+                              <span className="ml-1 inline-block text-[10px] text-[#24612A] font-sans font-semibold">
                                 (SJ✓)
                               </span>
                             )}
                           </div>
                           {((row['Over Stock Gudang (PCS)'] || row['Over Produksi (PCS)'] || 0) > 0) && (
                             <span
-                              className="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9px] font-bold font-mono bg-indigo-500/10 text-indigo-700 border border-indigo-500/25"
+                              className="mt-0.5 inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold font-mono bg-amber-50 text-amber-700 border border-amber-200"
                               title={`Stok fisik gudang melebihi PO Open sebesar ${(row['Over Stock Gudang (PCS)'] || row['Over Produksi (PCS)'] || 0).toLocaleString('id-ID')} pcs (${(row['Over Stock Gudang (KG)'] || row['Over Produksi (KG)'] || 0).toLocaleString('id-ID')} kg). Butuh penawaran sales ke customer.`}
                             >
-                              <span className="w-1 h-1 rounded-full bg-indigo-500" />
-                              <span>
-                                +{(row['Over Stock Gudang (PCS)'] || row['Over Produksi (PCS)'] || 0).toLocaleString('id-ID')} pcs
-                                {((row['Over Stock Gudang (KG)'] || row['Over Produksi (KG)'] || 0) > 0) && ` (${(row['Over Stock Gudang (KG)'] || row['Over Produksi (KG)'] || 0).toLocaleString('id-ID')} kg)`} Over Stock
-                              </span>
+                              +{(row['Over Stock Gudang (PCS)'] || row['Over Produksi (PCS)'] || 0).toLocaleString('id-ID')} pcs
+                              {((row['Over Stock Gudang (KG)'] || row['Over Produksi (KG)'] || 0) > 0) && ` (${(row['Over Stock Gudang (KG)'] || row['Over Produksi (KG)'] || 0).toLocaleString('id-ID')} kg)`} Over Stock
                             </span>
                           )}
                         </div>
@@ -1299,25 +1287,22 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                     )}
 
                     {visibleColumns.sisaOsKg && (
-                      <td className="py-2.5 px-3 text-right font-mono text-[#5C6068] border-r border-zinc-200/40">
+                      <td className="py-2 px-3 text-right font-mono text-slate-600 border-r border-slate-200/60">
                         {row['Sisa OS (kg)'].toLocaleString('id-ID')}
                       </td>
                     )}
 
                     {visibleColumns.terkirimPcs && (
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-emerald-800 border-r border-zinc-200/40 bg-emerald-500/5">
+                      <td className="py-2 px-3 text-right font-mono font-bold text-[#24612A] border-r border-slate-200/60 bg-[#24612A]/5">
                         <div className="flex flex-col items-end">
                           <div>{terkirimPcs > 0 ? terkirimPcs.toLocaleString('id-ID') : '0'}</div>
                           {((row['Over Kiriman (PCS)'] || 0) > 0) && (
                             <span
-                              className="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9px] font-bold font-mono bg-teal-500/15 text-teal-800 border border-teal-500/30"
+                              className="mt-0.5 inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold font-mono bg-amber-50 text-amber-700 border border-amber-200"
                               title={`Kuantitas terkirim di Surat Jalan (SJ) melebihi PO sebesar ${(row['Over Kiriman (PCS)'] || 0).toLocaleString('id-ID')} pcs (${(row['Over Kiriman (KG)'] || 0).toLocaleString('id-ID')} kg).`}
                             >
-                              <span className="w-1 h-1 rounded-full bg-teal-600" />
-                              <span>
-                                +{(row['Over Kiriman (PCS)'] || 0).toLocaleString('id-ID')} pcs
-                                {((row['Over Kiriman (KG)'] || 0) > 0) && ` (${(row['Over Kiriman (KG)'] || 0).toLocaleString('id-ID')} kg)`} Over SJ
-                              </span>
+                              +{(row['Over Kiriman (PCS)'] || 0).toLocaleString('id-ID')} pcs
+                              {((row['Over Kiriman (KG)'] || 0) > 0) && ` (${(row['Over Kiriman (KG)'] || 0).toLocaleString('id-ID')} kg)`} Over SJ
                             </span>
                           )}
                         </div>
@@ -1325,61 +1310,61 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                     )}
 
                     {visibleColumns.terkirimKg && (
-                      <td className="py-2.5 px-3 text-right font-mono text-[#5C6068] border-r border-zinc-200/40">
+                      <td className="py-2 px-3 text-right font-mono text-slate-600 border-r border-slate-200/60">
                         {terkirimKg > 0 ? terkirimKg.toLocaleString('id-ID') : '0'}
                       </td>
                     )}
 
                     {visibleColumns.overStockGudangPcs && (
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-indigo-700 border-r border-zinc-200/40 bg-indigo-500/5">
+                      <td className="py-2 px-3 text-right font-mono font-bold text-amber-700 border-r border-slate-200/60 bg-amber-50/30">
                         {((row['Over Stock Gudang (PCS)'] || row['Over Produksi (PCS)'] || 0) > 0) ? (
-                          <span className="px-1.5 py-0.5 rounded bg-indigo-500/15 border border-indigo-500/25">
+                          <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200">
                             +{((row['Over Stock Gudang (PCS)'] || row['Over Produksi (PCS)'] || 0)).toLocaleString('id-ID')}
                           </span>
                         ) : (
-                          <span className="text-zinc-400 font-normal">0</span>
+                          <span className="text-slate-400 font-normal">0</span>
                         )}
                       </td>
                     )}
 
                     {visibleColumns.overStockGudangKg && (
-                      <td className="py-2.5 px-3 text-right font-mono text-[#5C6068] border-r border-zinc-200/40">
+                      <td className="py-2 px-3 text-right font-mono text-slate-600 border-r border-slate-200/60">
                         {((row['Over Stock Gudang (KG)'] || row['Over Produksi (KG)'] || 0) > 0) ? (
-                          <span className="text-indigo-900 font-semibold">
+                          <span className="text-amber-700 font-semibold">
                             +{((row['Over Stock Gudang (KG)'] || row['Over Produksi (KG)'] || 0)).toLocaleString('id-ID')}
                           </span>
                         ) : (
-                          <span className="text-zinc-400 font-normal">0</span>
+                          <span className="text-slate-400 font-normal">0</span>
                         )}
                       </td>
                     )}
 
                     {visibleColumns.overKirimanPcs && (
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-teal-700 border-r border-zinc-200/40 bg-teal-500/5">
+                      <td className="py-2 px-3 text-right font-mono font-bold text-amber-700 border-r border-slate-200/60 bg-amber-50/30">
                         {((row['Over Kiriman (PCS)'] || 0) > 0) ? (
-                          <span className="px-1.5 py-0.5 rounded bg-teal-500/15 border border-teal-500/25">
+                          <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200">
                             +{((row['Over Kiriman (PCS)'] || 0)).toLocaleString('id-ID')}
                           </span>
                         ) : (
-                          <span className="text-zinc-400 font-normal">0</span>
+                          <span className="text-slate-400 font-normal">0</span>
                         )}
                       </td>
                     )}
 
                     {visibleColumns.overKirimanKg && (
-                      <td className="py-2.5 px-3 text-right font-mono text-[#5C6068] border-r border-zinc-200/40">
+                      <td className="py-2 px-3 text-right font-mono text-slate-600 border-r border-slate-200/60">
                         {((row['Over Kiriman (KG)'] || 0) > 0) ? (
-                          <span className="text-teal-900 font-semibold">
+                          <span className="text-amber-700 font-semibold">
                             +{((row['Over Kiriman (KG)'] || 0)).toLocaleString('id-ID')}
                           </span>
                         ) : (
-                          <span className="text-zinc-400 font-normal">0</span>
+                          <span className="text-slate-400 font-normal">0</span>
                         )}
                       </td>
                     )}
 
                     {visibleColumns.harga && (
-                      <td className="py-2.5 px-3 pr-4 text-right font-mono font-medium text-[#1E2024]">
+                      <td className="py-2 px-3 pr-4 text-right font-mono font-medium text-slate-900">
                         {row.Harga > 0 ? `Rp ${row.Harga.toLocaleString('id-ID')}` : '-'}
                       </td>
                     )}
@@ -1392,23 +1377,23 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
       </div>
 
       {/* Table Pagination & Navigation Footer */}
-      <div className="p-3 sm:p-4 border-t border-zinc-200/60 bg-white/40 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs text-[#5C6068] font-mono shrink-0">
+      <div className="p-3 sm:p-4 border-t border-slate-200 bg-white flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs text-slate-600 font-mono shrink-0">
         <div className="flex items-center gap-2 flex-wrap text-center sm:text-left text-[11px] sm:text-xs">
           {isUnlimited ? (
-            <span className="font-semibold text-[#1E2024]">
+            <span className="font-semibold text-slate-900">
               {t.showing} <span className="font-bold">{filteredData.length}</span> {t.entries}
             </span>
           ) : (
             <span>
               {t.showing}{' '}
-              <span className="font-bold text-[#1E2024]">
+              <span className="font-bold text-slate-900">
                 {filteredData.length === 0 ? 0 : (currentPage - 1) * effectivePageSize + 1}
               </span>{' '}
               -{' '}
-              <span className="font-bold text-[#1E2024]">
+              <span className="font-bold text-slate-900">
                 {Math.min(currentPage * effectivePageSize, filteredData.length)}
               </span>{' '}
-              {t.of} <span className="font-bold text-[#1E2024]">{filteredData.length}</span>{' '}
+              {t.of} <span className="font-bold text-slate-900">{filteredData.length}</span>{' '}
               {t.unitPo}
             </span>
           )}
@@ -1420,23 +1405,23 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
               haptic.light();
               tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
-            className="liquid-glass-clear inline-flex items-center gap-1 px-2.5 py-1 text-[11px] cursor-pointer ml-1 text-zinc-600 hover:text-zinc-900"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer ml-1 text-slate-600 hover:text-slate-900 transition-colors"
             title={t.toTopBtn}
           >
-            <ArrowUp className="w-3 h-3 text-[#EA5413]" />
+            <ArrowUp className="w-3 h-3 text-[#334155]" />
             <span>{t.toTopBtn}</span>
           </button>
         </div>
 
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3">
           <div className="flex items-center gap-1.5">
-            <span className="font-semibold uppercase text-[10px] text-[#5C6068]">
+            <span className="font-semibold uppercase text-[10px] text-slate-500">
               {t.rowsLabel}:
             </span>
             <select
               value={pageSize}
               onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-              className="bg-white/80 border border-white/90 text-[#1E2024] font-semibold px-2.5 py-1 text-xs rounded-full focus:outline-none cursor-pointer shadow-xs"
+              className="bg-white border border-slate-200 text-slate-900 font-semibold px-2.5 py-1 text-xs rounded-lg focus:outline-none focus:border-[#334155] cursor-pointer"
             >
               <option value={0}>{t.allUnlimited}</option>
               <option value={25}>25 {t.rowsLabel}</option>
@@ -1454,18 +1439,18 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                 type="button"
                 disabled={currentPage <= 1}
                 onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
-                className="liquid-glass-clear p-1.5 rounded-full disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer text-zinc-600 hover:text-zinc-900"
+                className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer text-slate-600 hover:text-slate-900"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="px-2 font-bold font-mono text-xs text-[#1E2024]">
+              <span className="px-2 font-bold font-mono text-xs text-slate-900">
                 {currentPage} / {totalPages}
               </span>
               <button
                 type="button"
                 disabled={currentPage >= totalPages}
                 onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
-                className="liquid-glass-clear p-1.5 rounded-full disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer text-zinc-600 hover:text-zinc-900"
+                className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer text-slate-600 hover:text-slate-900"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -1479,30 +1464,30 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-md flex items-center justify-center p-3 sm:p-5"
+          className="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
           onClick={() => setIsManageColumnsOpen(false)}
         >
           <div
-            className="glass-panel rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade-in shadow-2xl"
+            className="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="p-4 sm:p-5 flex items-center justify-between gap-3 border-b border-zinc-200/60 bg-white/40">
+            <div className="p-4 sm:p-5 flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl glass-card text-[#EA5413] flex items-center justify-center shadow-xs">
+                <div className="w-8 h-8 rounded-lg bg-[#334155] text-white flex items-center justify-center">
                   <SlidersHorizontal className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm sm:text-base text-[#1E2024]">
+                  <h3 className="font-bold text-sm sm:text-base text-slate-900">
                     {t.customColTitle}
                   </h3>
-                  <p className="text-[11px] text-[#5C6068]">{t.customColSubtitle}</p>
+                  <p className="text-[11px] text-slate-500">{t.customColSubtitle}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsManageColumnsOpen(false)}
-                className="liquid-glass-clear p-1.5 rounded-full text-zinc-500 hover:text-zinc-900 cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer"
                 title={t.closeBtn}
               >
                 <X className="w-4 h-4" />
@@ -1510,51 +1495,51 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
             </div>
 
             {/* Presets & Quick Filters */}
-            <div className="p-3 sm:p-4 bg-white/30 border-b border-zinc-200/60 flex flex-col gap-3">
+            <div className="p-3 sm:p-4 bg-white border-b border-slate-200 flex flex-col gap-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[11px] font-semibold text-[#5C6068] mr-1">
+                  <span className="text-[11px] font-semibold text-slate-500 mr-1">
                     {t.presetLabel}
                   </span>
                   <button
                     type="button"
                     onClick={() => applyPreset('all')}
-                    className="liquid-glass-clear px-2.5 py-1 text-[11px] cursor-pointer"
+                    className="px-2.5 py-1 text-[11px] font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer transition-colors"
                   >
                     {t.presetAll} ({ERP_COLUMNS.length})
                   </button>
                   <button
                     type="button"
                     onClick={() => applyPreset('essential')}
-                    className="liquid-glass-clear px-2.5 py-1 text-[11px] cursor-pointer"
+                    className="px-2.5 py-1 text-[11px] font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer transition-colors"
                   >
                     {t.presetEssential}
                   </button>
                   <button
                     type="button"
                     onClick={() => applyPreset('logistics')}
-                    className="liquid-glass-clear px-2.5 py-1 text-[11px] cursor-pointer"
+                    className="px-2.5 py-1 text-[11px] font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer transition-colors"
                   >
                     {t.presetLogistics}
                   </button>
                   <button
                     type="button"
                     onClick={() => applyPreset('financial')}
-                    className="liquid-glass-clear px-2.5 py-1 text-[11px] cursor-pointer"
+                    className="px-2.5 py-1 text-[11px] font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer transition-colors"
                   >
                     {t.presetFinancial}
                   </button>
                   <button
                     type="button"
                     onClick={showAllColumns}
-                    className="liquid-glass-emerald px-2.5 py-1 text-[11px] cursor-pointer flex items-center gap-1"
+                    className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#24612A] hover:bg-[#1D4F22] text-white cursor-pointer flex items-center gap-1 transition-colors"
                   >
                     <RotateCcw className="w-3 h-3 text-white" />
                     <span>{t.resetBtnShort}</span>
                   </button>
                 </div>
 
-                <div className="text-[11px] font-mono font-semibold text-[#1E2024] bg-white/70 border border-white/90 px-2.5 py-0.5 rounded-full shadow-xs">
+                <div className="text-[11px] font-mono font-semibold text-slate-900 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-md">
                   {ERP_COLUMNS.length - hiddenColumnCount} / {ERP_COLUMNS.length}{' '}
                   {t.visibleCountLabel}
                 </div>
@@ -1562,19 +1547,19 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
 
               {/* Search Bar inside column modal */}
               <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 <input
                   type="text"
                   placeholder={t.searchColPlaceholder}
                   value={columnSearch}
                   onChange={(e) => setColumnSearch(e.target.value)}
-                  className="w-full pl-9 pr-8 py-2 text-xs bg-white/80 border border-white/90 rounded-full focus:outline-none focus:ring-2 focus:ring-[#FF7B35]/40 font-mono shadow-xs"
+                  className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-[#334155] font-mono"
                 />
                 {columnSearch && (
                   <button
                     type="button"
                     onClick={() => setColumnSearch('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400 hover:text-zinc-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-700"
                   >
                     ✕
                   </button>
@@ -1583,9 +1568,9 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
             </div>
 
             {/* List of Columns with Toggle Switches */}
-            <div className="flex-1 overflow-y-auto divide-y divide-zinc-200/50 max-h-[50vh] p-2 bg-transparent">
+            <div className="flex-1 overflow-y-auto divide-y divide-slate-100 max-h-[50vh] p-2 bg-white">
               {filteredModalColumns.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#5C6068] font-mono">
+                <div className="py-8 text-center text-xs text-slate-500 font-mono">
                   {t.noColMatch} &quot;{columnSearch}&quot;
                 </div>
               ) : (
@@ -1596,28 +1581,28 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                     <div
                       key={col.key}
                       onClick={() => toggleColumn(col.key)}
-                      className={`flex items-center justify-between gap-3 p-2.5 rounded-2xl transition-all cursor-pointer select-none ${
-                        isVisible ? 'hover:bg-white/60' : 'bg-amber-500/5 hover:bg-amber-500/10 opacity-75'
+                      className={`flex items-center justify-between gap-3 p-2.5 rounded-xl transition-colors cursor-pointer select-none ${
+                        isVisible ? 'hover:bg-slate-50' : 'bg-amber-50/40 hover:bg-amber-50 opacity-80'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-7 h-7 rounded-xl bg-zinc-800 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-lg bg-[#334155] text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">
                           {col.number}
                         </span>
                         <div className="flex flex-col min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span
                               className={`font-mono font-bold text-xs ${
-                                isVisible ? 'text-[#1E2024]' : 'text-zinc-400 line-through'
+                                isVisible ? 'text-slate-900' : 'text-slate-400 line-through'
                               }`}
                             >
                               {col.label}
                             </span>
-                            <span className="px-2 py-0.2 bg-white/80 border border-zinc-200/80 text-[9px] font-mono font-medium text-zinc-600 rounded-full uppercase">
+                            <span className="px-2 py-0.2 bg-slate-100 border border-slate-200 text-[9px] font-mono font-medium text-slate-600 rounded uppercase">
                               {col.badge}
                             </span>
                           </div>
-                          <span className="text-[11px] text-[#5C6068] truncate">
+                          <span className="text-[11px] text-slate-500 truncate">
                             {col.description}
                           </span>
                         </div>
@@ -1630,10 +1615,10 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
                             e.stopPropagation();
                             toggleColumn(col.key);
                           }}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full transition-all cursor-pointer ${
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                             isVisible
-                              ? 'liquid-glass-emerald'
-                              : 'bg-amber-500/15 text-amber-800 border border-amber-500/30'
+                              ? 'bg-[#24612A] text-white hover:bg-[#1D4F22]'
+                              : 'bg-amber-50 text-amber-800 border border-amber-200'
                           }`}
                         >
                           {isVisible ? (
@@ -1656,12 +1641,12 @@ export const DataTable: React.FC<DataTableProps> = ({ data }) => {
             </div>
 
             {/* Modal Footer Note & Done Button */}
-            <div className="p-3.5 sm:p-4 bg-white/40 border-t border-zinc-200/60 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-              <p className="text-[11px] text-[#5C6068]">{t.customColFooterNote}</p>
+            <div className="p-3.5 sm:p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <p className="text-[11px] text-slate-500">{t.customColFooterNote}</p>
               <button
                 type="button"
                 onClick={() => setIsManageColumnsOpen(false)}
-                className="liquid-glass-primary px-5 py-2 text-xs uppercase tracking-wider cursor-pointer text-center"
+                className="bg-[#334155] hover:bg-[#1E293B] text-white font-semibold rounded-lg px-5 py-2 text-xs uppercase tracking-wider cursor-pointer text-center transition-colors"
               >
                 {t.doneBtn}
               </button>

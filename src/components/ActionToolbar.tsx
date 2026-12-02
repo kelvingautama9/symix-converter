@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import { ExcelExportScope, WhatsAppReportScope } from '../types';
 import { haptic } from '../utils/haptics';
-import confetti from 'canvas-confetti';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface ActionToolbarProps {
@@ -88,12 +87,6 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
   const triggerExport = (scope: ExcelExportScope = 'ALL') => {
     setIsExportMenuOpen(false);
     haptic.success();
-    confetti({
-      particleCount: 45,
-      spread: 60,
-      origin: { y: 0.8 },
-      colors: ['#FF7B35', '#10B981', '#1E2024'],
-    });
     onDownloadExcel(scope);
   };
 
@@ -134,12 +127,12 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
           className={`relative inline-flex w-full sm:w-auto ${isExportMenuOpen ? 'z-50' : ''}`}
           ref={exportDropdownRef}
         >
-          <div className="inline-flex items-stretch rounded-lg bg-slate-900 text-white overflow-hidden w-full sm:w-auto justify-between">
+          <div className="inline-flex items-stretch rounded-lg bg-[#334155] text-white overflow-hidden w-full sm:w-auto justify-between">
             <button
               type="button"
               id="btn-download-excel"
               onClick={() => triggerExport('ALL')}
-              className="flex-1 sm:flex-initial px-3 py-2 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:bg-slate-800 transition-colors whitespace-nowrap"
+              className="flex-1 sm:flex-initial px-3 py-2 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#1E293B] transition-colors whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
               <span>{t.exportExcelBtn}</span>
@@ -152,7 +145,7 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
                 haptic.selection();
                 setIsExportMenuOpen(!isExportMenuOpen);
               }}
-              className="px-2 py-2 inline-flex items-center justify-center cursor-pointer hover:bg-slate-800 transition-colors"
+              className="px-2 py-2 inline-flex items-center justify-center cursor-pointer hover:bg-[#1E293B] transition-colors"
             >
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform duration-150 ${
@@ -185,7 +178,7 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
                   className="w-full text-left px-2.5 py-1.5 font-medium text-slate-800 hover:bg-slate-100 rounded-lg flex items-center justify-between disabled:opacity-40 cursor-pointer"
                 >
                   <span>{t.scopeCoOpen}</span>
-                  <span className="font-mono text-[11px] text-emerald-700">{totalCOOpen}</span>
+                  <span className="font-mono text-[11px] text-[#24612A]">{totalCOOpen}</span>
                 </button>
                 <button
                   type="button"
@@ -241,21 +234,15 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
                       onClick={() => {
                         setIsExportMenuOpen(false);
                         haptic.success();
-                        confetti({
-                          particleCount: 45,
-                          spread: 60,
-                          origin: { y: 0.8 },
-                          colors: ['#4f46e5', '#10B981', '#1E2024'],
-                        });
                         onExportSalesOrder();
                       }}
-                      className="w-full text-left px-2.5 py-1.5 font-semibold text-indigo-700 hover:bg-indigo-50 rounded-lg flex items-center justify-between cursor-pointer transition-colors"
+                      className="w-full text-left px-2.5 py-1.5 font-semibold text-slate-800 hover:bg-slate-100 rounded-lg flex items-center justify-between cursor-pointer transition-colors"
                     >
                       <span className="flex items-center gap-1.5">
-                        <FileSpreadsheet className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                        <FileSpreadsheet className="w-3.5 h-3.5 text-[#24612A] shrink-0" />
                         <span>Format Sales (13 Kolom)</span>
                       </span>
-                      <span className="text-[10px] bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-bold">
+                      <span className="text-[10px] bg-slate-100 text-slate-700 border border-slate-200 px-1.5 py-0.5 rounded font-bold">
                         SALES
                       </span>
                     </button>
@@ -273,7 +260,7 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
           onClick={() => triggerShareExcel('ALL')}
           className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer transition-colors whitespace-nowrap w-full sm:w-auto"
         >
-          <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <FileSpreadsheet className="w-3.5 h-3.5 text-[#24612A] shrink-0" />
           <span>{t.sendWaFileBtn}</span>
         </button>
 
@@ -282,7 +269,7 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
           type="button"
           id="btn-share-whatsapp"
           onClick={handleWhatsAppClick}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition-colors whitespace-nowrap w-full sm:w-auto"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-[#24612A] hover:bg-[#1D4F22] text-white cursor-pointer transition-colors whitespace-nowrap w-full sm:w-auto"
         >
           <Share2 className="w-3.5 h-3.5 shrink-0" />
           <span>{t.waReportBtn}</span>
@@ -304,8 +291,8 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
             >
               {isCopied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span className="text-emerald-700">{t.copiedSuccess}</span>
+                  <Check className="w-3.5 h-3.5 text-[#24612A] shrink-0" />
+                  <span className="text-[#24612A]">{t.copiedSuccess}</span>
                 </>
               ) : (
                 <>
@@ -358,7 +345,7 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
                   className="w-full text-left px-2.5 py-1.5 font-medium text-slate-800 hover:bg-slate-100 rounded-lg flex items-center justify-between disabled:opacity-40 cursor-pointer"
                 >
                   <span>{t.scopeSisaOsOpen}</span>
-                  <span className="font-mono text-[11px] text-emerald-700">{totalCOOpen}</span>
+                  <span className="font-mono text-[11px] text-[#24612A]">{totalCOOpen}</span>
                 </button>
                 <button
                   type="button"

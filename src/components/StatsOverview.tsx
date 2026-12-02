@@ -60,7 +60,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ summary }) => {
       {/* 1. Total PO & Item */}
       <div
         id="stat-card-total-pos"
-        className="glass-panel rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[112px]"
+        className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[112px]"
       >
         <div className="text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">
           {t.statTotalPoItem}
@@ -73,7 +73,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ summary }) => {
             >
               {(summary.totalUniquePONumbers || summary.totalPOs).toLocaleString('id-ID')}
             </span>
-            <span className="text-[11px] font-semibold font-mono text-[#19719C]">
+            <span className="text-[11px] font-semibold font-mono text-slate-600">
               {t.unitPoShort}
             </span>
             <span className="text-slate-300 mx-0.5 text-xs">/</span>
@@ -91,7 +91,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ summary }) => {
                 ? ` · ${summary.totalMultiItemPONumbers} ${t.unitMulti}`
                 : ''}
             </span>
-            <span className="text-emerald-700 font-semibold shrink-0">
+            <span className="text-[#24612A] font-semibold shrink-0">
               {summary.totalCOOpen || 0} {t.statusOpenShort}
             </span>
           </div>
@@ -101,7 +101,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ summary }) => {
       {/* 2. Total Order */}
       <div
         id="stat-card-order-qty"
-        className="glass-panel rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[112px]"
+        className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[112px]"
       >
         <div className="text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">
           {t.statTotalOrder}
@@ -123,19 +123,19 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ summary }) => {
       {/* 3. Sisa OS */}
       <div
         id="stat-card-sisa-os"
-        className="glass-panel-warm rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[112px]"
+        className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[112px]"
       >
-        <div className="text-[10px] sm:text-[11px] font-semibold text-[#EA5413] truncate">
+        <div className="text-[10px] sm:text-[11px] font-semibold text-amber-700 truncate">
           {t.statSisaOS}
         </div>
         <div className="mt-1.5 sm:mt-2">
-          <div className="text-lg sm:text-xl xl:text-2xl font-bold font-mono text-[#EA5413] tracking-tight leading-none flex items-baseline gap-1">
+          <div className="text-lg sm:text-xl xl:text-2xl font-bold font-mono text-amber-700 tracking-tight leading-none flex items-baseline gap-1">
             <span>{summary.totalSisaOSPcs.toLocaleString('id-ID')}</span>
-            <span className="text-[10px] sm:text-xs font-normal text-[#EA5413]/75">
+            <span className="text-[10px] sm:text-xs font-normal text-amber-700/75">
               {t.unitPcs}
             </span>
           </div>
-          <div className="mt-1.5 sm:mt-2 pt-1.5 sm:pt-2 border-t border-orange-200/60 flex items-center justify-between gap-1 text-[10px] sm:text-[11px] font-mono text-[#EA5413]">
+          <div className="mt-1.5 sm:mt-2 pt-1.5 sm:pt-2 border-t border-slate-100 flex items-center justify-between gap-1 text-[10px] sm:text-[11px] font-mono text-amber-700">
             <span className="font-medium truncate">
               {summary.totalSisaOSKg.toLocaleString('id-ID')} {t.unitKg}
             </span>
@@ -149,7 +149,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ summary }) => {
       {/* 4. Stok Gudang */}
       <div
         id="stat-card-stock"
-        className="glass-panel rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[112px]"
+        className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[112px]"
       >
         <div className="text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">
           {t.statStokGudang}
@@ -165,7 +165,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ summary }) => {
             </span>
             {overStockPcs > 0 ? (
               <span
-                className="text-indigo-700 font-semibold truncate shrink-0"
+                className="text-amber-700 font-semibold truncate shrink-0"
                 title={`${t.overStockCard}: ${overStockPcs.toLocaleString('id-ID')} ${t.unitPcs} (${overStockKg.toLocaleString('id-ID')} ${t.unitKg})`}
               >
                 +{overStockPcs.toLocaleString('id-ID')} {t.overShort}
@@ -180,13 +180,13 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ summary }) => {
       {/* 5. Terkirim */}
       <div
         id="stat-card-delivery-progress"
-        className="glass-panel rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[112px]"
+        className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[112px]"
       >
         <div className="text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">
           {t.statTerkirim}
         </div>
         <div className="mt-1.5 sm:mt-2">
-          <div className="text-lg sm:text-xl xl:text-2xl font-bold font-mono text-emerald-700 tracking-tight leading-none flex items-baseline gap-1">
+          <div className="text-lg sm:text-xl xl:text-2xl font-bold font-mono text-[#24612A] tracking-tight leading-none flex items-baseline gap-1">
             <span>
               {(
                 summary.totalTerkirimPcs ??
@@ -204,11 +204,11 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ summary }) => {
               {t.unitKg}
             </span>
             {overKirimanPcs > 0 ? (
-              <span className="text-teal-700 font-semibold shrink-0">
+              <span className="text-amber-700 font-semibold shrink-0">
                 +{overKirimanPcs.toLocaleString('id-ID')}
               </span>
             ) : (
-              <span className="text-emerald-700 font-semibold shrink-0">{fulfillmentPct}%</span>
+              <span className="text-[#24612A] font-semibold shrink-0">{fulfillmentPct}%</span>
             )}
           </div>
         </div>
@@ -217,7 +217,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ summary }) => {
       {/* 6. Valuasi OS */}
       <div
         id="stat-card-valuation"
-        className="glass-panel rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[112px]"
+        className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[112px]"
       >
         <div className="text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">
           {t.statValuasiOS}

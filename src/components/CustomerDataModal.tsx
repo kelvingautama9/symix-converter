@@ -12,7 +12,6 @@ import {
   exportCustomerMappingsToExcel,
 } from '../utils/customerManager';
 import { haptic } from '../utils/haptics';
-import confetti from 'canvas-confetti';
 import {
   Users,
   Plus,
@@ -28,8 +27,6 @@ import {
   Upload,
   Download,
   FileSpreadsheet,
-  HelpCircle,
-  Sparkles,
 } from 'lucide-react';
 
 interface CustomerDataModalProps {
@@ -178,12 +175,6 @@ export const CustomerDataModal: React.FC<CustomerDataModalProps> = ({
     try {
       const res = await importCustomerMappingsFromExcel(file);
       haptic.success();
-      confetti({
-        particleCount: 45,
-        spread: 60,
-        origin: { y: 0.6 },
-        colors: ['#0284c7', '#10b981', '#3b82f6'],
-      });
       setSuccessMsg(
         `Sukses! ${res.addedCount} customer baru ditambahkan, ${res.updatedCount} diperbarui. Total kini ${res.totalNow} customer tersimpan di browser.`
       );
@@ -248,13 +239,13 @@ export const CustomerDataModal: React.FC<CustomerDataModalProps> = ({
         {/* Modal Header */}
         <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs">
-              <Users className="w-5 h-5 text-emerald-400" />
+            <div className="w-10 h-10 rounded-xl bg-[#334155] text-white flex items-center justify-center shadow-xs">
+              <Users className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
                 <span>Data Customer</span>
-                <span className="text-[11px] font-mono font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
+                <span className="text-[11px] font-mono font-medium px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">
                   {mappings.length} Terdaftar
                 </span>
               </h3>
@@ -325,15 +316,15 @@ export const CustomerDataModal: React.FC<CustomerDataModalProps> = ({
         )}
 
         {successMsg && (
-          <div className="mx-5 mt-3 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center justify-between">
+          <div className="mx-5 mt-3 p-3 rounded-lg bg-[#24612A]/10 border border-[#24612A]/25 text-xs text-[#24612A] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+              <Check className="w-4 h-4 text-[#24612A] shrink-0" />
               <span>{successMsg}</span>
             </div>
             <button
               type="button"
               onClick={() => setSuccessMsg('')}
-              className="text-emerald-600 hover:text-emerald-800 cursor-pointer"
+              className="text-[#24612A] hover:opacity-75 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -352,28 +343,22 @@ export const CustomerDataModal: React.FC<CustomerDataModalProps> = ({
             onDrop={handleDrop}
             className={`border-2 border-dashed rounded-xl p-3.5 sm:p-4 transition-all flex flex-col sm:flex-row items-center justify-between gap-3 ${
               isDragging
-                ? 'border-blue-500 bg-blue-50/70'
+                ? 'border-[#334155] bg-slate-100'
                 : 'border-slate-200 bg-slate-50/60 hover:bg-slate-50'
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#334155]/10 text-[#334155] flex items-center justify-center shrink-0">
                 <FileSpreadsheet className="w-5 h-5" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight">
-                    Import List Data Customer by File Excel
-                  </h4>
-                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 font-mono inline-flex items-center gap-0.5">
-                    <Sparkles className="w-2.5 h-2.5 text-blue-600" />
-                    Parsing Canggih
-                  </span>
-                </div>
+                <h4 className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight">
+                  Import List Data Customer by File Excel
+                </h4>
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   Tersimpan otomatis di browser (LocalStorage). Kode berlebih (misal{' '}
                   <span className="font-mono font-semibold text-slate-700">G000003</span>) langsung otomatis
-                  dikonversi jadi <span className="font-mono font-bold text-blue-700">G003</span>.
+                  dikonversi jadi <span className="font-mono font-bold text-[#334155]">G003</span>.
                 </p>
               </div>
             </div>
@@ -393,7 +378,7 @@ export const CustomerDataModal: React.FC<CustomerDataModalProps> = ({
                 type="button"
                 disabled={isImporting}
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3.5 py-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg inline-flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs disabled:opacity-50"
+                className="px-3.5 py-1.5 text-xs font-bold bg-[#334155] hover:bg-[#1E293B] text-white rounded-lg inline-flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs disabled:opacity-50"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>{isImporting ? 'Memproses...' : 'Import File Excel'}</span>
@@ -401,18 +386,18 @@ export const CustomerDataModal: React.FC<CustomerDataModalProps> = ({
             </div>
           </div>
 
-          {/* Add / Edit Form Card (Hanya Kode Customer & Nama Customer - Bagian Keterangan Dihapus) */}
+          {/* Add / Edit Form Card */}
           <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2 text-xs font-bold text-slate-800 uppercase tracking-wider">
                 {isEditing ? (
                   <>
-                    <Pencil className="w-3.5 h-3.5 text-blue-600" />
+                    <Pencil className="w-3.5 h-3.5 text-[#334155]" />
                     <span>Edit Data Customer ({editingOldCode})</span>
                   </>
                 ) : (
                   <>
-                    <Plus className="w-3.5 h-3.5 text-emerald-600" />
+                    <Plus className="w-3.5 h-3.5 text-[#24612A]" />
                     <span>Tambah Data Customer</span>
                   </>
                 )}
@@ -447,7 +432,7 @@ export const CustomerDataModal: React.FC<CustomerDataModalProps> = ({
                 </div>
                 {/* Live normalization helper */}
                 {isCodeModifiedByParser ? (
-                  <span className="text-[10px] text-blue-600 font-semibold mt-0.5 block">
+                  <span className="text-[10px] text-[#334155] font-semibold mt-0.5 block">
                     Otomatis diparsing menjadi: <strong className="font-mono">{previewNormalizedCode}</strong>
                   </span>
                 ) : (
@@ -491,16 +476,16 @@ export const CustomerDataModal: React.FC<CustomerDataModalProps> = ({
                 )}
                 <button
                   type="submit"
-                  className="px-4 py-1.5 text-xs font-bold rounded-lg bg-slate-900 hover:bg-slate-800 text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
+                  className="px-4 py-1.5 text-xs font-bold rounded-lg bg-[#334155] hover:bg-[#1E293B] text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
                 >
                   {isEditing ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      <Check className="w-3.5 h-3.5 text-white" />
                       <span>Simpan Perubahan</span>
                     </>
                   ) : (
                     <>
-                      <Plus className="w-3.5 h-3.5 text-emerald-400" />
+                      <Plus className="w-3.5 h-3.5 text-white" />
                       <span>Tambah Data Customer</span>
                     </>
                   )}
@@ -557,7 +542,7 @@ export const CustomerDataModal: React.FC<CustomerDataModalProps> = ({
           {/* Table List of Customers (Tanpa Kolom Keterangan) */}
           <div className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+              <thead className="bg-[#334155] text-white font-bold border-b border-slate-600">
                 <tr>
                   <th className="px-3 py-2.5 text-center w-12">No</th>
                   <th className="px-4 py-2.5 min-w-[120px]">Kode Customer</th>
@@ -579,14 +564,14 @@ export const CustomerDataModal: React.FC<CustomerDataModalProps> = ({
                       <tr
                         key={item.code}
                         className={`hover:bg-slate-50/80 transition-colors ${
-                          editingOldCode === item.code ? 'bg-blue-50/50' : ''
+                          editingOldCode === item.code ? 'bg-slate-100' : ''
                         }`}
                       >
                         <td className="px-3 py-2.5 text-center font-mono text-slate-400">
                           {idx + 1}
                         </td>
                         <td className="px-4 py-2.5 font-mono font-bold text-slate-900">
-                          <span className="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 text-slate-900 inline-block font-mono">
+                          <span className="px-2.5 py-1 rounded bg-slate-100 border border-slate-200 text-slate-900 inline-block font-mono">
                             {item.code}
                           </span>
                         </td>
@@ -598,14 +583,14 @@ export const CustomerDataModal: React.FC<CustomerDataModalProps> = ({
                         </td>
                         <td className="px-3 py-2.5 text-center">
                           {isDeletingThis ? (
-                            <div className="inline-flex items-center gap-1 bg-red-50 p-1 rounded-lg border border-red-200">
-                              <span className="text-[10px] text-red-700 font-bold px-1">
+                            <div className="inline-flex items-center gap-1 bg-rose-50 p-1 rounded-lg border border-rose-200">
+                              <span className="text-[10px] text-rose-700 font-bold px-1">
                                 Yakin hapus?
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleDelete(item.code)}
-                                className="px-2 py-0.5 bg-red-600 text-white rounded text-[10px] font-bold hover:bg-red-700 cursor-pointer"
+                                className="px-2 py-0.5 bg-rose-600 text-white rounded text-[10px] font-bold hover:bg-rose-700 cursor-pointer"
                               >
                                 Ya
                               </button>
@@ -622,7 +607,7 @@ export const CustomerDataModal: React.FC<CustomerDataModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(item)}
-                                className="p-1.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                                className="p-1.5 text-slate-600 hover:text-[#334155] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
                                 title="Edit Customer"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
@@ -633,7 +618,7 @@ export const CustomerDataModal: React.FC<CustomerDataModalProps> = ({
                                   haptic.selection();
                                   setConfirmDeleteCode(item.code);
                                 }}
-                                className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                                 title="Hapus Customer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -652,14 +637,11 @@ export const CustomerDataModal: React.FC<CustomerDataModalProps> = ({
 
         {/* Modal Footer */}
         <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>Tersimpan otomatis di browser (LocalStorage)</span>
-          </div>
+          <span>Tersimpan otomatis di browser (LocalStorage)</span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg cursor-pointer transition-colors"
+            className="px-4 py-2 bg-[#334155] hover:bg-[#1E293B] text-white font-semibold rounded-lg cursor-pointer transition-colors"
           >
             Selesai
           </button>

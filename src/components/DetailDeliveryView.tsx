@@ -16,10 +16,6 @@ import {
   Copy,
   Check,
   ChevronDown,
-  FileSpreadsheet,
-  Truck,
-  PackageCheck,
-  Clock,
   Layers,
   Table as TableIcon,
   LayoutList,
@@ -29,13 +25,11 @@ import {
   Lock,
   Unlock,
   RotateCcw,
-  RefreshCw,
   X,
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
 import { haptic } from '../utils/haptics';
-import confetti from 'canvas-confetti';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface DetailDeliveryViewProps {
@@ -400,12 +394,6 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
   const triggerExport = (scope: DetailSJExportScope = 'ALL') => {
     setIsExportMenuOpen(false);
     haptic.success();
-    confetti({
-      particleCount: 45,
-      spread: 60,
-      origin: { y: 0.8 },
-      colors: ['#19719C', '#10B981', '#EA5413'],
-    });
     onDownloadDetailExcel(scope);
   };
 
@@ -475,7 +463,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
       {/* ================================================================= */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
         {/* Card 1: Total PO & Item */}
-        <div className="glass-card rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[108px]">
+        <div className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[108px]">
           <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">
             {t.statTotalPoItem}
           </span>
@@ -487,7 +475,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
               >
                 {safeSummary.totalUniquePONumbers.toLocaleString('id-ID')}
               </span>
-              <span className="text-[11px] font-semibold font-mono text-[#19719C]">{t.unitPoShort}</span>
+              <span className="text-[11px] font-semibold font-mono text-[#334155]">{t.unitPoShort}</span>
               <span className="text-slate-300 mx-0.5 text-xs">/</span>
               <span
                 className="text-xs sm:text-sm font-semibold font-mono text-slate-600 truncate"
@@ -503,7 +491,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   ? ` · ${safeSummary.totalMultiItemPONumbers} ${t.unitMulti}`
                   : ''}
               </span>
-              <span className="text-emerald-700 font-semibold shrink-0">
+              <span className="text-[#24612A] font-semibold shrink-0">
                 {safeSummary.totalCOOpen} {t.statusOpenShort}
               </span>
             </div>
@@ -511,16 +499,16 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
         </div>
 
         {/* Card 2: Surat Jalan */}
-        <div className="glass-panel-accent rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[108px]">
-          <span className="text-[10px] sm:text-[11px] font-semibold text-[#19719C] truncate">
+        <div className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[108px]">
+          <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">
             {t.statSuratJalan}
           </span>
           <div className="mt-1.5 sm:mt-2">
-            <div className="text-lg sm:text-xl lg:text-2xl font-bold font-mono text-[#19719C] tracking-tight leading-none flex items-baseline gap-1">
+            <div className="text-lg sm:text-xl lg:text-2xl font-bold font-mono text-[#334155] tracking-tight leading-none flex items-baseline gap-1">
               <span>{safeSummary.totalDeliveriesCount.toLocaleString('id-ID')}</span>
               <span className="text-[10px] sm:text-xs font-normal text-slate-500">{t.unitSJ}</span>
             </div>
-            <div className="mt-1.5 sm:mt-2 pt-1.5 sm:pt-2 border-t border-sky-200/60 flex items-center justify-between gap-1 text-[10px] sm:text-[11px] font-mono text-slate-600">
+            <div className="mt-1.5 sm:mt-2 pt-1.5 sm:pt-2 border-t border-slate-100 flex items-center justify-between gap-1 text-[10px] sm:text-[11px] font-mono text-slate-600">
               <span className="truncate">{filterMetrics.multiSJ} {t.multiSjLabel}</span>
               <span className="text-amber-700 font-semibold shrink-0">
                 {filterMetrics.fallbackNoSJ} {t.notYetSentShort}
@@ -530,7 +518,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
         </div>
 
         {/* Card 3: Total Order */}
-        <div className="glass-card rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[108px]">
+        <div className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[108px]">
           <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">
             {t.statTotalOrder}
           </span>
@@ -547,33 +535,33 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
         </div>
 
         {/* Card 4: Terkirim */}
-        <div className="glass-card rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[108px]">
+        <div className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[108px]">
           <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">
             {t.statTerkirim}
           </span>
           <div className="mt-1.5 sm:mt-2">
-            <div className="text-lg sm:text-xl lg:text-2xl font-bold font-mono text-emerald-700 tracking-tight leading-none flex items-baseline gap-1">
+            <div className="text-lg sm:text-xl lg:text-2xl font-bold font-mono text-[#24612A] tracking-tight leading-none flex items-baseline gap-1">
               <span>{safeSummary.totalTerkirimPcs.toLocaleString('id-ID')}</span>
               <span className="text-[10px] sm:text-xs font-normal text-slate-500">{t.unitPcs}</span>
             </div>
             <div className="mt-1.5 sm:mt-2 pt-1.5 sm:pt-2 border-t border-slate-100 flex items-center justify-between gap-1 text-[10px] sm:text-[11px] font-mono text-slate-500">
               <span className="truncate">{safeSummary.totalTerkirimKg.toLocaleString('id-ID')} {t.unitKg}</span>
-              <span className="text-emerald-700 font-semibold shrink-0">{deliveryPercentage}%</span>
+              <span className="text-[#24612A] font-semibold shrink-0">{deliveryPercentage}%</span>
             </div>
           </div>
         </div>
 
         {/* Card 5: Sisa OS */}
-        <div className="glass-panel-warm rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[108px]">
-          <span className="text-[10px] sm:text-[11px] font-semibold text-[#EA5413] truncate">
+        <div className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between min-h-[96px] sm:min-h-[108px]">
+          <span className="text-[10px] sm:text-[11px] font-semibold text-amber-700 truncate">
             {t.statSisaOS}
           </span>
           <div className="mt-1.5 sm:mt-2">
-            <div className="text-lg sm:text-xl lg:text-2xl font-bold font-mono text-[#EA5413] tracking-tight leading-none flex items-baseline gap-1">
+            <div className="text-lg sm:text-xl lg:text-2xl font-bold font-mono text-amber-700 tracking-tight leading-none flex items-baseline gap-1">
               <span>{safeSummary.totalSisaOSPcs.toLocaleString('id-ID')}</span>
-              <span className="text-[10px] sm:text-xs font-normal text-[#EA5413]/75">{t.unitPcs}</span>
+              <span className="text-[10px] sm:text-xs font-normal text-amber-700/75">{t.unitPcs}</span>
             </div>
-            <div className="mt-1.5 sm:mt-2 pt-1.5 sm:pt-2 border-t border-orange-200/60 flex items-center justify-between gap-1 text-[10px] sm:text-[11px] font-mono text-[#EA5413]">
+            <div className="mt-1.5 sm:mt-2 pt-1.5 sm:pt-2 border-t border-slate-100 flex items-center justify-between gap-1 text-[10px] sm:text-[11px] font-mono text-amber-700">
               <span className="font-medium truncate">{safeSummary.totalSisaOSKg.toLocaleString('id-ID')} {t.unitKg}</span>
               <span className="font-semibold shrink-0">{100 - deliveryPercentage}% OS</span>
             </div>
@@ -585,7 +573,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
       {/* 2. ACTION TOOLBAR KHUSUS DETAIL KIRIMAN SJ                        */}
       {/* ================================================================= */}
       <div
-        className={`relative flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2 p-2.5 sm:p-3 glass-panel rounded-xl ${
+        className={`relative flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2 p-2.5 sm:p-3 bg-white border border-slate-200 rounded-xl ${
           isExportMenuOpen || isCopyMenuOpen ? 'z-40' : 'z-20'
         }`}
       >
@@ -597,7 +585,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
             }`}
             ref={exportDropdownRef}
           >
-            <div className="w-full inline-flex items-stretch rounded-lg bg-[#19719C] hover:bg-[#155E82] text-white overflow-hidden transition-colors">
+            <div className="w-full inline-flex items-stretch rounded-lg bg-[#334155] hover:bg-[#1E293B] text-white overflow-hidden transition-colors">
               <button
                 type="button"
                 id="btn-download-detail-sj-excel"
@@ -654,7 +642,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                     className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg flex items-center justify-between transition-colors disabled:opacity-40 cursor-pointer"
                   >
                     <span>{t.scopeCoOpen}</span>
-                    <span className="text-[11px] font-mono font-semibold text-emerald-700">
+                    <span className="text-[11px] font-mono font-semibold text-[#24612A]">
                       {filterMetrics.openPOs}
                     </span>
                   </button>
@@ -678,7 +666,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                     className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg flex items-center justify-between transition-colors disabled:opacity-40 cursor-pointer"
                   >
                     <span>{t.filterHasSJ}</span>
-                    <span className="text-[11px] font-mono font-semibold text-[#19719C]">
+                    <span className="text-[11px] font-mono font-semibold text-[#334155]">
                       {filterMetrics.withSJ}
                     </span>
                   </button>
@@ -690,7 +678,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                     className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg flex items-center justify-between transition-colors disabled:opacity-40 cursor-pointer"
                   >
                     <span>{t.filterMultiSJ}</span>
-                    <span className="text-[11px] font-mono font-semibold text-indigo-700">
+                    <span className="text-[11px] font-mono font-semibold text-[#334155]">
                       {filterMetrics.multiSJ}
                     </span>
                   </button>
@@ -714,7 +702,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                     className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg flex items-center justify-between transition-colors disabled:opacity-40 cursor-pointer"
                   >
                     <span>{t.filterHasOS}</span>
-                    <span className="text-[11px] font-mono font-semibold text-[#EA5413]">
+                    <span className="text-[11px] font-mono font-semibold text-amber-700">
                       {filterMetrics.hasSisaOS}
                     </span>
                   </button>
@@ -730,7 +718,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
             className="col-span-1 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer"
             title={t.sendWaFileBtn}
           >
-            <Share2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <Share2 className="w-3.5 h-3.5 text-[#24612A] shrink-0" />
             <span>{t.sendWaFileBtn}</span>
           </button>
 
@@ -744,7 +732,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
             <div
               className={`w-full inline-flex items-stretch rounded-lg border ${
                 isCopied
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                  ? 'border-[#24612A]/30 bg-[#24612A]/5 text-[#24612A]'
                   : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
               } overflow-hidden transition-colors`}
             >
@@ -756,8 +744,8 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
               >
                 {isCopied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span className="text-emerald-700 font-semibold">{t.copiedSuccess}</span>
+                    <Check className="w-3.5 h-3.5 text-[#24612A] shrink-0" />
+                    <span className="text-[#24612A] font-semibold">{t.copiedSuccess}</span>
                   </>
                 ) : (
                   <>
@@ -808,7 +796,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                     className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg flex items-center justify-between disabled:opacity-40 cursor-pointer"
                   >
                     <span>{t.scopeCoOpen}</span>
-                    <span className="text-[11px] font-mono font-semibold text-emerald-700">
+                    <span className="text-[11px] font-mono font-semibold text-[#24612A]">
                       {filterMetrics.openPOs}
                     </span>
                   </button>
@@ -819,7 +807,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                     className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg flex items-center justify-between disabled:opacity-40 cursor-pointer"
                   >
                     <span>{t.filterHasSJ}</span>
-                    <span className="text-[11px] font-mono font-semibold text-[#19719C]">
+                    <span className="text-[11px] font-mono font-semibold text-[#334155]">
                       {filterMetrics.withSJ}
                     </span>
                   </button>
@@ -830,7 +818,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                     className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg flex items-center justify-between disabled:opacity-40 cursor-pointer"
                   >
                     <span>{t.filterHasOS}</span>
-                    <span className="text-[11px] font-mono font-semibold text-[#EA5413]">
+                    <span className="text-[11px] font-mono font-semibold text-amber-700">
                       {filterMetrics.hasSisaOS}
                     </span>
                   </button>
@@ -872,7 +860,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
         className={
           isFullscreen
             ? 'fixed inset-0 z-50 bg-[#F8FAFC] flex flex-col p-3 sm:p-4 overflow-hidden'
-            : 'glass-panel rounded-xl overflow-hidden relative z-10'
+            : 'bg-white border border-slate-200 rounded-xl overflow-hidden relative z-10'
         }
       >
         {/* Fullscreen Top Header */}
@@ -893,7 +881,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                 haptic.medium();
                 setIsFullscreen(false);
               }}
-              className="liquid-glass-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#334155] hover:bg-[#1E293B] text-white transition-colors cursor-pointer shrink-0"
             >
               <Minimize2 className="w-3.5 h-3.5" />
               <span>{t.exitBtn}</span>
@@ -915,7 +903,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder={t.searchPlaceholder}
-                  className="w-full pl-8 pr-8 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#19719C] min-h-[34px] transition-colors"
+                  className="w-full pl-8 pr-8 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#334155] min-h-[34px] transition-colors"
                 />
                 {searchTerm && (
                   <button
@@ -929,7 +917,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
               </div>
 
               {/* View Format Selector - Anchored stably on the left, zero position jumping */}
-              <div className="glass-segmented inline-flex items-center shrink-0 max-w-full overflow-x-auto no-scrollbar py-0.5">
+              <div className="inline-flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 shrink-0 max-w-full overflow-x-auto no-scrollbar">
                 <button
                   type="button"
                   onClick={() => {
@@ -938,7 +926,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     layoutMode === 'DATA_ENTRY_TABLE'
-                      ? 'bg-[#19719C] text-white font-semibold'
+                      ? 'bg-[#334155] text-white font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                   title={t.viewTableSJ}
@@ -955,7 +943,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     layoutMode === 'UNIQUE_PO_SUMMARY'
-                      ? 'bg-[#EA5413] text-white font-semibold'
+                      ? 'bg-[#334155] text-white font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                   title={t.viewPerNoPO}
@@ -972,7 +960,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     layoutMode === 'PO_GROUP_CARDS'
-                      ? 'bg-[#19719C] text-white font-semibold'
+                      ? 'bg-[#334155] text-white font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                   title={t.viewGroupPO}
@@ -989,7 +977,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     layoutMode === 'HORIZONTAL_MATRIX'
-                      ? 'bg-[#19719C] text-white font-semibold'
+                      ? 'bg-[#334155] text-white font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                   title={t.viewMatrixSJ}
@@ -1012,14 +1000,14 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
                     showSubTotalPerPO
-                      ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-semibold'
+                      ? 'bg-[#24612A]/10 border-[#24612A]/30 text-[#24612A] font-semibold'
                       : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                   title={t.subTotalToggle}
                 >
                   <CheckCircle2
                     className={`w-3.5 h-3.5 ${
-                      showSubTotalPerPO ? 'text-emerald-600' : 'text-slate-400'
+                      showSubTotalPerPO ? 'text-[#24612A]' : 'text-slate-400'
                     }`}
                   />
                   <span>{t.subTotalToggle}</span>
@@ -1036,7 +1024,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
                     repeatPOTotalsOnEveryRow
-                      ? 'bg-sky-50 border-sky-300 text-[#19719C] font-semibold'
+                      ? 'bg-[#334155]/10 border-[#334155]/30 text-[#334155] font-semibold'
                       : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                   title={repeatPOTotalsOnEveryRow ? t.flatFullToggle : t.accurateSumToggle}
@@ -1046,7 +1034,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
               )}
 
               {/* Scroll Mode */}
-              <div className="glass-segmented inline-flex items-center">
+              <div className="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
                 <button
                   type="button"
                   onClick={() => {
@@ -1055,7 +1043,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`flex items-center gap-1 px-2 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer ${
                     scrollMode === 'page'
-                      ? 'glass-segmented-active text-slate-900 font-semibold'
+                      ? 'bg-white text-slate-900 shadow-xs font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1070,7 +1058,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`flex items-center gap-1 px-2 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer ${
                     scrollMode === 'box'
-                      ? 'glass-segmented-active text-slate-900 font-semibold'
+                      ? 'bg-white text-slate-900 shadow-xs font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1086,7 +1074,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   haptic.medium();
                   setIsFullscreen(!isFullscreen);
                 }}
-                className="liquid-glass-clear inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-slate-700 transition-colors cursor-pointer whitespace-nowrap"
               >
                 {isFullscreen ? (
                   <>
@@ -1110,7 +1098,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
               <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider shrink-0">
                 CO:
               </span>
-              <div className="glass-segmented inline-flex items-center shrink-0">
+              <div className="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -1119,7 +1107,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     coFilter === 'ALL'
-                      ? 'glass-segmented-active text-slate-900 font-semibold'
+                      ? 'bg-white text-slate-900 shadow-xs font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1133,8 +1121,8 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     coFilter === 'OPEN'
-                      ? 'bg-emerald-600 text-white font-semibold'
-                      : 'text-slate-600 hover:text-emerald-700'
+                      ? 'bg-[#24612A] text-white font-semibold'
+                      : 'text-slate-600 hover:text-[#24612A]'
                   }`}
                 >
                   {t.statusOpenShort} ({filterMetrics.openPOs})
@@ -1147,7 +1135,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     coFilter === 'CLOSED'
-                      ? 'bg-slate-700 text-white font-semibold'
+                      ? 'bg-[#334155] text-white font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1163,7 +1151,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
               <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider shrink-0">
                 {t.filterLabel}:
               </span>
-              <div className="glass-segmented inline-flex items-center shrink-0">
+              <div className="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -1172,7 +1160,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     deliveryFilter === 'ALL'
-                      ? 'glass-segmented-active text-slate-900 font-semibold'
+                      ? 'bg-white text-slate-900 shadow-xs font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1187,8 +1175,8 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     deliveryFilter === 'WITH_SJ'
-                      ? 'bg-[#19719C] text-white font-semibold'
-                      : 'text-slate-600 hover:text-[#19719C]'
+                      ? 'bg-[#334155] text-white font-semibold'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {t.filterHasSJ} ({filterMetrics.withSJ})
@@ -1202,8 +1190,8 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     deliveryFilter === 'MULTI_SJ'
-                      ? 'bg-indigo-600 text-white font-semibold'
-                      : 'text-slate-600 hover:text-indigo-700'
+                      ? 'bg-[#334155] text-white font-semibold'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                   title={t.filterMultiSJ}
                 >
@@ -1218,7 +1206,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     deliveryFilter === 'FALLBACK_NO_SJ'
-                      ? 'bg-amber-600 text-white font-semibold'
+                      ? 'bg-amber-700 text-white font-semibold'
                       : 'text-slate-600 hover:text-amber-700'
                   }`}
                   title={t.filterNoSJYet}
@@ -1235,8 +1223,8 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                     }}
                     className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                       deliveryFilter === 'MULTI_ITEM_PO'
-                        ? 'bg-purple-700 text-white font-semibold'
-                        : 'text-slate-600 hover:text-purple-700'
+                        ? 'bg-[#334155] text-white font-semibold'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                     title={t.filterMultiItem}
                   >
@@ -1252,8 +1240,8 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     deliveryFilter === 'HAS_SISA_OS'
-                      ? 'bg-[#EA5413] text-white font-semibold'
-                      : 'text-slate-600 hover:text-[#EA5413]'
+                      ? 'bg-amber-700 text-white font-semibold'
+                      : 'text-slate-600 hover:text-amber-700'
                   }`}
                 >
                   {t.filterHasOS} ({filterMetrics.hasSisaOS})
@@ -1267,8 +1255,8 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                   }}
                   className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     deliveryFilter === 'LUNAS_OS'
-                      ? 'bg-emerald-600 text-white font-semibold'
-                      : 'text-slate-600 hover:text-emerald-700'
+                      ? 'bg-[#24612A] text-white font-semibold'
+                      : 'text-slate-600 hover:text-[#24612A]'
                   }`}
                 >
                   {t.filterLunas} ({filterMetrics.lunasOS})
@@ -1314,118 +1302,118 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
               <thead
                 className={`${
                   isStickyHeader ? 'sticky top-0 z-20 shadow-xs' : 'relative z-10'
-                } bg-[#18222C] text-white text-[11px] font-mono font-semibold tracking-wider`}
+                } bg-[#334155] text-white text-[11px] font-mono font-semibold tracking-wider`}
               >
                 <tr>
-                  <th className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 border-r border-white/10`}>
+                  <th className={`${thStickyClass} bg-[#334155] py-2.5 px-3 border-r border-slate-500/40`}>
                     #
                   </th>
-                  <th className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 border-r border-white/10`}>
+                  <th className={`${thStickyClass} bg-[#334155] py-2.5 px-3 border-r border-slate-500/40`}>
                     {t.thNoCO}
                   </th>
-                  <th className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 border-r border-white/10`}>
+                  <th className={`${thStickyClass} bg-[#334155] py-2.5 px-3 border-r border-slate-500/40`}>
                     {t.thArtikel}
                   </th>
-                  <th className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 border-r border-white/10`}>
+                  <th className={`${thStickyClass} bg-[#334155] py-2.5 px-3 border-r border-slate-500/40`}>
                     {t.thDeskripsi}
                   </th>
-                  <th className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 border-r border-white/10`}>
+                  <th className={`${thStickyClass} bg-[#334155] py-2.5 px-3 border-r border-slate-500/40`}>
                     {t.thTglPO}
                   </th>
-                  <th className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 border-r border-white/10`}>
+                  <th className={`${thStickyClass} bg-[#334155] py-2.5 px-3 border-r border-slate-500/40`}>
                     {t.thNoPO}
                   </th>
-                  <th className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 border-r border-white/10`}>
+                  <th className={`${thStickyClass} bg-[#334155] py-2.5 px-3 border-r border-slate-500/40`}>
                     {t.thSubstance}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right border-r border-white/10`}
+                    className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right border-r border-slate-500/40`}
                   >
                     {t.thQtyPO}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right border-r border-white/10`}
+                    className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right border-r border-slate-500/40`}
                   >
                     {t.thBeratPO}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#134E6F] py-2.5 px-3 border-r border-white/15 text-sky-100`}
+                    className={`${thStickyClass} bg-[#475569] py-2.5 px-3 border-r border-slate-500/40 text-white`}
                   >
                     {t.thStage}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#134E6F] py-2.5 px-3 border-r border-white/15 text-sky-100`}
+                    className={`${thStickyClass} bg-[#475569] py-2.5 px-3 border-r border-slate-500/40 text-white`}
                   >
                     {t.thNoSJ}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#134E6F] py-2.5 px-3 border-r border-white/15 text-sky-100`}
+                    className={`${thStickyClass} bg-[#475569] py-2.5 px-3 border-r border-slate-500/40 text-white`}
                   >
                     {t.thTglSJ}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#134E6F] py-2.5 px-3 text-center border-r border-white/15 text-sky-100`}
+                    className={`${thStickyClass} bg-[#475569] py-2.5 px-3 text-center border-r border-slate-500/40 text-white`}
                     title={t.thLeadTime}
                   >
                     {t.thLeadTime}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#134E6F] py-2.5 px-3 text-right border-r border-white/15 text-emerald-200`}
+                    className={`${thStickyClass} bg-[#475569] py-2.5 px-3 text-right border-r border-slate-500/40 text-white`}
                   >
                     {t.thQtySJ}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#134E6F] py-2.5 px-3 text-right border-r border-white/15 text-emerald-200`}
+                    className={`${thStickyClass} bg-[#475569] py-2.5 px-3 text-right border-r border-slate-500/40 text-white`}
                   >
                     {t.thBeratSJ}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#134E6F] py-2.5 px-3 text-right border-r border-white/15 text-amber-200`}
+                    className={`${thStickyClass} bg-[#475569] py-2.5 px-3 text-right border-r border-slate-500/40 text-slate-200`}
                   >
                     {t.thOsRunning}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#134E6F] py-2.5 px-3 text-right border-r border-white/15 text-amber-200`}
+                    className={`${thStickyClass} bg-[#475569] py-2.5 px-3 text-right border-r border-slate-500/40 text-slate-200`}
                   >
                     {t.thOsRunningKg}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right border-r border-white/10 text-emerald-300`}
+                    className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right border-r border-slate-500/40 text-white`}
                   >
                     {t.thTotalSent}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right border-r border-white/10 text-amber-300`}
+                    className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right border-r border-slate-500/40 text-slate-200`}
                   >
                     {t.thSisaOS}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right border-r border-white/10 text-amber-300`}
+                    className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right border-r border-slate-500/40 text-slate-200`}
                   >
                     {t.thSisaOSKg}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right border-r border-white/10 text-sky-200`}
+                    className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right border-r border-slate-500/40 text-white`}
                     title={t.thSentPct}
                   >
                     {t.thSentPct}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 border-r border-white/10 text-sky-200`}
+                    className={`${thStickyClass} bg-[#334155] py-2.5 px-3 border-r border-slate-500/40 text-white`}
                   >
                     {t.thDeliveryStatus}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 border-r border-white/10 text-slate-300`}
+                    className={`${thStickyClass} bg-[#334155] py-2.5 px-3 border-r border-slate-500/40 text-slate-200`}
                   >
                     {t.thAging}
                   </th>
                   <th
-                    className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right border-r border-white/10`}
+                    className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right border-r border-slate-500/40`}
                   >
                     {t.thStock}
                   </th>
-                  <th className={`${thStickyClass} bg-[#18222C] py-2.5 px-3 text-right`}>
+                  <th className={`${thStickyClass} bg-[#334155] py-2.5 px-3 text-right`}>
                     {t.thHarga}
                   </th>
                 </tr>
@@ -1475,7 +1463,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                                 <span
                                   className={`px-1.5 py-0.5 text-[10px] font-semibold rounded ${
                                     row.coStatus === 'OPEN'
-                                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                      ? 'bg-[#24612A]/10 text-[#24612A] border border-[#24612A]/25'
                                       : 'bg-slate-100 text-slate-600'
                                   }`}
                                 >
@@ -1488,7 +1476,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                           </td>
 
                           {/* 2. Artikel */}
-                          <td className="py-2 px-3 border-r border-slate-200/70 font-semibold text-[#19719C]">
+                          <td className="py-2 px-3 border-r border-slate-200/70 font-semibold text-[#334155]">
                             {showTopPOFields ? (
                               row.Artikel
                             ) : (
@@ -1522,7 +1510,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                                 {(poLineCountMap.get(String(row['No PO'] || '').trim()) || 0) >
                                   1 && (
                                   <span
-                                    className="px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-semibold"
+                                    className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-semibold"
                                     title={`Nomor PO ${row['No PO']} memiliki ${poLineCountMap.get(String(row['No PO'] || '').trim())} Artikel`}
                                   >
                                     {poLineCountMap.get(String(row['No PO'] || '').trim())} Item
@@ -1554,86 +1542,86 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                           </td>
 
                           {/* 9. Urutan / Tahap Kiriman */}
-                          <td className="py-2 px-3 border-r border-slate-200/70 bg-sky-50/30">
+                          <td className="py-2 px-3 border-r border-slate-200/70 bg-slate-50/40">
                             {row.isFallbackNoDelivery ? (
                               <span className="text-amber-700 font-semibold text-[11px]">
                                 {t.notSentYetBadge}
                               </span>
                             ) : (
-                              <span className="text-[#19719C] font-semibold text-[11px]">
+                              <span className="text-[#334155] font-semibold text-[11px]">
                                 {row.labelKiriman}
                               </span>
                             )}
                           </td>
 
                           {/* 10. No Surat Jalan (SJ) */}
-                          <td className="py-2 px-3 border-r border-slate-200/70 bg-sky-50/30 font-bold text-slate-900">
+                          <td className="py-2 px-3 border-r border-slate-200/70 bg-slate-50/40 font-bold text-slate-900">
                             {row.isFallbackNoDelivery ? (
                               <span className="text-slate-400">-</span>
                             ) : (
-                              <span className="text-[#19719C]">{row['No Surat Jalan (SJ)']}</span>
+                              <span className="text-[#334155]">{row['No Surat Jalan (SJ)']}</span>
                             )}
                           </td>
 
                           {/* 11. Tanggal Kirim (SJ) */}
-                          <td className="py-2 px-3 border-r border-slate-200/70 bg-sky-50/30 text-slate-700">
+                          <td className="py-2 px-3 border-r border-slate-200/70 bg-slate-50/40 text-slate-700">
                             {row['Tanggal Kirim (SJ)']}
                           </td>
 
                           {/* 11B. Lead Time SJ (Hari) */}
-                          <td className="py-2 px-3 text-center border-r border-slate-200/70 bg-sky-50/30 text-slate-600 text-[11px]">
+                          <td className="py-2 px-3 text-center border-r border-slate-200/70 bg-slate-50/40 text-slate-600 text-[11px]">
                             {row['Lead Time SJ (Hari)'] !== null
                               ? `${row['Lead Time SJ (Hari)']}h`
                               : '-'}
                           </td>
 
                           {/* 12. QTY Kirim SJ (pcs) */}
-                          <td className="py-2 px-3 text-right border-r border-slate-200/70 bg-emerald-50/25 font-bold text-emerald-700">
+                          <td className="py-2 px-3 text-right border-r border-slate-200/70 font-bold text-[#24612A]">
                             {row.isFallbackNoDelivery
                               ? '0'
                               : (Number(row['QTY Kirim SJ (pcs)']) || 0).toLocaleString('id-ID')}
                           </td>
 
                           {/* 13. Berat Kirim SJ (KG) */}
-                          <td className="py-2 px-3 text-right border-r border-slate-200/70 bg-emerald-50/25 text-emerald-800">
+                          <td className="py-2 px-3 text-right border-r border-slate-200/70 text-[#24612A]">
                             {row.isFallbackNoDelivery
                               ? '0'
                               : (Number(row['Berat Kirim SJ (KG)']) || 0).toLocaleString('id-ID')}
                           </td>
 
                           {/* 14. Sisa OS Berjalan (pcs) */}
-                          <td className="py-2 px-3 text-right border-r border-slate-200/70 bg-amber-50/25 font-bold text-amber-900">
+                          <td className="py-2 px-3 text-right border-r border-slate-200/70 font-bold text-amber-700">
                             {(Number(row['Sisa OS Berjalan (pcs)']) || 0).toLocaleString('id-ID')}
                           </td>
 
                           {/* 15. Sisa OS Berjalan (KG) */}
-                          <td className="py-2 px-3 text-right border-r border-slate-200/70 bg-amber-50/25 text-amber-800">
+                          <td className="py-2 px-3 text-right border-r border-slate-200/70 text-amber-700">
                             {(Number(row['Sisa OS Berjalan (KG)']) || 0).toLocaleString('id-ID')}
                           </td>
 
                           {/* 16. Total Terkirim PO (pcs) */}
-                          <td className="py-2 px-3 text-right border-r border-slate-200/70 font-bold text-emerald-800">
+                          <td className="py-2 px-3 text-right border-r border-slate-200/70 font-bold text-[#24612A]">
                             {showBottomPOFields
                               ? (Number(row['Total Terkirim PO (pcs)']) || 0).toLocaleString('id-ID')
                               : ''}
                           </td>
 
                           {/* 17. Sisa OS Akhir PO (pcs) */}
-                          <td className="py-2 px-3 text-right border-r border-slate-200/70 font-bold text-[#EA5413]">
+                          <td className="py-2 px-3 text-right border-r border-slate-200/70 font-bold text-amber-700">
                             {showBottomPOFields
                               ? (Number(row['Sisa OS Akhir PO (pcs)']) || 0).toLocaleString('id-ID')
                               : ''}
                           </td>
 
                           {/* 18. Sisa OS Akhir PO (KG) */}
-                          <td className="py-2 px-3 text-right border-r border-slate-200/70 font-semibold text-[#EA5413]/90">
+                          <td className="py-2 px-3 text-right border-r border-slate-200/70 font-semibold text-amber-700">
                             {showBottomPOFields
                               ? (Number(row['Sisa OS Akhir PO (KG)']) || 0).toLocaleString('id-ID')
                               : ''}
                           </td>
 
                           {/* 18B. % Pemenuhan PO */}
-                          <td className="py-2 px-3 text-right border-r border-slate-200/70 font-semibold text-[#19719C]">
+                          <td className="py-2 px-3 text-right border-r border-slate-200/70 font-semibold text-[#334155]">
                             {showBottomPOFields
                               ? `${((Number(row['% Pemenuhan PO']) || 0) * 100).toFixed(1)}%`
                               : ''}
@@ -1645,12 +1633,10 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                               <span
                                 className={`inline-flex items-center px-1.5 py-0.5 rounded font-semibold ${
                                   row['Status Pengiriman'] === 'COMPLETED / LUNAS'
-                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                    ? 'bg-[#24612A]/10 text-[#24612A] border border-[#24612A]/25'
                                     : row['Status Pengiriman'] === 'PARTIAL / CICIL'
-                                    ? 'bg-sky-50 text-[#19719C] border border-sky-200'
-                                    : row['Status Pengiriman'] === 'OVER DELIVERY'
-                                    ? 'bg-purple-50 text-purple-700 border border-purple-200'
-                                    : 'bg-amber-50 text-amber-800 border border-amber-200'
+                                    ? 'bg-slate-100 text-slate-700 border border-slate-200'
+                                    : 'bg-amber-50 text-amber-700 border border-amber-200'
                                 }`}
                               >
                                 {row['Status Pengiriman']}
@@ -1676,7 +1662,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                                       : row['Kategori Aging OS'].includes('FOLLOW UP')
                                       ? 'text-amber-700 font-semibold'
                                       : row['Kategori Aging OS'].includes('LUNAS')
-                                      ? 'text-emerald-700'
+                                      ? 'text-[#24612A]'
                                       : 'text-slate-500'
                                   }
                                 >
@@ -1713,7 +1699,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                                 <span>{t.subTotalPoLabel} {row['No PO']}</span>
                                 <span className="text-slate-500">({row.Artikel})</span>
                                 <span className="text-slate-400">·</span>
-                                <span className="text-[#19719C]">
+                                <span className="text-[#334155]">
                                   {row.isFallbackNoDelivery
                                     ? t.notSentYetBadge
                                     : `${row.frekuensiKirim}x ${t.unitSJ}`}
@@ -1728,7 +1714,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                             </td>
                             <td
                               colSpan={3}
-                              className="py-1.5 px-3 text-right font-semibold text-emerald-800 border-r border-slate-300/60"
+                              className="py-1.5 px-3 text-right font-semibold text-[#24612A] border-r border-slate-300/60"
                             >
                               {t.totalSentLabel} ({row.frekuensiKirim} {t.unitSJ}):
                             </td>
@@ -1737,28 +1723,28 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                                 ? `${row['Rata-rata Lead Time PO (Hari)']}h`
                                 : '-'}
                             </td>
-                            <td className="py-1.5 px-3 text-right font-bold text-emerald-700 border-r border-slate-300/60">
+                            <td className="py-1.5 px-3 text-right font-bold text-[#24612A] border-r border-slate-300/60">
                               {(Number(row['Total Terkirim PO (pcs)']) || 0).toLocaleString('id-ID')}
                             </td>
-                            <td className="py-1.5 px-3 text-right text-emerald-800 border-r border-slate-300/60">
+                            <td className="py-1.5 px-3 text-right text-[#24612A] border-r border-slate-300/60">
                               {(Number(row['Total Terkirim PO (KG)']) || 0).toLocaleString('id-ID')}
                             </td>
-                            <td className="py-1.5 px-3 text-right font-bold text-[#EA5413] border-r border-slate-300/60">
+                            <td className="py-1.5 px-3 text-right font-bold text-amber-700 border-r border-slate-300/60">
                               {(Number(row['Sisa OS Akhir PO (pcs)']) || 0).toLocaleString('id-ID')}
                             </td>
-                            <td className="py-1.5 px-3 text-right text-[#EA5413] border-r border-slate-300/60">
+                            <td className="py-1.5 px-3 text-right text-amber-700 border-r border-slate-300/60">
                               {(Number(row['Sisa OS Akhir PO (KG)']) || 0).toLocaleString('id-ID')}
                             </td>
-                            <td className="py-1.5 px-3 text-right font-bold text-emerald-800 border-r border-slate-300/60">
+                            <td className="py-1.5 px-3 text-right font-bold text-[#24612A] border-r border-slate-300/60">
                               {(Number(row['Total Terkirim PO (pcs)']) || 0).toLocaleString('id-ID')}
                             </td>
-                            <td className="py-1.5 px-3 text-right font-bold text-[#EA5413] border-r border-slate-300/60">
+                            <td className="py-1.5 px-3 text-right font-bold text-amber-700 border-r border-slate-300/60">
                               {(Number(row['Sisa OS Akhir PO (pcs)']) || 0).toLocaleString('id-ID')}
                             </td>
-                            <td className="py-1.5 px-3 text-right text-[#EA5413] border-r border-slate-300/60">
+                            <td className="py-1.5 px-3 text-right text-amber-700 border-r border-slate-300/60">
                               {(Number(row['Sisa OS Akhir PO (KG)']) || 0).toLocaleString('id-ID')}
                             </td>
-                            <td className="py-1.5 px-3 text-right font-bold text-[#19719C] border-r border-slate-300/60">
+                            <td className="py-1.5 px-3 text-right font-bold text-[#334155] border-r border-slate-300/60">
                               {`${((Number(row['% Pemenuhan PO']) || 0) * 100).toFixed(1)}%`}
                             </td>
                             <td className="py-1.5 px-3 text-[10px] font-semibold text-slate-700 border-r border-slate-300/60">
@@ -1785,48 +1771,48 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
 
               {/* Grand Total Footer */}
               {flattenedRows.length > 0 && (
-                <tfoot className="bg-[#18222C] text-white font-mono text-xs font-bold">
+                <tfoot className="bg-[#334155] text-white font-mono text-xs font-bold">
                   <tr>
-                    <td colSpan={7} className="py-3 px-3 border-r border-white/15">
+                    <td colSpan={7} className="py-3 px-3 border-r border-slate-500/40">
                       TOTAL ({filteredTotals.uniquePONumbers} {t.unitPoShort} · {filteredTotals.totalPOs} {t.unitItem} ·{' '}
                       {filteredTotals.totalActiveSJs} {t.unitSJ})
                     </td>
-                    <td className="py-3 px-3 text-right border-r border-white/15 text-white">
+                    <td className="py-3 px-3 text-right border-r border-slate-500/40 text-white">
                       {filteredTotals.totalOrderPcs.toLocaleString('id-ID')}
                     </td>
-                    <td className="py-3 px-3 text-right border-r border-white/15 text-slate-300">
+                    <td className="py-3 px-3 text-right border-r border-slate-500/40 text-slate-200">
                       {filteredTotals.totalOrderKg.toLocaleString('id-ID')}
                     </td>
-                    <td colSpan={4} className="py-3 px-3 text-right border-r border-white/15 text-sky-200">
+                    <td colSpan={4} className="py-3 px-3 text-right border-r border-slate-500/40 text-slate-200">
                       {t.totalSentLabel}:
                     </td>
-                    <td className="py-3 px-3 text-right border-r border-white/15 text-emerald-300">
+                    <td className="py-3 px-3 text-right border-r border-slate-500/40 text-emerald-200">
                       {filteredTotals.totalTerkirimPcs.toLocaleString('id-ID')}
                     </td>
-                    <td className="py-3 px-3 text-right border-r border-white/15 text-emerald-300">
+                    <td className="py-3 px-3 text-right border-r border-slate-500/40 text-emerald-200">
                       {filteredTotals.totalTerkirimKg.toLocaleString('id-ID')}
                     </td>
-                    <td colSpan={2} className="py-3 px-3 text-right border-r border-white/15 text-amber-200">
+                    <td colSpan={2} className="py-3 px-3 text-right border-r border-slate-500/40 text-amber-200">
                       {t.finalTotalLabel}:
                     </td>
-                    <td className="py-3 px-3 text-right border-r border-white/15 text-emerald-300">
+                    <td className="py-3 px-3 text-right border-r border-slate-500/40 text-emerald-200">
                       {filteredTotals.totalTerkirimPcs.toLocaleString('id-ID')}
                     </td>
-                    <td className="py-3 px-3 text-right border-r border-white/15 text-amber-300">
+                    <td className="py-3 px-3 text-right border-r border-slate-500/40 text-amber-200">
                       {filteredTotals.totalSisaOSPcs.toLocaleString('id-ID')}
                     </td>
-                    <td className="py-3 px-3 text-right border-r border-white/15 text-amber-300">
+                    <td className="py-3 px-3 text-right border-r border-slate-500/40 text-amber-200">
                       {filteredTotals.totalSisaOSKg.toLocaleString('id-ID')}
                     </td>
-                    <td className="py-3 px-3 text-right border-r border-white/15 text-sky-200">
+                    <td className="py-3 px-3 text-right border-r border-slate-500/40 text-slate-200">
                       {filteredTotals.totalOrderPcs > 0
                         ? `${((filteredTotals.totalTerkirimPcs / filteredTotals.totalOrderPcs) * 100).toFixed(1)}%`
                         : '0%'}
                     </td>
-                    <td colSpan={2} className="py-3 px-3 border-r border-white/15 text-slate-300 text-[11px]">
+                    <td colSpan={2} className="py-3 px-3 border-r border-slate-500/40 text-slate-200 text-[11px]">
                       {filteredTotals.totalSisaOSPcs <= 0 ? 'COMPLETED / LUNAS' : 'PARTIAL / CICIL'}
                     </td>
-                    <td className="py-3 px-3 text-right border-r border-white/15 text-sky-200">
+                    <td className="py-3 px-3 text-right border-r border-slate-500/40 text-slate-200">
                       {filteredTotals.totalStockPcs.toLocaleString('id-ID')}
                     </td>
                     <td className="py-3 px-3 text-right">-</td>
@@ -1862,18 +1848,18 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
 
             <table className="w-full text-left border-collapse">
               <thead className="sticky top-0 z-20 shadow-xs">
-                <tr className="bg-[#18222C] text-white text-[11px] font-mono tracking-wider">
-                  <th className="py-2.5 px-3 text-center border-r border-white/10 w-12">#</th>
-                  <th className="py-2.5 px-3 border-r border-white/10 min-w-[160px]">{t.thNoPO}</th>
-                  <th className="py-2.5 px-2.5 text-center border-r border-white/10 min-w-[85px]">{t.unitItem}</th>
-                  <th className="py-2.5 px-3 border-r border-white/10 min-w-[230px]">{t.thArtikel}</th>
-                  <th className="py-2.5 px-3 border-r border-white/10 min-w-[140px]">{t.thNoCO}</th>
-                  <th className="py-2.5 px-3 text-right border-r border-white/10 min-w-[105px]">{t.thQtyPO}</th>
-                  <th className="py-2.5 px-3 text-right border-r border-white/10 min-w-[95px]">{t.thBeratPO}</th>
-                  <th className="py-2.5 px-2.5 text-center border-r border-white/10 min-w-[80px]">{t.unitSJ}</th>
-                  <th className="py-2.5 px-3 text-right border-r border-white/10 bg-[#0D4A3E] min-w-[110px]">{t.statTerkirim}</th>
-                  <th className="py-2.5 px-3 text-right border-r border-white/10 bg-[#8F340B] min-w-[110px]">{t.thSisaOS}</th>
-                  <th className="py-2.5 px-3 text-right border-r border-white/10 bg-[#8F340B] min-w-[95px]">{t.thSisaOSKg}</th>
+                <tr className="bg-[#334155] text-white text-[11px] font-mono tracking-wider">
+                  <th className="py-2.5 px-3 text-center border-r border-slate-500/40 w-12">#</th>
+                  <th className="py-2.5 px-3 border-r border-slate-500/40 min-w-[160px]">{t.thNoPO}</th>
+                  <th className="py-2.5 px-2.5 text-center border-r border-slate-500/40 min-w-[85px]">{t.unitItem}</th>
+                  <th className="py-2.5 px-3 border-r border-slate-500/40 min-w-[230px]">{t.thArtikel}</th>
+                  <th className="py-2.5 px-3 border-r border-slate-500/40 min-w-[140px]">{t.thNoCO}</th>
+                  <th className="py-2.5 px-3 text-right border-r border-slate-500/40 min-w-[105px]">{t.thQtyPO}</th>
+                  <th className="py-2.5 px-3 text-right border-r border-slate-500/40 min-w-[95px]">{t.thBeratPO}</th>
+                  <th className="py-2.5 px-2.5 text-center border-r border-slate-500/40 min-w-[80px]">{t.unitSJ}</th>
+                  <th className="py-2.5 px-3 text-right border-r border-slate-500/40 bg-[#334155] min-w-[110px]">{t.statTerkirim}</th>
+                  <th className="py-2.5 px-3 text-right border-r border-slate-500/40 bg-[#334155] min-w-[110px]">{t.thSisaOS}</th>
+                  <th className="py-2.5 px-3 text-right border-r border-slate-500/40 bg-[#334155] min-w-[95px]">{t.thSisaOSKg}</th>
                   <th className="py-2.5 px-3 min-w-[240px]">{t.thSjDetails}</th>
                 </tr>
               </thead>
@@ -1893,7 +1879,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                         key={`${upo.noPO}_${idx}`}
                         className={`${
                           isMulti
-                            ? 'bg-indigo-50/30 hover:bg-indigo-50/60'
+                            ? 'bg-slate-50/70 hover:bg-slate-100/70'
                             : 'bg-white hover:bg-slate-50'
                         } transition-colors`}
                       >
@@ -1907,7 +1893,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                           <span
                             className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${
                               isMulti
-                                ? 'bg-indigo-100 text-indigo-800'
+                                ? 'bg-[#334155] text-white'
                                 : 'bg-slate-100 text-slate-600'
                             }`}
                           >
@@ -1921,12 +1907,12 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                                 key={iIdx}
                                 className="flex items-center justify-between gap-2 bg-slate-50 px-2 py-0.5 rounded border border-slate-200/70"
                               >
-                                <span className="font-mono font-semibold text-[#19719C] truncate">
+                                <span className="font-mono font-semibold text-[#334155] truncate">
                                   {it.Artikel}
                                 </span>
                                 <span className="font-mono text-[10px] text-slate-600 shrink-0">
                                   PO: {(Number(it['QTY PO (pcs)']) || 0).toLocaleString('id-ID')} · OS:{' '}
-                                  <strong className="text-[#EA5413]">
+                                  <strong className="text-amber-700">
                                     {(Number(it['Sisa OS (pcs)']) || 0).toLocaleString('id-ID')}
                                   </strong>
                                 </span>
@@ -1945,7 +1931,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                         </td>
                         <td className="py-2 px-2.5 text-center border-r border-slate-200/70">
                           {(upo.totalSJCount || 0) > 0 ? (
-                            <span className="text-emerald-700 font-semibold text-[11px]">
+                            <span className="text-[#24612A] font-semibold text-[11px]">
                               {upo.totalSJCount}x {t.unitSJ}
                             </span>
                           ) : (
@@ -1954,15 +1940,15 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                             </span>
                           )}
                         </td>
-                        <td className="py-2 px-3 text-right font-bold text-emerald-700 bg-emerald-50/20 border-r border-slate-200/70">
+                        <td className="py-2 px-3 text-right font-bold text-[#24612A] border-r border-slate-200/70">
                           {(Number(upo.totalTerkirimPcs) || 0) > 0
                             ? (Number(upo.totalTerkirimPcs) || 0).toLocaleString('id-ID')
                             : '-'}
                         </td>
-                        <td className="py-2 px-3 text-right font-bold text-[#EA5413] bg-orange-50/20 border-r border-slate-200/70">
+                        <td className="py-2 px-3 text-right font-bold text-amber-700 border-r border-slate-200/70">
                           {(Number(upo.totalSisaOSPcs) || 0).toLocaleString('id-ID')}
                         </td>
-                        <td className="py-2 px-3 text-right font-semibold text-[#EA5413]/90 border-r border-slate-200/70">
+                        <td className="py-2 px-3 text-right font-semibold text-amber-700 border-r border-slate-200/70">
                           {(Math.round((Number(upo.totalSisaOSKg) || 0) * 100) / 100).toLocaleString('id-ID')}
                         </td>
                         <td className="py-2 px-3 text-[11px] text-slate-700">
@@ -1987,30 +1973,30 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                 )}
               </tbody>
               {consolidatedUniquePOs.length > 0 && (
-                <tfoot className="bg-[#18222C] text-white font-mono text-xs font-bold">
+                <tfoot className="bg-[#334155] text-white font-mono text-xs font-bold">
                   <tr>
-                    <td colSpan={5} className="py-3 px-3 border-r border-white/15">
+                    <td colSpan={5} className="py-3 px-3 border-r border-slate-500/40">
                       TOTAL ({consolidatedUniquePOs.length} {t.unitPoShort} · {filteredTotals.totalPOs} {t.unitItem})
                     </td>
-                    <td className="py-3 px-3 text-right border-r border-white/15">
+                    <td className="py-3 px-3 text-right border-r border-slate-500/40">
                       {filteredTotals.totalOrderPcs.toLocaleString('id-ID')}
                     </td>
-                    <td className="py-3 px-3 text-right border-r border-white/15 text-slate-300">
+                    <td className="py-3 px-3 text-right border-r border-slate-500/40 text-slate-200">
                       {filteredTotals.totalOrderKg.toLocaleString('id-ID')}
                     </td>
-                    <td className="py-3 px-2.5 text-center border-r border-white/15 text-sky-200">
+                    <td className="py-3 px-2.5 text-center border-r border-slate-500/40 text-slate-200">
                       {filteredTotals.totalActiveSJs} {t.unitSJ}
                     </td>
-                    <td className="py-3 px-3 text-right border-r border-white/15 text-emerald-300">
+                    <td className="py-3 px-3 text-right border-r border-slate-500/40 text-emerald-200">
                       {filteredTotals.totalTerkirimPcs.toLocaleString('id-ID')}
                     </td>
-                    <td className="py-3 px-3 text-right border-r border-white/15 text-amber-300">
+                    <td className="py-3 px-3 text-right border-r border-slate-500/40 text-amber-200">
                       {filteredTotals.totalSisaOSPcs.toLocaleString('id-ID')}
                     </td>
-                    <td className="py-3 px-3 text-right border-r border-white/15 text-amber-300">
+                    <td className="py-3 px-3 text-right border-r border-slate-500/40 text-amber-200">
                       {filteredTotals.totalSisaOSKg.toLocaleString('id-ID')}
                     </td>
-                    <td className="py-3 px-3 text-left text-sky-200 text-[11px]">
+                    <td className="py-3 px-3 text-left text-slate-200 text-[11px]">
                       {consolidatedUniquePOs.filter((u) => (u.items?.length || 0) > 1).length} {t.filterMultiItem} {t.unitPoShort}
                     </td>
                   </tr>
@@ -2052,55 +2038,53 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                 return (
                   <div
                     key={po.id || idx}
-                    className="bg-white border border-slate-200/90 rounded-xl overflow-hidden shadow-xs hover:border-slate-300 transition-colors"
+                    className="bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-slate-300 transition-colors"
                   >
-                    {/* Card Header: Distinct Executive Group Identity & Summary Capsule */}
-                    <div className="p-2.5 sm:p-3 bg-[#18222C] text-white border-b border-slate-700/60 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                    {/* Card Header: Unified Dark Slate #334155 */}
+                    <div className="p-2.5 sm:p-3 bg-[#334155] text-white border-b border-slate-600/60 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                          <span className="px-1.5 py-0.5 bg-[#19719C] text-white font-mono text-[10px] sm:text-[11px] font-bold rounded">
+                          <span className="px-1.5 py-0.5 bg-[#475569] text-white font-mono text-[10px] sm:text-[11px] font-bold rounded">
                             #{idx + 1}
                           </span>
-                          <span className="font-mono font-bold text-xs sm:text-sm text-sky-200 tracking-tight">
+                          <span className="font-mono font-bold text-xs sm:text-sm text-white tracking-tight">
                             {po.Artikel}
                           </span>
                           <span className="text-[11px] sm:text-xs text-slate-200 font-medium">
                             {po['Item Description']}
                           </span>
                           {po.Substance && (
-                            <span className="px-1.5 py-0.5 bg-white/10 text-slate-300 font-mono text-[10px] font-medium rounded border border-white/10">
+                            <span className="px-1.5 py-0.5 bg-white/10 text-slate-200 font-mono text-[10px] font-medium rounded border border-white/15">
                               {po.Substance}
                             </span>
                           )}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-400">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-300">
                           <span>
                             {t.unitPoShort}: <strong className="text-white font-bold">{po['No PO']}</strong>
                           </span>
                           <span>
-                            CO: <strong className="text-slate-200">{po.CO}</strong>{' '}
+                            CO: <strong className="text-slate-100">{po.CO}</strong>{' '}
                             <span
                               className={
                                 po.coStatus === 'OPEN'
-                                  ? 'text-emerald-400 font-semibold'
-                                  : 'text-slate-400'
+                                  ? 'text-emerald-200 font-semibold'
+                                  : 'text-slate-300'
                               }
                             >
                               ({po.coStatus})
                             </span>
                           </span>
                           <span>
-                            {t.thTglPO}: <strong className="text-slate-300 font-normal">{po['Tanggal Input PO']}</strong>
+                            {t.thTglPO}: <strong className="text-slate-200 font-normal">{po['Tanggal Input PO']}</strong>
                           </span>
                           {realSJs.length > 0 ? (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-sans">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#24612A] text-white border border-white/20 font-sans">
                               {realSJs.length}x {t.unitSJ}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 font-sans">
-                              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span>
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-600/90 text-white border border-amber-400/40 font-sans">
                               {t.notSentYetBadge}
                             </span>
                           )}
@@ -2108,41 +2092,41 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                       </div>
 
                       {/* Summary Capsule: QTY PO - Total Kirim = Sisa OS */}
-                      <div className="flex flex-wrap items-center gap-2 bg-slate-800/80 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-slate-700/70 font-mono text-xs shrink-0">
+                      <div className="flex flex-wrap items-center gap-2 bg-[#1E293B]/60 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-slate-500/40 font-mono text-xs shrink-0">
                         <div>
-                          <span className="text-[9px] uppercase tracking-wider text-slate-400 block font-sans">
+                          <span className="text-[9px] uppercase tracking-wider text-slate-300 block font-sans">
                             {t.thQtyPO}
                           </span>
                           <strong className="text-white font-bold">
                             {qtyPoPcs.toLocaleString('id-ID')}
                           </strong>
                         </div>
-                        <span className="text-slate-500 font-light">−</span>
+                        <span className="text-slate-400 font-light">−</span>
                         <div>
-                          <span className="text-[9px] uppercase tracking-wider text-emerald-400/80 block font-sans">
+                          <span className="text-[9px] uppercase tracking-wider text-emerald-200 block font-sans">
                             {t.statTerkirim} ({realSJs.length} {t.unitSJ})
                           </span>
-                          <strong className="text-emerald-300 font-bold">
+                          <strong className="text-emerald-200 font-bold">
                             {terkirimPcs.toLocaleString('id-ID')}
                           </strong>
                         </div>
-                        <span className="text-slate-500 font-light">=</span>
+                        <span className="text-slate-400 font-light">=</span>
                         {sisaPcs === 0 ? (
-                          <div className="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-700/50">
-                            <span className="text-[9px] uppercase tracking-wider text-emerald-400 block font-semibold font-sans">
+                          <div className="px-2 py-0.5 rounded bg-[#24612A] border border-white/20">
+                            <span className="text-[9px] uppercase tracking-wider text-emerald-200 block font-semibold font-sans">
                               {t.lunasOsBadge}
                             </span>
-                            <strong className="text-emerald-300 font-bold">0 {t.unitPcs}</strong>
+                            <strong className="text-white font-bold">0 {t.unitPcs}</strong>
                           </div>
                         ) : (
-                          <div className="px-2 py-0.5 rounded bg-orange-950/60 border border-orange-700/50">
-                            <span className="text-[9px] uppercase tracking-wider text-orange-400 block font-semibold font-sans">
+                          <div className="px-2 py-0.5 rounded bg-amber-900/50 border border-amber-500/40">
+                            <span className="text-[9px] uppercase tracking-wider text-amber-200 block font-semibold font-sans">
                               {t.thSisaOS}
                             </span>
-                            <strong className="text-orange-300 font-bold">
+                            <strong className="text-amber-200 font-bold">
                               {sisaPcs.toLocaleString('id-ID')} {t.unitPcs}
                             </strong>
-                            <span className="text-[10px] text-orange-200/80 ml-1 font-normal">
+                            <span className="text-[10px] text-amber-100/80 ml-1 font-normal">
                               ({sisaKg.toLocaleString('id-ID')} {t.unitKg})
                             </span>
                           </div>
@@ -2150,10 +2134,10 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                       </div>
                     </div>
 
-                    {/* Card Body: Softened, Low-Contrast SJ Table */}
-                    <div className="overflow-x-auto bg-slate-50/20">
+                    {/* Card Body: Softened SJ Table */}
+                    <div className="overflow-x-auto bg-white">
                       <table className="w-full text-left text-xs font-mono border-collapse">
-                        <thead className="bg-slate-100/70 text-slate-500 text-[10px] uppercase font-semibold tracking-wider border-b border-slate-200/60">
+                        <thead className="bg-slate-100 text-slate-600 text-[10px] uppercase font-semibold tracking-wider border-b border-slate-200">
                           <tr>
                             <th className="py-2 px-3">{t.thStage}</th>
                             <th className="py-2 px-3">{t.thNoSJ}</th>
@@ -2169,7 +2153,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                           {realSJs.length === 0 ? (
                             <tr className="bg-amber-50/20 hover:bg-amber-50/40 text-xs">
                               <td className="py-2 px-3">
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-amber-100/60 text-amber-800 border border-amber-200/50">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
                                   {t.notSentYetBadge}
                                 </span>
                               </td>
@@ -2187,9 +2171,9 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                             </tr>
                           ) : (
                             realSJs.map((sj, sjIdx) => (
-                              <tr key={`${po.id}_sj_${sjIdx}`} className="hover:bg-slate-50/60 transition-colors text-xs">
+                              <tr key={`${po.id}_sj_${sjIdx}`} className="hover:bg-slate-50 transition-colors text-xs">
                                 <td className="py-2 px-3">
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-sky-50 text-[#19719C] border border-sky-100">
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-[#334155] border border-slate-200">
                                     {t.unitSJ} #{sjIdx + 1}
                                   </span>
                                 </td>
@@ -2197,7 +2181,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                                   {sj.noSJ}
                                 </td>
                                 <td className="py-2 px-3 text-slate-500 text-[11px]">{sj.tanggalKirim}</td>
-                                <td className="py-2 px-3 text-right font-semibold text-emerald-700/90 text-[11px]">
+                                <td className="py-2 px-3 text-right font-semibold text-[#24612A] text-[11px]">
                                   {(Number(sj.qtyKirimPcs) || 0).toLocaleString('id-ID')}
                                 </td>
                                 <td className="py-2 px-3 text-right text-slate-600 text-[11px]">
@@ -2209,8 +2193,8 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                                 <td
                                   className={`py-2 px-3 text-right font-semibold text-[11px] ${
                                     Number(sj.sisaOsBerjalanPcs) > 0
-                                      ? 'text-amber-800'
-                                      : 'text-emerald-700'
+                                      ? 'text-amber-700'
+                                      : 'text-[#24612A]'
                                   }`}
                                 >
                                   {(Number(sj.sisaOsBerjalanPcs) || 0).toLocaleString('id-ID')}
@@ -2222,13 +2206,13 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                             ))
                           )}
                         </tbody>
-                        <tfoot className="bg-slate-100/50 border-t border-slate-200/60 text-xs text-slate-600">
+                        <tfoot className="bg-slate-50 border-t border-slate-200 text-xs text-slate-600">
                           <tr>
                             <td colSpan={3} className="py-2 px-3 font-medium text-slate-700">
                               TOTAL {t.unitPoShort} {po['No PO']} ({qtyPoPcs.toLocaleString('id-ID')} {t.unitPcs} /{' '}
                               {beratPoKg.toLocaleString('id-ID')} {t.unitKg})
                             </td>
-                            <td className="py-2 px-3 text-right font-bold text-emerald-800">
+                            <td className="py-2 px-3 text-right font-bold text-[#24612A]">
                               {terkirimPcs.toLocaleString('id-ID')}
                             </td>
                             <td className="py-2 px-3 text-right text-slate-600 font-medium">
@@ -2239,14 +2223,14 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                             </td>
                             <td
                               className={`py-2 px-3 text-right font-bold ${
-                                sisaPcs > 0 ? 'text-[#EA5413]' : 'text-emerald-700'
+                                sisaPcs > 0 ? 'text-amber-700' : 'text-[#24612A]'
                               }`}
                             >
                               {sisaPcs.toLocaleString('id-ID')}
                             </td>
                             <td
                               className={`py-2 px-3 text-right font-semibold ${
-                                sisaPcs > 0 ? 'text-[#EA5413]/90' : 'text-emerald-700'
+                                sisaPcs > 0 ? 'text-amber-700' : 'text-[#24612A]'
                               }`}
                             >
                               {sisaKg.toLocaleString('id-ID')}
@@ -2279,34 +2263,34 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
               <thead
                 className={`${
                   isStickyHeader ? 'sticky top-0 z-20 shadow-xs' : 'relative z-10'
-                } bg-[#18222C] text-white text-[11px] font-semibold`}
+                } bg-[#334155] text-white text-[11px] font-semibold`}
               >
                 <tr>
-                  <th className="py-2.5 px-3 border-r border-white/10">#</th>
-                  <th className="py-2.5 px-3 border-r border-white/10">{t.thNoCO}</th>
-                  <th className="py-2.5 px-3 border-r border-white/10">{t.thArtikel}</th>
-                  <th className="py-2.5 px-3 border-r border-white/10">{t.thDeskripsi}</th>
-                  <th className="py-2.5 px-3 border-r border-white/10">{t.thTglPO}</th>
-                  <th className="py-2.5 px-3 border-r border-white/10">{t.thNoPO}</th>
-                  <th className="py-2.5 px-3 text-right border-r border-white/10">{t.thQtyPO}</th>
-                  <th className="py-2.5 px-3 text-center border-r border-white/10">{t.unitSJ}</th>
+                  <th className="py-2.5 px-3 border-r border-slate-500/40">#</th>
+                  <th className="py-2.5 px-3 border-r border-slate-500/40">{t.thNoCO}</th>
+                  <th className="py-2.5 px-3 border-r border-slate-500/40">{t.thArtikel}</th>
+                  <th className="py-2.5 px-3 border-r border-slate-500/40">{t.thDeskripsi}</th>
+                  <th className="py-2.5 px-3 border-r border-slate-500/40">{t.thTglPO}</th>
+                  <th className="py-2.5 px-3 border-r border-slate-500/40">{t.thNoPO}</th>
+                  <th className="py-2.5 px-3 text-right border-r border-slate-500/40">{t.thQtyPO}</th>
+                  <th className="py-2.5 px-3 text-center border-r border-slate-500/40">{t.unitSJ}</th>
                   {Array.from({ length: maxHorizontalSJ }).map((_, idx) => (
                     <React.Fragment key={`h_head_${idx}`}>
-                      <th className="py-2.5 px-3 bg-[#134E6F] border-r border-white/15 text-sky-100">
+                      <th className="py-2.5 px-3 bg-[#475569] border-r border-slate-500/40 text-white">
                         {t.unitSJ} #{idx + 1}
                       </th>
-                      <th className="py-2.5 px-3 bg-[#134E6F] border-r border-white/15 text-sky-100">
+                      <th className="py-2.5 px-3 bg-[#475569] border-r border-slate-500/40 text-white">
                         {t.thTglSJ} #{idx + 1}
                       </th>
-                      <th className="py-2.5 px-3 bg-[#134E6F] text-right border-r border-white/25 text-emerald-200">
+                      <th className="py-2.5 px-3 bg-[#475569] text-right border-r border-slate-500/40 text-white">
                         Qty #{idx + 1}
                       </th>
                     </React.Fragment>
                   ))}
-                  <th className="py-2.5 px-3 text-right border-r border-white/10 text-emerald-300">
+                  <th className="py-2.5 px-3 text-right border-r border-slate-500/40 text-white">
                     {t.thTotalSent}
                   </th>
-                  <th className="py-2.5 px-3 text-right border-r border-white/10 text-amber-300">
+                  <th className="py-2.5 px-3 text-right border-r border-slate-500/40 text-slate-200">
                     {t.thSisaOS}
                   </th>
                   <th className="py-2.5 px-3 text-right">{t.thSisaOSKg}</th>
@@ -2325,7 +2309,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                       <td className="py-2 px-3 border-r border-slate-200/70 font-semibold text-slate-900">
                         {po.CO}
                       </td>
-                      <td className="py-2 px-3 border-r border-slate-200/70 font-semibold text-[#19719C]">
+                      <td className="py-2 px-3 border-r border-slate-200/70 font-semibold text-[#334155]">
                         {po.Artikel}
                       </td>
                       <td className="py-2 px-3 border-r border-slate-200/70 font-sans text-slate-800">
@@ -2345,7 +2329,7 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                           className={`text-[11px] font-semibold ${
                             realSJs.length === 0
                               ? 'text-amber-700'
-                              : 'text-[#19719C]'
+                              : 'text-[#334155]'
                           }`}
                         >
                           {realSJs.length}x
@@ -2355,25 +2339,25 @@ export const DetailDeliveryView: React.FC<DetailDeliveryViewProps> = ({
                         const sj = realSJs[sIdx];
                         return (
                           <React.Fragment key={`h_cell_${po.id}_${sIdx}`}>
-                            <td className="py-2 px-3 border-r border-slate-200/70 bg-sky-50/25 font-semibold text-[#19719C]">
+                            <td className="py-2 px-3 border-r border-slate-200/70 bg-slate-50/40 font-semibold text-[#334155]">
                               {sj ? sj.noSJ : '-'}
                             </td>
-                            <td className="py-2 px-3 border-r border-slate-200/70 bg-sky-50/25 text-slate-600">
+                            <td className="py-2 px-3 border-r border-slate-200/70 bg-slate-50/40 text-slate-600">
                               {sj ? sj.tanggalKirim : '-'}
                             </td>
-                            <td className="py-2 px-3 text-right border-r border-slate-300/70 bg-emerald-50/25 font-bold text-emerald-700">
+                            <td className="py-2 px-3 text-right border-r border-slate-300/70 font-bold text-[#24612A]">
                               {sj ? (Number(sj.qtyKirimPcs) || 0).toLocaleString('id-ID') : '0'}
                             </td>
                           </React.Fragment>
                         );
                       })}
-                      <td className="py-2 px-3 text-right border-r border-slate-200/70 font-bold text-emerald-700">
+                      <td className="py-2 px-3 text-right border-r border-slate-200/70 font-bold text-[#24612A]">
                         {(Number(po['Terkirim (PCS)']) || 0).toLocaleString('id-ID')}
                       </td>
-                      <td className="py-2 px-3 text-right border-r border-slate-200/70 font-bold text-[#EA5413]">
+                      <td className="py-2 px-3 text-right border-r border-slate-200/70 font-bold text-amber-700">
                         {(Number(po['Sisa OS (pcs)']) || 0).toLocaleString('id-ID')}
                       </td>
-                      <td className="py-2 px-3 text-right font-semibold text-[#EA5413]">
+                      <td className="py-2 px-3 text-right font-semibold text-amber-700">
                         {(Number(po['Sisa OS (kg)']) || 0).toLocaleString('id-ID')}
                       </td>
                     </tr>

@@ -30,7 +30,7 @@ export const DeliveryPieChart: React.FC<DeliveryPieChartProps> = ({ summary }) =
           {t.tonnageRatioLabel}
         </span>
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-emerald-700 font-semibold whitespace-nowrap">
+          <span className="text-[#24612A] font-semibold whitespace-nowrap">
             {t.statTerkirim} {terkirimKg.toLocaleString('id-ID')} {t.unitKg} ({terkirimPct.toFixed(1)}%)
             <span className="text-slate-400 font-normal hidden xs:inline">
               {' '}
@@ -38,7 +38,7 @@ export const DeliveryPieChart: React.FC<DeliveryPieChartProps> = ({ summary }) =
             </span>
           </span>
           <span className="text-slate-300 hidden sm:inline">|</span>
-          <span className="text-[#EA5413] font-semibold whitespace-nowrap">
+          <span className="text-amber-700 font-semibold whitespace-nowrap">
             {t.statSisaOS} {sisaKg.toLocaleString('id-ID')} {t.unitKg} ({sisaPct.toFixed(1)}%)
             <span className="text-slate-400 font-normal hidden xs:inline">
               {' '}
@@ -51,11 +51,11 @@ export const DeliveryPieChart: React.FC<DeliveryPieChartProps> = ({ summary }) =
       <div className="flex items-center gap-2.5 w-full md:w-64 lg:w-72 shrink-0">
         <div className="flex-1 h-2 bg-slate-200/80 rounded-full flex overflow-hidden">
           <div
-            className="bg-emerald-600 h-full transition-all duration-200"
+            className="bg-[#24612A] h-full transition-all duration-200"
             style={{ width: `${terkirimPct}%` }}
           />
           <div
-            className="bg-[#EA5413] h-full transition-all duration-200"
+            className="bg-amber-600 h-full transition-all duration-200"
             style={{ width: `${sisaPct}%` }}
           />
         </div>

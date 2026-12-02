@@ -47,10 +47,10 @@ export const LanguageSwitcher: React.FC = () => {
         aria-haspopup="true"
         aria-expanded={isOpen}
         aria-label={t.languageSelect}
-        className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 cursor-pointer border ${
+        className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
           isOpen
-            ? 'bg-white border-[#EA5413]/50 text-[#EA5413] shadow-sm ring-2 ring-[#EA5413]/15'
-            : 'bg-white/80 hover:bg-white border-zinc-200/90 text-zinc-700 hover:text-zinc-900 shadow-2xs hover:shadow-xs'
+            ? 'bg-white border-[#334155] text-[#334155] ring-2 ring-[#334155]/10'
+            : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700 hover:text-slate-900'
         }`}
       >
         <span className="text-sm sm:text-base leading-none select-none" aria-hidden="true">
@@ -60,8 +60,8 @@ export const LanguageSwitcher: React.FC = () => {
           {currentOption.name}
         </span>
         <ChevronDown
-          className={`w-3 h-3 text-zinc-400 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-[#EA5413]' : ''
+          className={`w-3 h-3 text-slate-400 transition-transform duration-150 ${
+            isOpen ? 'rotate-180 text-[#334155]' : ''
           }`}
         />
       </button>
@@ -71,14 +71,14 @@ export const LanguageSwitcher: React.FC = () => {
         <div
           role="menu"
           aria-orientation="vertical"
-          className="absolute right-0 mt-2 w-52 sm:w-56 rounded-2xl bg-white/95 backdrop-blur-xl border border-zinc-200/90 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 focus:outline-hidden"
+          className="absolute right-0 mt-1.5 w-52 sm:w-56 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-50 focus:outline-hidden"
         >
-          <div className="px-3 py-2 border-b border-zinc-100 flex items-center justify-between text-[10px] font-mono text-zinc-400 font-semibold uppercase tracking-wider">
+          <div className="px-3 py-2 border-b border-slate-100 flex items-center justify-between text-[10px] font-mono text-slate-400 font-semibold uppercase tracking-wider">
             <span className="flex items-center gap-1.5">
-              <Globe className="w-3 h-3 text-[#EA5413]" />
+              <Globe className="w-3 h-3 text-[#334155]" />
               {t.languageSelect}
             </span>
-            <span>5 LANGUAGES</span>
+            <span>5</span>
           </div>
 
           <div className="py-1">
@@ -92,8 +92,8 @@ export const LanguageSwitcher: React.FC = () => {
                   onClick={() => handleSelectLanguage(lang.code)}
                   className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors cursor-pointer group ${
                     isSelected
-                      ? 'bg-amber-500/10 text-[#EA5413] font-semibold'
-                      : 'text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900'
+                      ? 'bg-slate-100 text-slate-900 font-semibold'
+                      : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -104,14 +104,14 @@ export const LanguageSwitcher: React.FC = () => {
                       <span className="text-xs truncate font-medium">
                         {lang.name}
                       </span>
-                      <span className="text-[10px] text-zinc-400 font-normal truncate">
+                      <span className="text-[10px] text-slate-400 font-normal truncate">
                         {lang.nativeName}
                       </span>
                     </div>
                   </div>
 
                   {isSelected && (
-                    <div className="w-4 h-4 rounded-full bg-[#EA5413] text-white flex items-center justify-center shrink-0">
+                    <div className="w-4 h-4 rounded-full bg-[#24612A] text-white flex items-center justify-center shrink-0">
                       <Check className="w-2.5 h-2.5 stroke-[3]" />
                     </div>
                   )}

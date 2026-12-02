@@ -19,7 +19,7 @@ import {
   getSalesOrderExportFileName,
 } from '../utils/excelExporter';
 import { haptic } from '../utils/haptics';
-import confetti from 'canvas-confetti';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   Download,
   Share2,
@@ -33,11 +33,11 @@ import {
   ArrowDownAZ,
   Users,
   SlidersHorizontal,
+  RotateCcw,
 } from 'lucide-react';
 import { CustomerDataModal } from './CustomerDataModal';
 import {
   getCustomerMappings,
-  extractCustomerCodeFromArtikel,
   resolveCustomerInfo,
 } from '../utils/customerManager';
 
@@ -64,6 +64,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
   onDownloadMasterCombined,
   totalFilesCount = 1,
 }) => {
+  const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
   const [coFilter, setCoFilter] = useState<'ALL' | 'OPEN' | 'CLOSED'>('ALL');
   const [fluteFilter, setFluteFilter] = useState<string>('ALL');
@@ -78,7 +79,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
     | 'K275_SW'
     | 'K275_DW'
   >('ALL');
-  const [highlightK200, setHighlightK200] = useState<boolean>(true);
+  const [highlightK200, setHighlightK200] = useState<boolean>(false);
   const [sortByPoAsc, setSortByPoAsc] = useState<boolean>(true);
   const [internalDeliveryMode, setInternalDeliveryMode] = useState<SalesDeliveryMode>('FALLBACK_DETAIL_SJ');
   const deliveryMode = propDeliveryMode !== undefined ? propDeliveryMode : internalDeliveryMode;
@@ -965,17 +966,11 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
     }
 
     haptic.success();
-    confetti({
-      particleCount: 50,
-      spread: 60,
-      origin: { y: 0.8 },
-      colors: ['#0284c7', '#10b981', '#1e293b'],
-    });
 
     const outName = getSalesOrderExportFileName(fileName, scope, shouldSort, modeToUse);
     exportSalesOrderToExcel(data, scope, outName, shouldSort, modeToUse, includeMonthlyRecap);
     if (onShareStatus) {
-      onShareStatus(`Export selesai: ${outName}`);
+      onShareStatus(`Export: ${outName}`);
     }
   };
 
@@ -1017,55 +1012,40 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
     }
   };
 
-  // Badge helper for Flute
+  // Badge helper for Flute (Clean monochrome token, no rainbow pills)
   const getFluteBadge = (flute: string, isFallback: boolean = false) => {
     const clean = flute.trim().toUpperCase();
-    const fallbackClass = isFallback ? 'opacity-65 font-medium scale-95' : 'font-bold';
-    if (clean === 'BC') {
-      return (
-        <span
-          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] bg-purple-100 text-purple-800 border border-purple-200 ${fallbackClass}`}
-          title="Doublewall (5-Ply BC Flute)"
-        >
-          BC
-        </span>
-      );
-    }
-    if (clean === 'C') {
-      return (
-        <span
-          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] bg-amber-100 text-amber-800 border border-amber-200 ${fallbackClass}`}
-          title="Singlewall (3-Ply C Flute)"
-        >
-          C
-        </span>
-      );
-    }
-    if (clean === 'B') {
-      return (
-        <span
-          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] bg-blue-100 text-blue-800 border border-blue-200 ${fallbackClass}`}
-          title="Singlewall (3-Ply B Flute)"
-        >
-          B
-        </span>
-      );
-    }
-    if (clean === 'E') {
-      return (
-        <span
-          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] bg-emerald-100 text-emerald-800 border border-emerald-200 ${fallbackClass}`}
-          title="Singlewall (3-Ply E Flute)"
-        >
-          E
-        </span>
-      );
-    }
+    const fallbackClass = isFallback ? 'opacity-60 font-medium' : 'font-semibold';
     return (
-      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 ${fallbackClass}`}>
+      <span
+        className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] bg-slate-100 text-slate-800 border border-slate-200 ${fallbackClass}`}
+        title={
+          clean === 'BC'
+            ? 'Doublewall (5-Ply BC Flute)'
+            : clean
+            ? `Singlewall (3-Ply ${clean} Flute)`
+            : undefined
+        }
+      >
         {clean || '-'}
       </span>
     );
+  };
+
+  const hasActiveFilter =
+    searchTerm.trim() !== '' ||
+    coFilter !== 'ALL' ||
+    substanceK200Filter !== 'ALL' ||
+    fluteFilter !== 'ALL' ||
+    customerFilter !== 'ALL';
+
+  const handleResetFilters = () => {
+    haptic.selection();
+    setSearchTerm('');
+    setCoFilter('ALL');
+    setSubstanceK200Filter('ALL');
+    setFluteFilter('ALL');
+    setCustomerFilter('ALL');
   };
 
   return (
@@ -1078,24 +1058,24 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
             <div className="flex items-center gap-2">
               <FileSpreadsheet className="w-4 h-4 text-slate-500 shrink-0" />
               <h2 className="text-sm sm:text-[15px] font-semibold text-slate-900 truncate">
-                Recap Order — {customerName}
+                {t.salesRecapTitle} — {customerName}
               </h2>
             </div>
             <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-mono tabular-nums whitespace-nowrap overflow-x-auto mt-0.5">
-              <span>{filteredRows.length} baris</span>
+              <span>{filteredRows.length} {t.salesRowsUnit}</span>
               <span className="text-slate-300">·</span>
-              <span>{totals.totalPos} PO</span>
+              <span>{totals.totalPos} {t.unitPoShort}</span>
               <span className="text-slate-300">·</span>
-              <span>{totals.totalArtikels} Artikel</span>
+              <span>{totals.totalArtikels} {t.salesThArtikel}</span>
               <span className="text-slate-300">·</span>
-              <span>{totals.totalSJs} SJ</span>
+              <span>{totals.totalSJs} {t.unitSJ}</span>
             </div>
           </div>
 
           {/* Right: Clean Minimalist Controls */}
           <div className="flex flex-wrap items-center gap-1.5 shrink-0">
             {/* Mode Switch */}
-            <div className="bg-slate-100 p-0.5 rounded-lg border border-slate-200/80 inline-flex items-center">
+            <div className="bg-slate-100 p-0.5 rounded-lg border border-slate-200 inline-flex items-center">
               <button
                 type="button"
                 onClick={() => {
@@ -1104,12 +1084,12 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                 }}
                 className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   deliveryMode === 'FALLBACK_DETAIL_SJ'
-                    ? 'bg-white text-slate-900 shadow-2xs font-semibold'
+                    ? 'bg-[#334155] text-white font-semibold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
-                title="Rincian baris per Surat Jalan (No SJ & Tanggal Aktual Kirim)"
+                title={t.salesDetailPerSjTitle}
               >
-                Detail per SJ
+                {t.salesDetailPerSj}
               </button>
               <button
                 type="button"
@@ -1119,12 +1099,12 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                 }}
                 className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   deliveryMode === 'TOTAL_ACCUMULATION'
-                    ? 'bg-slate-900 text-white shadow-2xs font-semibold'
+                    ? 'bg-[#334155] text-white font-semibold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
-                title="Total keseluruhan per PO (tanpa rincian SJ)"
+                title={t.salesTotalAccumulationTitle}
               >
-                Total Keseluruhan
+                {t.salesTotalAccumulation}
               </button>
             </div>
 
@@ -1136,10 +1116,10 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                 setIsCustomerModalOpen(true);
               }}
               className="px-2.5 py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-              title="Kelola kode & nama customer"
+              title={t.salesCustomerDataTitle}
             >
               <Users className="w-3.5 h-3.5 text-slate-500" />
-              <span>Data Customer</span>
+              <span>{t.salesCustomerDataBtn}</span>
               {unregisteredCustomerCodes.length > 0 && (
                 <span className="text-[10px] font-mono font-semibold text-amber-700">
                   (+{unregisteredCustomerCodes.length})
@@ -1157,17 +1137,17 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     ? 'bg-slate-100 border-slate-300 text-slate-900'
                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                 }`}
-                title="Pengaturan tampilan tabel & ringkasan"
+                title={t.salesDisplayOptionsHeader}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
-                <span>Tampilan</span>
+                <span>{t.salesDisplayBtn}</span>
                 <ChevronDown className={`w-3 h-3 text-slate-400 transition-transform ${isDisplayMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {isDisplayMenuOpen && (
                 <div className="absolute right-0 top-full mt-1.5 w-64 bg-white rounded-xl shadow-lg border border-slate-200 z-50 p-2 space-y-1">
                   <div className="px-2 py-1 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                    Opsi Tampilan & Urutan
+                    {t.salesDisplayOptionsHeader}
                   </div>
 
                   {/* Slider Toggle: Urut No. PO */}
@@ -1179,10 +1159,10 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     }}
                     className="w-full px-2 py-1.5 rounded-lg hover:bg-slate-50 flex items-center justify-between gap-2 text-left cursor-pointer"
                   >
-                    <span className="text-[11px] font-medium text-slate-700">Urut No. PO (A–Z)</span>
+                    <span className="text-[11px] font-medium text-slate-700">{t.salesSortPoAsc}</span>
                     <span
                       className={`w-8 h-4.5 rounded-full p-0.5 transition-colors flex items-center ${
-                        sortByPoAsc ? 'bg-slate-900 justify-end' : 'bg-slate-200 justify-start'
+                        sortByPoAsc ? 'bg-[#334155] justify-end' : 'bg-slate-200 justify-start'
                       }`}
                     >
                       <span className="w-3.5 h-3.5 rounded-full bg-white shadow-xs" />
@@ -1198,10 +1178,10 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     }}
                     className="w-full px-2 py-1.5 rounded-lg hover:bg-slate-50 flex items-center justify-between gap-2 text-left cursor-pointer"
                   >
-                    <span className="text-[11px] font-medium text-slate-700">Highlight Warna K200</span>
+                    <span className="text-[11px] font-medium text-slate-700">{t.salesHighlightK200}</span>
                     <span
                       className={`w-8 h-4.5 rounded-full p-0.5 transition-colors flex items-center ${
-                        highlightK200 ? 'bg-amber-500 justify-end' : 'bg-slate-200 justify-start'
+                        highlightK200 ? 'bg-[#334155] justify-end' : 'bg-slate-200 justify-start'
                       }`}
                     >
                       <span className="w-3.5 h-3.5 rounded-full bg-white shadow-xs" />
@@ -1217,10 +1197,10 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     }}
                     className="w-full px-2 py-1.5 rounded-lg hover:bg-slate-50 flex items-center justify-between gap-2 text-left cursor-pointer"
                   >
-                    <span className="text-[11px] font-medium text-slate-700">Ringkasan Flute & Substance</span>
+                    <span className="text-[11px] font-medium text-slate-700">{t.salesSummaryToggleLabel}</span>
                     <span
                       className={`w-8 h-4.5 rounded-full p-0.5 transition-colors flex items-center ${
-                        showSummarySection ? 'bg-slate-900 justify-end' : 'bg-slate-200 justify-start'
+                        showSummarySection ? 'bg-[#334155] justify-end' : 'bg-slate-200 justify-start'
                       }`}
                     >
                       <span className="w-3.5 h-3.5 rounded-full bg-white shadow-xs" />
@@ -1235,15 +1215,15 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                       setIncludeMonthlyRecap(!includeMonthlyRecap);
                     }}
                     className="w-full px-2 py-1.5 rounded-lg hover:bg-slate-50 flex items-center justify-between gap-2 text-left cursor-pointer"
-                    title="Aktif/Nonaktifkan Akumulasi Order (Tgl PO) & Realisasi Kirim (Tgl SJ) tiap bulan"
+                    title={t.salesMonthlyToggleSub}
                   >
                     <div>
-                      <div className="text-[11px] font-medium text-slate-700">Rekap Bulanan (Order & SJ)</div>
-                      <div className="text-[9px] text-slate-400">Tgl Input PO & Tgl Cetak SJ</div>
+                      <div className="text-[11px] font-medium text-slate-700">{t.salesMonthlyToggleLabel}</div>
+                      <div className="text-[9px] text-slate-400">{t.salesMonthlyToggleSub}</div>
                     </div>
                     <span
                       className={`w-8 h-4.5 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
-                        includeMonthlyRecap ? 'bg-emerald-600 justify-end' : 'bg-slate-200 justify-start'
+                        includeMonthlyRecap ? 'bg-[#24612A] justify-end' : 'bg-slate-200 justify-start'
                       }`}
                     >
                       <span className="w-3.5 h-3.5 rounded-full bg-white shadow-xs" />
@@ -1258,10 +1238,10 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
               type="button"
               onClick={() => handleShareWA(resolveActiveExportScope())}
               className="px-2.5 py-1.5 text-[11px] font-medium rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-              title="Kirim Excel Sales via WhatsApp"
+              title={t.salesShareWaTitle}
             >
-              <Share2 className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Share WA</span>
+              <Share2 className="w-3.5 h-3.5 text-[#24612A]" />
+              <span>{t.salesShareWaBtn}</span>
             </button>
 
             {/* Compact Export Split Button */}
@@ -1269,22 +1249,22 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleExport(resolveActiveExportScope())}
-                className="px-2.5 py-1.5 text-[11px] font-semibold rounded-l-lg bg-slate-900 hover:bg-slate-800 text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                className="px-2.5 py-1.5 text-[11px] font-semibold rounded-l-lg bg-[#334155] hover:bg-[#1E293B] text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
               >
-                <Download className="w-3.5 h-3.5 text-emerald-400" />
+                <Download className="w-3.5 h-3.5 text-white/90" />
                 <span>
                   {fluteFilter.toUpperCase() === 'E'
-                    ? 'Export E-Flute (.xlsx)'
+                    ? t.salesExportEFluteBtn
                     : substanceK200Filter === 'K275_ALL'
-                    ? 'Export K275 (.xlsx)'
-                    : 'Export (.xlsx)'}
+                    ? t.salesExportK275Btn
+                    : t.salesExportBtn}
                 </span>
               </button>
               <button
                 type="button"
                 onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
-                className="px-1.5 py-1.5 rounded-r-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border-l border-slate-700 cursor-pointer transition-colors"
-                title="Pilihan Export"
+                className="px-1.5 py-1.5 rounded-r-lg bg-[#334155] hover:bg-[#1E293B] text-white/90 border-l border-white/20 cursor-pointer transition-colors"
+                title={t.salesExportBtn}
               >
                 <ChevronDown className="w-3.5 h-3.5" />
               </button>
@@ -1301,12 +1281,12 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     className="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center justify-between gap-2 cursor-pointer"
                   >
                     <div>
-                      <div className="font-semibold text-slate-800">Rekap Bulanan (Order & SJ)</div>
-                      <div className="text-[10px] text-slate-400">Tgl Input PO & Tgl Cetak SJ</div>
+                      <div className="font-semibold text-slate-800">{t.salesMonthlyToggleLabel}</div>
+                      <div className="text-[10px] text-slate-400">{t.salesMonthlyToggleSub}</div>
                     </div>
                     <span
                       className={`w-8 h-4.5 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
-                        includeMonthlyRecap ? 'bg-emerald-600 justify-end' : 'bg-slate-200 justify-start'
+                        includeMonthlyRecap ? 'bg-[#24612A] justify-end' : 'bg-slate-200 justify-start'
                       }`}
                     >
                       <span className="w-3.5 h-3.5 rounded-full bg-white shadow-xs" />
@@ -1315,7 +1295,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
 
                   <div className="border-t border-slate-100 my-1" />
                   <div className="px-3 py-1 font-semibold text-slate-400 uppercase tracking-wider text-[10px]">
-                    Mode Penjumlahan
+                    {t.salesSumModeHeader}
                   </div>
                   <button
                     type="button"
@@ -1327,9 +1307,9 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                       deliveryMode === 'FALLBACK_DETAIL_SJ' ? 'bg-slate-50 font-semibold text-slate-900' : 'text-slate-600'
                     }`}
                   >
-                    <span>Detail per SJ (Fallback)</span>
+                    <span>{t.salesDetailPerSj}</span>
                     {deliveryMode === 'FALLBACK_DETAIL_SJ' && (
-                      <span className="text-[10px] font-mono text-blue-700 font-semibold">Aktif</span>
+                      <span className="text-[10px] font-mono text-[#24612A] font-semibold">{t.salesActiveTag}</span>
                     )}
                   </button>
                   <button
@@ -1342,15 +1322,15 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                       deliveryMode === 'TOTAL_ACCUMULATION' ? 'bg-slate-50 font-semibold text-slate-900' : 'text-slate-600'
                     }`}
                   >
-                    <span>Total Keseluruhan PO</span>
+                    <span>{t.salesTotalAccumulation}</span>
                     {deliveryMode === 'TOTAL_ACCUMULATION' && (
-                      <span className="text-[10px] font-mono text-emerald-700 font-semibold">Aktif</span>
+                      <span className="text-[10px] font-mono text-[#24612A] font-semibold">{t.salesActiveTag}</span>
                     )}
                   </button>
 
                   <div className="border-t border-slate-100 my-1" />
                   <div className="px-3 py-1 font-semibold text-slate-400 uppercase tracking-wider text-[10px]">
-                    Urutan No. PO
+                    {t.salesPoOrderHeader}
                   </div>
                   <button
                     type="button"
@@ -1364,9 +1344,9 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                   >
                     <span className="flex items-center gap-1.5">
                       <ArrowDownAZ className="w-3.5 h-3.5 text-slate-500" />
-                      <span>Urut No. PO (A–Z)</span>
+                      <span>{t.salesSortPoAsc}</span>
                     </span>
-                    {sortByPoAsc && <span className="text-[10px] font-mono text-emerald-700">A–Z</span>}
+                    {sortByPoAsc && <span className="text-[10px] font-mono text-[#24612A] font-semibold">A–Z</span>}
                   </button>
                   <button
                     type="button"
@@ -1378,22 +1358,22 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                       !sortByPoAsc ? 'bg-slate-50 font-semibold text-slate-900' : 'text-slate-600'
                     }`}
                   >
-                    <span>Sesuai Dokumen Asli</span>
-                    {!sortByPoAsc && <span className="text-[10px] font-mono text-slate-500">Asli</span>}
+                    <span>{t.salesOriginalOrder}</span>
+                    {!sortByPoAsc && <span className="text-[10px] font-mono text-slate-500">{t.salesOrigTag}</span>}
                   </button>
 
                   <div className="border-t border-slate-100 my-1" />
                   <div className="px-3 py-1 font-semibold text-slate-400 uppercase tracking-wider text-[10px]">
-                    Filter Flute, K200, K275 & Status CO
+                    {t.salesFilterScopeHeader}
                   </div>
                   <button
                     type="button"
                     onClick={() => handleExport('E_FLUTE_ONLY')}
-                    className="w-full text-left px-3 py-1.5 hover:bg-emerald-50/70 flex items-center justify-between cursor-pointer text-emerald-900 font-medium"
+                    className="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center justify-between cursor-pointer text-slate-800 font-medium"
                   >
-                    <span>Khusus E-Flute Saja</span>
-                    <span className="text-[10px] font-mono text-emerald-700">
-                      {totals.eFlute.totalPos} PO · {totals.eFlute.sumQtyPcs.toLocaleString('id-ID')}
+                    <span>{t.salesEFluteOnlyOption}</span>
+                    <span className="text-[10px] font-mono text-slate-500">
+                      {totals.eFlute.totalPos} {t.unitPoShort} · {totals.eFlute.sumQtyPcs.toLocaleString('id-ID')}
                     </span>
                   </button>
                   <button
@@ -1401,55 +1381,55 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     onClick={() => handleExport('K200_ONLY')}
                     className="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center justify-between cursor-pointer text-slate-700"
                   >
-                    <span>Semua K200 (SW + DW)</span>
-                    <span className="text-[10px] font-mono text-slate-400">{totals.k200Total.totalPos} PO</span>
+                    <span>{t.salesK200AllOption}</span>
+                    <span className="text-[10px] font-mono text-slate-500">{totals.k200Total.totalPos} {t.unitPoShort}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleExport('K200_SW_ONLY')}
-                    className="w-full text-left px-3 py-1.5 hover:bg-amber-50/50 flex items-center justify-between cursor-pointer text-amber-900"
+                    className="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center justify-between cursor-pointer text-slate-700"
                   >
-                    <span>K200 Singlewall (Kuning)</span>
-                    <span className="text-[10px] font-mono text-amber-700">{totals.k200Sw.sumQtyPcs.toLocaleString('id-ID')}</span>
+                    <span>{t.salesK200SwOption}</span>
+                    <span className="text-[10px] font-mono text-slate-500">{totals.k200Sw.sumQtyPcs.toLocaleString('id-ID')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleExport('K200_DW_ONLY')}
-                    className="w-full text-left px-3 py-1.5 hover:bg-sky-50/50 flex items-center justify-between cursor-pointer text-sky-900"
+                    className="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center justify-between cursor-pointer text-slate-700"
                   >
-                    <span>K200 Doublewall (Biru)</span>
-                    <span className="text-[10px] font-mono text-sky-700">{totals.k200Dw.sumQtyPcs.toLocaleString('id-ID')}</span>
+                    <span>{t.salesK200DwOption}</span>
+                    <span className="text-[10px] font-mono text-slate-500">{totals.k200Dw.sumQtyPcs.toLocaleString('id-ID')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleExport('K275_ONLY')}
-                    className="w-full text-left px-3 py-1.5 hover:bg-violet-50/60 flex items-center justify-between cursor-pointer text-violet-950 font-medium"
+                    className="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center justify-between cursor-pointer text-slate-800 font-medium"
                   >
-                    <span>Semua K275 (SW + DW)</span>
-                    <span className="text-[10px] font-mono text-violet-700">{totals.k275Total.sumQtyPcs.toLocaleString('id-ID')}</span>
+                    <span>{t.salesK275AllOption}</span>
+                    <span className="text-[10px] font-mono text-slate-500">{totals.k275Total.sumQtyPcs.toLocaleString('id-ID')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleExport('K275_SW_ONLY')}
-                    className="w-full text-left px-3 py-1.5 hover:bg-violet-50/40 flex items-center justify-between cursor-pointer text-violet-900"
+                    className="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center justify-between cursor-pointer text-slate-700"
                   >
-                    <span>K275 Singlewall (SW)</span>
-                    <span className="text-[10px] font-mono text-violet-600">{totals.k275Sw.sumQtyPcs.toLocaleString('id-ID')}</span>
+                    <span>{t.salesK275SwOption}</span>
+                    <span className="text-[10px] font-mono text-slate-500">{totals.k275Sw.sumQtyPcs.toLocaleString('id-ID')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleExport('K275_DW_ONLY')}
-                    className="w-full text-left px-3 py-1.5 hover:bg-violet-50/40 flex items-center justify-between cursor-pointer text-violet-900"
+                    className="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center justify-between cursor-pointer text-slate-700"
                   >
-                    <span>K275 Doublewall (DW)</span>
-                    <span className="text-[10px] font-mono text-violet-600">{totals.k275Dw.sumQtyPcs.toLocaleString('id-ID')}</span>
+                    <span>{t.salesK275DwOption}</span>
+                    <span className="text-[10px] font-mono text-slate-500">{totals.k275Dw.sumQtyPcs.toLocaleString('id-ID')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleExport('ALL')}
                     className="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center justify-between cursor-pointer text-slate-700"
                   >
-                    <span>Semua Baris (Open + Closed)</span>
+                    <span>{t.salesAllRowsOption}</span>
                     <span className="text-[10px] font-mono text-slate-400">ALL</span>
                   </button>
                   <button
@@ -1457,15 +1437,15 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     onClick={() => handleExport('OPEN_ONLY')}
                     className="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center justify-between cursor-pointer text-slate-700"
                   >
-                    <span>CO Open Saja</span>
-                    <span className="text-[10px] font-mono text-emerald-700">OPEN</span>
+                    <span>{t.salesOpenOnlyOption}</span>
+                    <span className="text-[10px] font-mono text-[#24612A] font-semibold">OPEN</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleExport('CLOSED_ONLY')}
                     className="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center justify-between cursor-pointer text-slate-700"
                   >
-                    <span>CO Closed Saja</span>
+                    <span>{t.salesClosedOnlyOption}</span>
                     <span className="text-[10px] font-mono text-slate-500">CLOSED</span>
                   </button>
 
@@ -1478,13 +1458,13 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                           setIsExportMenuOpen(false);
                           onDownloadMasterCombined('ALL');
                         }}
-                        className="w-full text-left px-3 py-1.5 hover:bg-emerald-50 text-emerald-800 flex items-center justify-between cursor-pointer font-medium"
+                        className="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-900 flex items-center justify-between cursor-pointer font-medium"
                       >
                         <span className="flex items-center gap-1.5">
-                          <Layers className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>Gabung Master ({totalFilesCount} File)</span>
+                          <Layers className="w-3.5 h-3.5 text-[#24612A]" />
+                          <span>{t.salesMergeMasterOption} ({totalFilesCount})</span>
                         </span>
-                        <span className="text-[10px] font-mono text-emerald-700">MASTER</span>
+                        <span className="text-[10px] font-mono text-[#24612A] font-semibold">MASTER</span>
                       </button>
                       <button
                         type="button"
@@ -1492,13 +1472,13 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                           setIsExportMenuOpen(false);
                           onDownloadMasterCombined('E_FLUTE_ONLY');
                         }}
-                        className="w-full text-left px-3 py-1.5 hover:bg-emerald-50 text-emerald-900 flex items-center justify-between cursor-pointer font-medium"
+                        className="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-900 flex items-center justify-between cursor-pointer font-medium"
                       >
                         <span className="flex items-center gap-1.5">
-                          <Layers className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>Gabung Master (Khusus E-Flute)</span>
+                          <Layers className="w-3.5 h-3.5 text-[#24612A]" />
+                          <span>{t.salesMergeMasterEFluteOption}</span>
                         </span>
-                        <span className="text-[10px] font-mono text-emerald-700">E-FLUTE</span>
+                        <span className="text-[10px] font-mono text-[#24612A] font-semibold">E-FLUTE</span>
                       </button>
                     </>
                   )}
@@ -1512,64 +1492,64 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
       {/* Unified Minimalist Key Metric Strip */}
       <div className="bg-white border border-slate-200 rounded-xl grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
         <div className="px-3.5 py-2.5">
-          <div className="text-[11px] font-medium text-slate-500">Total No. PO</div>
+          <div className="text-[11px] font-medium text-slate-500">{t.salesMetricTotalPo}</div>
           <div className="mt-0.5 flex items-baseline gap-1 font-mono tabular-nums">
             <span className="text-base sm:text-lg font-semibold text-slate-900">{totals.totalPos}</span>
-            <span className="text-[10px] text-slate-400">PO</span>
+            <span className="text-[10px] text-slate-400">{t.unitPoShort}</span>
           </div>
           <div className="text-[10px] font-mono tabular-nums text-slate-400 mt-0.5">
-            {totals.totalRows} baris jadwal
+            {totals.totalRows} {t.salesScheduleRowsUnit}
           </div>
         </div>
 
         <div className="px-3.5 py-2.5">
-          <div className="text-[11px] font-medium text-slate-500">Total Artikel</div>
+          <div className="text-[11px] font-medium text-slate-500">{t.salesMetricTotalArtikel}</div>
           <div className="mt-0.5 flex items-baseline gap-1 font-mono tabular-nums">
             <span className="text-base sm:text-lg font-semibold text-slate-900">{totals.totalArtikels}</span>
-            <span className="text-[10px] text-slate-400">Item</span>
+            <span className="text-[10px] text-slate-400">{t.unitItem}</span>
           </div>
           <div className="text-[10px] font-mono text-slate-400 mt-0.5 truncate">
-            Dimensi P & L
+            {t.salesDimensionSubtitle}
           </div>
         </div>
 
         <div className="px-3.5 py-2.5">
-          <div className="text-[11px] font-medium text-slate-500">Total Qty PO</div>
+          <div className="text-[11px] font-medium text-slate-500">{t.salesMetricTotalQtyPo}</div>
           <div className="mt-0.5 flex items-baseline gap-1 font-mono tabular-nums">
-            <span className="text-base sm:text-lg font-semibold text-emerald-700">
+            <span className="text-base sm:text-lg font-semibold text-slate-900">
               {totals.sumQtyPcs.toLocaleString('id-ID')}
             </span>
-            <span className="text-[10px] text-slate-400">pcs</span>
+            <span className="text-[10px] text-slate-400">{t.unitPcs}</span>
           </div>
           <div className="text-[10px] font-mono tabular-nums text-slate-400 mt-0.5">
-            {totals.sumQtyKg.toLocaleString('id-ID')} kg
+            {totals.sumQtyKg.toLocaleString('id-ID')} {t.unitKg}
           </div>
         </div>
 
         <div className="px-3.5 py-2.5">
-          <div className="text-[11px] font-medium text-slate-500">Rencana Kirim</div>
+          <div className="text-[11px] font-medium text-slate-500">{t.salesMetricPlanning}</div>
           <div className="mt-0.5 flex items-baseline gap-1 font-mono tabular-nums">
-            <span className="text-base sm:text-lg font-semibold text-blue-700">
+            <span className="text-base sm:text-lg font-semibold text-slate-900">
               {totals.sumQtyDelivery.toLocaleString('id-ID')}
             </span>
-            <span className="text-[10px] text-slate-400">pcs</span>
+            <span className="text-[10px] text-slate-400">{t.unitPcs}</span>
           </div>
           <div className="text-[10px] font-mono tabular-nums text-slate-400 mt-0.5">
-            {totals.sumKgDelivery.toLocaleString('id-ID')} kg
+            {totals.sumKgDelivery.toLocaleString('id-ID')} {t.unitKg}
           </div>
         </div>
 
         <div className="px-3.5 py-2.5 col-span-2 sm:col-span-1">
-          <div className="text-[11px] font-medium text-slate-500">Realisasi (SJ)</div>
+          <div className="text-[11px] font-medium text-slate-500">{t.salesMetricRealization}</div>
           <div className="mt-0.5 flex items-baseline gap-1 font-mono tabular-nums">
-            <span className="text-base sm:text-lg font-semibold text-slate-900">
+            <span className="text-base sm:text-lg font-semibold text-[#24612A]">
               {totals.sumActualQtyDelivery.toLocaleString('id-ID')}
             </span>
-            <span className="text-[10px] text-slate-400">pcs</span>
+            <span className="text-[10px] text-slate-400">{t.unitPcs}</span>
           </div>
           <div className="text-[10px] font-mono tabular-nums text-slate-400 mt-0.5 flex items-center justify-between">
-            <span>{totals.sumActualKgDelivery.toLocaleString('id-ID')} kg</span>
-            <span>{totals.totalSJs} SJ</span>
+            <span>{totals.sumActualKgDelivery.toLocaleString('id-ID')} {t.unitKg}</span>
+            <span>{totals.totalSJs} {t.unitSJ}</span>
           </div>
         </div>
       </div>
@@ -1580,15 +1560,15 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
         <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 flex-wrap">
             <h3 className="text-xs sm:text-[13px] font-semibold text-slate-900 whitespace-nowrap">
-              Ringkasan Flute, Substance &amp; Bulanan
+              {t.salesSummarySectionTitle}
             </h3>
             {showSummarySection ? (
-              <div className="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200/80">
+              <div className="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
                 {(
                   [
-                    { key: 'SUMMARY', label: 'Flute & Substance' },
-                    { key: 'MONTHLY', label: `Bulanan${includeMonthlyRecap ? '' : ' (OFF)'}` },
-                    { key: 'ALL', label: 'Semua' },
+                    { key: 'SUMMARY', label: t.salesTabSummary },
+                    { key: 'MONTHLY', label: `${t.salesTabMonthly}${includeMonthlyRecap ? '' : ' (OFF)'}` },
+                    { key: 'ALL', label: t.salesTabAll },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -1597,7 +1577,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     onClick={() => setSummaryTab(tab.key)}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       summaryTab === tab.key
-                        ? 'bg-[#16243E] text-white'
+                        ? 'bg-[#334155] text-white'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -1613,7 +1593,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                 <span className="text-slate-300" aria-hidden="true">·</span>
                 <span>K200 {totals.k200Total.sumQtyPcs.toLocaleString('id-ID')}</span>
                 <span className="text-slate-300" aria-hidden="true">·</span>
-                <span>K275 {totals.k275Total.sumQtyPcs.toLocaleString('id-ID')} pcs</span>
+                <span>K275 {totals.k275Total.sumQtyPcs.toLocaleString('id-ID')} {t.unitPcs}</span>
               </div>
             )}
           </div>
@@ -1635,12 +1615,11 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                   }}
                   className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     showMonthlyDrilldown
-                      ? 'bg-emerald-700 text-white border-emerald-700'
+                      ? 'bg-[#24612A] text-white border-[#24612A]'
                       : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                   }`}
-                  title="Aktifkan/nonaktifkan klik rincian No. SJ & PO pada tabel bulanan"
                 >
-                  Rincian SJ/PO: {showMonthlyDrilldown ? 'ON' : 'OFF'}
+                  {t.salesDrilldownLabel}: {showMonthlyDrilldown ? 'ON' : 'OFF'}
                 </button>
               )}
 
@@ -1652,7 +1631,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
               }}
               className="text-xs font-medium text-slate-600 hover:text-slate-900 inline-flex items-center gap-1 px-2.5 py-1 rounded-md hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <span>{showSummarySection ? 'Sembunyikan' : 'Tampilkan'}</span>
+              <span>{showSummarySection ? t.salesHideBtn : t.salesShowBtn}</span>
               {showSummarySection ? (
                 <ChevronUp className="w-3.5 h-3.5" />
               ) : (
@@ -1664,12 +1643,12 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
 
         {showSummarySection && (
           <div className="space-y-5">
-            {/* Band 1: Tipe Flute — Clean Unified Table with Navy Header */}
+            {/* Band 1: Tipe Flute — Clean Unified Table with Dark Slate Header */}
             {(summaryTab === 'SUMMARY' || summaryTab === 'ALL') && (
               <div className="space-y-2">
                 <div className="flex items-baseline justify-between px-1">
-                  <h4 className="text-xs font-semibold text-slate-900">Tipe Flute</h4>
-                  <span className="text-[11px] text-slate-500">Singlewall, Doublewall &amp; Khusus E-Flute</span>
+                  <h4 className="text-xs font-semibold text-slate-900">{t.salesFluteSectionTitle}</h4>
+                  <span className="text-[11px] text-slate-500">{t.salesFluteSectionSub}</span>
                 </div>
                 <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                   <div className="overflow-x-auto">
@@ -1682,28 +1661,28 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                         <col className="w-[18%]" />
                       </colgroup>
                       <thead>
-                        <tr className="bg-[#16243E] text-white text-[11px]">
-                          <th className="py-2.5 pl-4 pr-3 font-semibold">Kategori Flute</th>
-                          <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">PO / Item</th>
-                          <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">PO Qty</th>
-                          <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">Planning</th>
-                          <th className="py-2.5 pl-3 pr-4 text-right font-semibold whitespace-nowrap">Delivery (SJ)</th>
+                        <tr className="bg-[#334155] text-white text-[11px]">
+                          <th className="py-2.5 pl-4 pr-3 font-semibold">{t.salesFluteCatCol}</th>
+                          <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">{t.salesColPoItem}</th>
+                          <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">{t.salesColPoQty}</th>
+                          <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">{t.salesColPlanning}</th>
+                          <th className="py-2.5 pl-3 pr-4 text-right font-semibold whitespace-nowrap">{t.salesColDeliverySj}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-200/75 text-[13px]">
                         {[
                           {
-                            title: 'Singlewall (SW)',
+                            title: t.salesSwLabel,
                             sub: 'Flute B, C, E · 3-Ply',
                             stats: totals.sw,
                           },
                           {
-                            title: 'Doublewall (DW)',
+                            title: t.salesDwLabel,
                             sub: 'Flute BC · 5-Ply',
                             stats: totals.dw,
                           },
                           {
-                            title: 'Khusus E-Flute',
+                            title: t.salesEFluteLabel,
                             sub: 'Flute E · 3-Ply',
                             stats: totals.eFlute,
                           },
@@ -1721,7 +1700,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                 {row.stats.sumQtyPcs.toLocaleString('id-ID')}
                               </div>
                               <div className={`text-[11px] ${row.stats.sumQtyKg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                {row.stats.sumQtyKg.toLocaleString('id-ID')} kg
+                                {row.stats.sumQtyKg.toLocaleString('id-ID')} {t.unitKg}
                               </div>
                             </td>
                             <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -1729,15 +1708,15 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                 {row.stats.sumQtyDelivery.toLocaleString('id-ID')}
                               </div>
                               <div className={`text-[11px] ${row.stats.sumKgDelivery > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                {row.stats.sumKgDelivery.toLocaleString('id-ID')} kg
+                                {row.stats.sumKgDelivery.toLocaleString('id-ID')} {t.unitKg}
                               </div>
                             </td>
                             <td className="py-2.5 pl-3 pr-4 text-right font-mono tabular-nums">
-                              <div className={`font-semibold ${row.stats.sumActualQtyDelivery > 0 ? 'text-emerald-700' : 'text-slate-300'}`}>
+                              <div className={`font-semibold ${row.stats.sumActualQtyDelivery > 0 ? 'text-[#24612A]' : 'text-slate-300'}`}>
                                 {row.stats.sumActualQtyDelivery.toLocaleString('id-ID')}
                               </div>
                               <div className={`text-[11px] ${row.stats.sumActualKgDelivery > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                {row.stats.sumActualKgDelivery.toLocaleString('id-ID')} kg
+                                {row.stats.sumActualKgDelivery.toLocaleString('id-ID')} {t.unitKg}
                               </div>
                             </td>
                           </tr>
@@ -1749,12 +1728,12 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
               </div>
             )}
 
-            {/* Band 2: Substance K200 & K275 — Unified 5-Column Table with Navy Header */}
+            {/* Band 2: Substance K200 & K275 — Unified 5-Column Table with Dark Slate Header */}
             {(summaryTab === 'SUMMARY' || summaryTab === 'ALL') && (
               <div className="space-y-2">
                 <div className="flex items-baseline justify-between px-1">
-                  <h4 className="text-xs font-semibold text-slate-900">Substance K200 &amp; K275</h4>
-                  <span className="text-[11px] text-slate-500">Perbandingan Singlewall &amp; Doublewall</span>
+                  <h4 className="text-xs font-semibold text-slate-900">{t.salesSubstanceSectionTitle}</h4>
+                  <span className="text-[11px] text-slate-500">{t.salesSubstanceSectionSub}</span>
                 </div>
                 <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                   <div className="overflow-x-auto">
@@ -1767,12 +1746,12 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                         <col className="w-[18%]" />
                       </colgroup>
                       <thead>
-                        <tr className="bg-[#16243E] text-white text-[11px]">
-                          <th className="py-2.5 pl-4 pr-3 font-semibold">Kategori Substance</th>
-                          <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">PO / Item</th>
-                          <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">PO Qty</th>
-                          <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">Planning</th>
-                          <th className="py-2.5 pl-3 pr-4 text-right font-semibold whitespace-nowrap">Delivery (SJ)</th>
+                        <tr className="bg-[#334155] text-white text-[11px]">
+                          <th className="py-2.5 pl-4 pr-3 font-semibold">{t.salesSubstanceCatCol}</th>
+                          <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">{t.salesColPoItem}</th>
+                          <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">{t.salesColPoQty}</th>
+                          <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">{t.salesColPlanning}</th>
+                          <th className="py-2.5 pl-3 pr-4 text-right font-semibold whitespace-nowrap">{t.salesColDeliverySj}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-200/75 text-[13px]">
@@ -1793,7 +1772,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                 {row.stats.sumQtyPcs.toLocaleString('id-ID')}
                               </div>
                               <div className={`text-[11px] ${row.stats.sumQtyKg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                {row.stats.sumQtyKg.toLocaleString('id-ID')} kg
+                                {row.stats.sumQtyKg.toLocaleString('id-ID')} {t.unitKg}
                               </div>
                             </td>
                             <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -1801,15 +1780,15 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                 {row.stats.sumQtyDelivery.toLocaleString('id-ID')}
                               </div>
                               <div className={`text-[11px] ${row.stats.sumKgDelivery > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                {row.stats.sumKgDelivery.toLocaleString('id-ID')} kg
+                                {row.stats.sumKgDelivery.toLocaleString('id-ID')} {t.unitKg}
                               </div>
                             </td>
                             <td className="py-2.5 pl-3 pr-4 text-right font-mono tabular-nums">
-                              <div className={`font-semibold ${row.stats.sumActualQtyDelivery > 0 ? 'text-emerald-700' : 'text-slate-300'}`}>
+                              <div className={`font-semibold ${row.stats.sumActualQtyDelivery > 0 ? 'text-[#24612A]' : 'text-slate-300'}`}>
                                 {row.stats.sumActualQtyDelivery.toLocaleString('id-ID')}
                               </div>
                               <div className={`text-[11px] ${row.stats.sumActualKgDelivery > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                {row.stats.sumActualKgDelivery.toLocaleString('id-ID')} kg
+                                {row.stats.sumActualKgDelivery.toLocaleString('id-ID')} {t.unitKg}
                               </div>
                             </td>
                           </tr>
@@ -1819,18 +1798,18 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                           <td className="py-2.5 pl-4 pr-3">
                             <div className="font-semibold text-slate-900">Subtotal K200</div>
                             <div className="text-[11px] text-slate-600 font-mono tabular-nums">
-                              {totals.k200Total.percentQtyPcs.toFixed(1)}% dari total PO
+                              {totals.k200Total.percentQtyPcs.toFixed(1)}% {t.salesPercentOfTotalPo}
                             </div>
                           </td>
                           <td className="py-2.5 px-3 text-right font-mono tabular-nums text-xs font-medium text-slate-700 whitespace-nowrap">
-                            {totals.k200Total.totalPos} PO
+                            {totals.k200Total.totalPos} {t.unitPoShort}
                           </td>
                           <td className="py-2.5 px-3 text-right font-mono tabular-nums">
                             <div className={`font-semibold ${totals.k200Total.sumQtyPcs > 0 ? 'text-slate-900' : 'text-slate-300'}`}>
                               {totals.k200Total.sumQtyPcs.toLocaleString('id-ID')}
                             </div>
                             <div className={`text-[11px] ${totals.k200Total.sumQtyKg > 0 ? 'text-slate-600' : 'text-slate-300'}`}>
-                              {totals.k200Total.sumQtyKg.toLocaleString('id-ID')} kg
+                              {totals.k200Total.sumQtyKg.toLocaleString('id-ID')} {t.unitKg}
                             </div>
                           </td>
                           <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -1838,15 +1817,15 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                               {totals.k200Total.sumQtyDelivery.toLocaleString('id-ID')}
                             </div>
                             <div className={`text-[11px] ${totals.k200Total.sumKgDelivery > 0 ? 'text-slate-600' : 'text-slate-300'}`}>
-                              {totals.k200Total.sumKgDelivery.toLocaleString('id-ID')} kg
+                              {totals.k200Total.sumKgDelivery.toLocaleString('id-ID')} {t.unitKg}
                             </div>
                           </td>
                           <td className="py-2.5 pl-3 pr-4 text-right font-mono tabular-nums">
-                            <div className={`font-semibold ${totals.k200Total.sumActualQtyDelivery > 0 ? 'text-emerald-700' : 'text-slate-300'}`}>
+                            <div className={`font-semibold ${totals.k200Total.sumActualQtyDelivery > 0 ? 'text-[#24612A]' : 'text-slate-300'}`}>
                               {totals.k200Total.sumActualQtyDelivery.toLocaleString('id-ID')}
                             </div>
                             <div className={`text-[11px] ${totals.k200Total.sumActualKgDelivery > 0 ? 'text-slate-600' : 'text-slate-300'}`}>
-                              {totals.k200Total.sumActualKgDelivery.toLocaleString('id-ID')} kg
+                              {totals.k200Total.sumActualKgDelivery.toLocaleString('id-ID')} {t.unitKg}
                             </div>
                           </td>
                         </tr>
@@ -1868,7 +1847,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                 {row.stats.sumQtyPcs.toLocaleString('id-ID')}
                               </div>
                               <div className={`text-[11px] ${row.stats.sumQtyKg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                {row.stats.sumQtyKg.toLocaleString('id-ID')} kg
+                                {row.stats.sumQtyKg.toLocaleString('id-ID')} {t.unitKg}
                               </div>
                             </td>
                             <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -1876,15 +1855,15 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                 {row.stats.sumQtyDelivery.toLocaleString('id-ID')}
                               </div>
                               <div className={`text-[11px] ${row.stats.sumKgDelivery > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                {row.stats.sumKgDelivery.toLocaleString('id-ID')} kg
+                                {row.stats.sumKgDelivery.toLocaleString('id-ID')} {t.unitKg}
                               </div>
                             </td>
                             <td className="py-2.5 pl-3 pr-4 text-right font-mono tabular-nums">
-                              <div className={`font-semibold ${row.stats.sumActualQtyDelivery > 0 ? 'text-emerald-700' : 'text-slate-300'}`}>
+                              <div className={`font-semibold ${row.stats.sumActualQtyDelivery > 0 ? 'text-[#24612A]' : 'text-slate-300'}`}>
                                 {row.stats.sumActualQtyDelivery.toLocaleString('id-ID')}
                               </div>
                               <div className={`text-[11px] ${row.stats.sumActualKgDelivery > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                {row.stats.sumActualKgDelivery.toLocaleString('id-ID')} kg
+                                {row.stats.sumActualKgDelivery.toLocaleString('id-ID')} {t.unitKg}
                               </div>
                             </td>
                           </tr>
@@ -1894,18 +1873,18 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                           <td className="py-2.5 pl-4 pr-3">
                             <div className="font-semibold text-slate-900">Subtotal K275</div>
                             <div className="text-[11px] text-slate-600 font-mono tabular-nums">
-                              {totals.k275Total.percentQtyPcs.toFixed(1)}% dari total PO
+                              {totals.k275Total.percentQtyPcs.toFixed(1)}% {t.salesPercentOfTotalPo}
                             </div>
                           </td>
                           <td className="py-2.5 px-3 text-right font-mono tabular-nums text-xs font-medium text-slate-700 whitespace-nowrap">
-                            {totals.k275Total.totalPos} PO
+                            {totals.k275Total.totalPos} {t.unitPoShort}
                           </td>
                           <td className="py-2.5 px-3 text-right font-mono tabular-nums">
                             <div className={`font-semibold ${totals.k275Total.sumQtyPcs > 0 ? 'text-slate-900' : 'text-slate-300'}`}>
                               {totals.k275Total.sumQtyPcs.toLocaleString('id-ID')}
                             </div>
                             <div className={`text-[11px] ${totals.k275Total.sumQtyKg > 0 ? 'text-slate-600' : 'text-slate-300'}`}>
-                              {totals.k275Total.sumQtyKg.toLocaleString('id-ID')} kg
+                              {totals.k275Total.sumQtyKg.toLocaleString('id-ID')} {t.unitKg}
                             </div>
                           </td>
                           <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -1913,15 +1892,15 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                               {totals.k275Total.sumQtyDelivery.toLocaleString('id-ID')}
                             </div>
                             <div className={`text-[11px] ${totals.k275Total.sumKgDelivery > 0 ? 'text-slate-600' : 'text-slate-300'}`}>
-                              {totals.k275Total.sumKgDelivery.toLocaleString('id-ID')} kg
+                              {totals.k275Total.sumKgDelivery.toLocaleString('id-ID')} {t.unitKg}
                             </div>
                           </td>
                           <td className="py-2.5 pl-3 pr-4 text-right font-mono tabular-nums">
-                            <div className={`font-semibold ${totals.k275Total.sumActualQtyDelivery > 0 ? 'text-emerald-700' : 'text-slate-300'}`}>
+                            <div className={`font-semibold ${totals.k275Total.sumActualQtyDelivery > 0 ? 'text-[#24612A]' : 'text-slate-300'}`}>
                               {totals.k275Total.sumActualQtyDelivery.toLocaleString('id-ID')}
                             </div>
                             <div className={`text-[11px] ${totals.k275Total.sumActualKgDelivery > 0 ? 'text-slate-600' : 'text-slate-300'}`}>
-                              {totals.k275Total.sumActualKgDelivery.toLocaleString('id-ID')} kg
+                              {totals.k275Total.sumActualKgDelivery.toLocaleString('id-ID')} {t.unitKg}
                             </div>
                           </td>
                         </tr>
@@ -1937,19 +1916,16 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
               <div className="space-y-4">
                 {!includeMonthlyRecap ? (
                   <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-xs text-slate-600">
-                    <span>
-                      Rekap bulanan (Order by Tgl Input PO &amp; Kirim Base on SJ) sedang{' '}
-                      <strong className="text-slate-900">dinonaktifkan</strong> pada export Excel &amp; tampilan.
-                    </span>
+                    <span>{t.salesMonthlyDisabledMsg}</span>
                     <button
                       type="button"
                       onClick={() => {
                         haptic.selection();
                         setIncludeMonthlyRecap(true);
                       }}
-                      className="px-3 py-1.5 rounded-md bg-[#16243E] text-white font-medium hover:bg-slate-800 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                      className="px-3 py-1.5 rounded-md bg-[#334155] text-white font-medium hover:bg-[#1E293B] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                     >
-                      Aktifkan Rekap Bulanan
+                      {t.salesEnableMonthlyBtn}
                     </button>
                   </div>
                 ) : (
@@ -1957,17 +1933,15 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     {/* Monthly Filter Strip: Order / Kirim / Keduanya */}
                     <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                       <div className="flex items-baseline gap-2">
-                        <h4 className="text-xs font-semibold text-slate-900">Rekap Bulanan</h4>
-                        <span className="text-[11px] text-slate-500">
-                          Navy: Order Input PO · Abu Gelap: Realisasi Kirim SJ
-                        </span>
+                        <h4 className="text-xs font-semibold text-slate-900">{t.salesMonthlyTitle}</h4>
+                        <span className="text-[11px] text-slate-500">{t.salesMonthlySub}</span>
                       </div>
-                      <div className="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200/80">
+                      <div className="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
                         {(
                           [
-                            { key: 'BOTH', label: 'Order & Kirim' },
-                            { key: 'ORDER', label: 'Order PO' },
-                            { key: 'DELIVERY', label: 'Realisasi SJ' },
+                            { key: 'BOTH', label: t.salesMonthlyModeBoth },
+                            { key: 'ORDER', label: t.salesMonthlyModeOrder },
+                            { key: 'DELIVERY', label: t.salesMonthlyModeDelivery },
                           ] as const
                         ).map((mode) => (
                           <button
@@ -1976,7 +1950,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                             onClick={() => setMonthlyViewMode(mode.key)}
                             className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                               monthlyViewMode === mode.key
-                                ? 'bg-white text-slate-900 shadow-2xs'
+                                ? 'bg-[#334155] text-white'
                                 : 'text-slate-600 hover:text-slate-900'
                             }`}
                           >
@@ -1986,15 +1960,15 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                       </div>
                     </div>
 
-                    {/* Table A: Akumulasi Order Tiap Bulan (Navy Header) */}
+                    {/* Table A: Akumulasi Order Tiap Bulan (Dark Slate #334155 Header) */}
                     {(monthlyViewMode === 'BOTH' || monthlyViewMode === 'ORDER') && (
                       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                         <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                          <span className="text-xs font-semibold text-[#16243E]">
-                            Akumulasi Order / Bulan (Tgl Input PO)
+                          <span className="text-xs font-semibold text-slate-800">
+                            {t.salesMonthlyOrderTitle}
                           </span>
                           <span className="text-[11px] font-mono tabular-nums text-slate-500">
-                            {monthlyRecap.ordersByMonth.length} periode
+                            {monthlyRecap.ordersByMonth.length} {t.salesPeriodUnit}
                           </span>
                         </div>
                         <div className="overflow-x-auto">
@@ -2008,20 +1982,20 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                               <col className="w-[14%]" />
                             </colgroup>
                             <thead>
-                              <tr className="bg-[#16243E] text-white text-[11px]">
-                                <th className="py-2.5 pl-4 pr-3 font-semibold">Periode Bulan</th>
-                                <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">Total Order</th>
+                              <tr className="bg-[#334155] text-white text-[11px]">
+                                <th className="py-2.5 pl-4 pr-3 font-semibold">{t.salesColMonthPeriod}</th>
+                                <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">{t.salesColTotalOrder}</th>
                                 <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">K200 Only</th>
                                 <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">K275 Only</th>
-                                <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">Kombinasi K200+K275</th>
-                                <th className="py-2.5 pl-3 pr-4 text-right font-semibold whitespace-nowrap">Lainnya</th>
+                                <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">{t.salesColCombo}</th>
+                                <th className="py-2.5 pl-3 pr-4 text-right font-semibold whitespace-nowrap">{t.salesColOther}</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200/75 text-[13px]">
                               {monthlyRecap.ordersByMonth.length === 0 ? (
                                 <tr>
                                   <td colSpan={6} className="py-5 px-4 text-center text-xs text-slate-400">
-                                    Tidak ada data order bulanan.
+                                    {t.salesNoMonthlyOrder}
                                   </td>
                                 </tr>
                               ) : (
@@ -2060,7 +2034,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               <span className="truncate">{b.label}</span>
                                             </div>
                                             <div className="text-[11px] text-slate-500 font-mono tabular-nums">
-                                              {b.poCount} baris PO
+                                              {b.poCount} {t.salesPoRowsUnit}
                                             </div>
                                           </td>
                                           <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -2068,7 +2042,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               {b.totalPcs.toLocaleString('id-ID')}
                                             </div>
                                             <div className={`text-[11px] ${b.totalKg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                              {b.totalKg.toLocaleString('id-ID')} kg
+                                              {b.totalKg.toLocaleString('id-ID')} {t.unitKg}
                                             </div>
                                           </td>
                                           <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -2076,7 +2050,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               {b.k200Pcs.toLocaleString('id-ID')}
                                             </div>
                                             <div className={`text-[11px] ${b.k200Kg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                              {b.k200Kg.toLocaleString('id-ID')} kg
+                                              {b.k200Kg.toLocaleString('id-ID')} {t.unitKg}
                                             </div>
                                           </td>
                                           <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -2084,7 +2058,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               {b.k275Pcs.toLocaleString('id-ID')}
                                             </div>
                                             <div className={`text-[11px] ${b.k275Kg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                              {b.k275Kg.toLocaleString('id-ID')} kg
+                                              {b.k275Kg.toLocaleString('id-ID')} {t.unitKg}
                                             </div>
                                           </td>
                                           <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -2092,7 +2066,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               {b.comboPcs.toLocaleString('id-ID')}
                                             </div>
                                             <div className={`text-[11px] ${b.comboKg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                              {b.comboKg.toLocaleString('id-ID')} kg
+                                              {b.comboKg.toLocaleString('id-ID')} {t.unitKg}
                                             </div>
                                           </td>
                                           <td className="py-2.5 pl-3 pr-4 text-right font-mono tabular-nums">
@@ -2100,7 +2074,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               {b.otherPcs.toLocaleString('id-ID')}
                                             </div>
                                             <div className={`text-[11px] ${b.otherKg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                              {b.otherKg.toLocaleString('id-ID')} kg
+                                              {b.otherKg.toLocaleString('id-ID')} {t.unitKg}
                                             </div>
                                           </td>
                                         </tr>
@@ -2110,27 +2084,27 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               <div className="border border-slate-200 rounded-lg bg-white overflow-hidden">
                                                 <div className="px-3 py-2 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs font-medium text-slate-700">
                                                   <span>
-                                                    Rincian Order {b.label} ({detailItems.length} baris PO)
+                                                    {b.label} ({detailItems.length} {t.salesPoRowsUnit})
                                                   </span>
                                                   <button
                                                     type="button"
                                                     onClick={() => setExpandedOrderMonthKey(null)}
                                                     className="text-slate-600 hover:text-slate-900 cursor-pointer"
                                                   >
-                                                    Tutup
+                                                    {t.closeBtn}
                                                   </button>
                                                 </div>
                                                 <div className="max-h-60 overflow-y-auto overflow-x-auto">
                                                   <table className="w-full text-left border-collapse text-xs">
-                                                    <thead className="sticky top-0 bg-slate-700 text-white text-[11px]">
+                                                    <thead className="sticky top-0 bg-[#334155] text-white text-[11px]">
                                                       <tr>
-                                                        <th className="py-2 px-3 font-medium">Tgl Input PO</th>
-                                                        <th className="py-2 px-2.5 font-medium">No. PO</th>
-                                                        <th className="py-2 px-2.5 font-medium">Customer</th>
-                                                        <th className="py-2 px-2.5 font-medium">Item / Artikel</th>
-                                                        <th className="py-2 px-2.5 font-medium">Kategori</th>
-                                                        <th className="py-2 px-2.5 text-right font-medium">Qty (pcs)</th>
-                                                        <th className="py-2 px-3 text-right font-medium">Berat (kg)</th>
+                                                        <th className="py-2 px-3 font-medium">{t.salesThDatePo}</th>
+                                                        <th className="py-2 px-2.5 font-medium">{t.salesThNoPo}</th>
+                                                        <th className="py-2 px-2.5 font-medium">{t.salesThCustomers}</th>
+                                                        <th className="py-2 px-2.5 font-medium">{t.salesThArtikel}</th>
+                                                        <th className="py-2 px-2.5 font-medium">{t.salesSubstanceCatCol}</th>
+                                                        <th className="py-2 px-2.5 text-right font-medium">{t.salesThPoQty}</th>
+                                                        <th className="py-2 px-3 text-right font-medium">{t.salesThPoWeight}</th>
                                                       </tr>
                                                     </thead>
                                                     <tbody className="divide-y divide-slate-100">
@@ -2175,9 +2149,9 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                   {/* Grand Total Row Order */}
                                   <tr className="bg-slate-100 border-t-2 border-slate-300">
                                     <td className="py-2.5 pl-4 pr-3">
-                                      <div className="font-semibold text-slate-900">Total Akumulasi Order</div>
+                                      <div className="font-semibold text-slate-900">{t.salesTotalMonthlyOrder}</div>
                                       <div className="text-[11px] text-slate-600 font-mono tabular-nums">
-                                        {monthlyTotals.orders.poCount} baris PO
+                                        {monthlyTotals.orders.poCount} {t.salesPoRowsUnit}
                                       </div>
                                     </td>
                                     <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -2185,7 +2159,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                         {monthlyTotals.orders.totalPcs.toLocaleString('id-ID')}
                                       </div>
                                       <div className="text-[11px] text-slate-600">
-                                        {monthlyTotals.orders.totalKg.toLocaleString('id-ID')} kg
+                                        {monthlyTotals.orders.totalKg.toLocaleString('id-ID')} {t.unitKg}
                                       </div>
                                     </td>
                                     <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -2193,7 +2167,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                         {monthlyTotals.orders.k200Pcs.toLocaleString('id-ID')}
                                       </div>
                                       <div className="text-[11px] text-slate-600">
-                                        {monthlyTotals.orders.k200Kg.toLocaleString('id-ID')} kg
+                                        {monthlyTotals.orders.k200Kg.toLocaleString('id-ID')} {t.unitKg}
                                       </div>
                                     </td>
                                     <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -2201,7 +2175,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                         {monthlyTotals.orders.k275Pcs.toLocaleString('id-ID')}
                                       </div>
                                       <div className="text-[11px] text-slate-600">
-                                        {monthlyTotals.orders.k275Kg.toLocaleString('id-ID')} kg
+                                        {monthlyTotals.orders.k275Kg.toLocaleString('id-ID')} {t.unitKg}
                                       </div>
                                     </td>
                                     <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -2209,7 +2183,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                         {monthlyTotals.orders.comboPcs.toLocaleString('id-ID')}
                                       </div>
                                       <div className="text-[11px] text-slate-600">
-                                        {monthlyTotals.orders.comboKg.toLocaleString('id-ID')} kg
+                                        {monthlyTotals.orders.comboKg.toLocaleString('id-ID')} {t.unitKg}
                                       </div>
                                     </td>
                                     <td className="py-2.5 pl-3 pr-4 text-right font-mono tabular-nums">
@@ -2217,7 +2191,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                         {monthlyTotals.orders.otherPcs.toLocaleString('id-ID')}
                                       </div>
                                       <div className="text-[11px] text-slate-600">
-                                        {monthlyTotals.orders.otherKg.toLocaleString('id-ID')} kg
+                                        {monthlyTotals.orders.otherKg.toLocaleString('id-ID')} {t.unitKg}
                                       </div>
                                     </td>
                                   </tr>
@@ -2229,15 +2203,15 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                       </div>
                     )}
 
-                    {/* Table B: Akumulasi Realisasi Kiriman Tiap Bulan (Dark Slate Grey Header) */}
+                    {/* Table B: Akumulasi Realisasi Kiriman Tiap Bulan (Secondary Dark Slate #475569 Header) */}
                     {(monthlyViewMode === 'BOTH' || monthlyViewMode === 'DELIVERY') && (
                       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                         <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                           <span className="text-xs font-semibold text-slate-800">
-                            Akumulasi Realisasi Kirim / Bulan (Base on SJ)
+                            {t.salesMonthlyDeliveryTitle}
                           </span>
                           <span className="text-[11px] font-mono tabular-nums text-slate-500">
-                            {monthlyRecap.deliveriesByMonth.length} periode
+                            {monthlyRecap.deliveriesByMonth.length} {t.salesPeriodUnit}
                           </span>
                         </div>
                         <div className="overflow-x-auto">
@@ -2251,20 +2225,20 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                               <col className="w-[14%]" />
                             </colgroup>
                             <thead>
-                              <tr className="bg-slate-700 text-white text-[11px]">
-                                <th className="py-2.5 pl-4 pr-3 font-semibold">Periode Bulan</th>
-                                <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">Total Kirim (SJ)</th>
+                              <tr className="bg-[#475569] text-white text-[11px]">
+                                <th className="py-2.5 pl-4 pr-3 font-semibold">{t.salesColMonthPeriod}</th>
+                                <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">{t.salesColTotalDeliverySj}</th>
                                 <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">K200 Only</th>
                                 <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">K275 Only</th>
-                                <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">Kombinasi K200+K275</th>
-                                <th className="py-2.5 pl-3 pr-4 text-right font-semibold whitespace-nowrap">Lainnya</th>
+                                <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">{t.salesColCombo}</th>
+                                <th className="py-2.5 pl-3 pr-4 text-right font-semibold whitespace-nowrap">{t.salesColOther}</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200/75 text-[13px]">
                               {monthlyRecap.deliveriesByMonth.length === 0 ? (
                                 <tr>
                                   <td colSpan={6} className="py-5 px-4 text-center text-xs text-slate-400">
-                                    Belum ada realisasi kiriman SJ.
+                                    {t.salesNoMonthlyDelivery}
                                   </td>
                                 </tr>
                               ) : (
@@ -2305,15 +2279,15 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               <span className="truncate">{b.label}</span>
                                             </div>
                                             <div className="text-[11px] text-slate-500 font-mono tabular-nums">
-                                              {b.poCount} SJ terkirim
+                                              {b.poCount} {t.salesSjDeliveredUnit}
                                             </div>
                                           </td>
                                           <td className="py-2.5 px-3 text-right font-mono tabular-nums">
-                                            <div className={`font-semibold ${b.totalPcs > 0 ? 'text-emerald-700' : 'text-slate-300'}`}>
+                                            <div className={`font-semibold ${b.totalPcs > 0 ? 'text-[#24612A]' : 'text-slate-300'}`}>
                                               {b.totalPcs.toLocaleString('id-ID')}
                                             </div>
                                             <div className={`text-[11px] ${b.totalKg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                              {b.totalKg.toLocaleString('id-ID')} kg
+                                              {b.totalKg.toLocaleString('id-ID')} {t.unitKg}
                                             </div>
                                           </td>
                                           <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -2321,7 +2295,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               {b.k200Pcs.toLocaleString('id-ID')}
                                             </div>
                                             <div className={`text-[11px] ${b.k200Kg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                              {b.k200Kg.toLocaleString('id-ID')} kg
+                                              {b.k200Kg.toLocaleString('id-ID')} {t.unitKg}
                                             </div>
                                           </td>
                                           <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -2329,7 +2303,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               {b.k275Pcs.toLocaleString('id-ID')}
                                             </div>
                                             <div className={`text-[11px] ${b.k275Kg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                              {b.k275Kg.toLocaleString('id-ID')} kg
+                                              {b.k275Kg.toLocaleString('id-ID')} {t.unitKg}
                                             </div>
                                           </td>
                                           <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -2337,7 +2311,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               {b.comboPcs.toLocaleString('id-ID')}
                                             </div>
                                             <div className={`text-[11px] ${b.comboKg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                              {b.comboKg.toLocaleString('id-ID')} kg
+                                              {b.comboKg.toLocaleString('id-ID')} {t.unitKg}
                                             </div>
                                           </td>
                                           <td className="py-2.5 pl-3 pr-4 text-right font-mono tabular-nums">
@@ -2345,7 +2319,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               {b.otherPcs.toLocaleString('id-ID')}
                                             </div>
                                             <div className={`text-[11px] ${b.otherKg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
-                                              {b.otherKg.toLocaleString('id-ID')} kg
+                                              {b.otherKg.toLocaleString('id-ID')} {t.unitKg}
                                             </div>
                                           </td>
                                         </tr>
@@ -2355,28 +2329,28 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               <div className="border border-slate-200 rounded-lg bg-white overflow-hidden">
                                                 <div className="px-3 py-2 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs font-medium text-slate-700">
                                                   <span>
-                                                    Rincian Realisasi SJ {b.label} ({detailItems.length} SJ)
+                                                    {b.label} ({detailItems.length} {t.unitSJ})
                                                   </span>
                                                   <button
                                                     type="button"
                                                     onClick={() => setExpandedDeliveryMonthKey(null)}
                                                     className="text-slate-600 hover:text-slate-900 cursor-pointer"
                                                   >
-                                                    Tutup
+                                                    {t.closeBtn}
                                                   </button>
                                                 </div>
                                                 <div className="max-h-60 overflow-y-auto overflow-x-auto">
                                                   <table className="w-full text-left border-collapse text-xs">
-                                                    <thead className="sticky top-0 bg-slate-700 text-white text-[11px]">
+                                                    <thead className="sticky top-0 bg-[#334155] text-white text-[11px]">
                                                       <tr>
-                                                        <th className="py-2 px-3 font-medium">Tgl Cetak SJ</th>
-                                                        <th className="py-2 px-2.5 font-medium">No. SJ</th>
-                                                        <th className="py-2 px-2.5 font-medium">No. PO</th>
-                                                        <th className="py-2 px-2.5 font-medium">Customer</th>
-                                                        <th className="py-2 px-2.5 font-medium">Item / Artikel</th>
-                                                        <th className="py-2 px-2.5 font-medium">Kategori</th>
-                                                        <th className="py-2 px-2.5 text-right font-medium">Kirim (pcs)</th>
-                                                        <th className="py-2 px-3 text-right font-medium">Berat (kg)</th>
+                                                        <th className="py-2 px-3 font-medium">{t.salesThActualDate}</th>
+                                                        <th className="py-2 px-2.5 font-medium">{t.salesThNoSj}</th>
+                                                        <th className="py-2 px-2.5 font-medium">{t.salesThNoPo}</th>
+                                                        <th className="py-2 px-2.5 font-medium">{t.salesThCustomers}</th>
+                                                        <th className="py-2 px-2.5 font-medium">{t.salesThArtikel}</th>
+                                                        <th className="py-2 px-2.5 font-medium">{t.salesSubstanceCatCol}</th>
+                                                        <th className="py-2 px-2.5 text-right font-medium">{t.salesThDelivPcs}</th>
+                                                        <th className="py-2 px-3 text-right font-medium">{t.salesThDelivKg}</th>
                                                       </tr>
                                                     </thead>
                                                     <tbody className="divide-y divide-slate-100">
@@ -2385,7 +2359,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                                           <td className="py-1.5 px-3 font-mono tabular-nums text-slate-700 whitespace-nowrap">
                                                             {item.tanggal}
                                                           </td>
-                                                          <td className="py-1.5 px-2.5 font-mono font-semibold text-emerald-700 whitespace-nowrap">
+                                                          <td className="py-1.5 px-2.5 font-mono font-semibold text-[#24612A] whitespace-nowrap">
                                                             {item.noSJ}
                                                           </td>
                                                           <td className="py-1.5 px-2.5 font-mono text-slate-800 whitespace-nowrap">
@@ -2403,7 +2377,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                                           <td className="py-1.5 px-2.5 text-[11px] text-slate-600 whitespace-nowrap">
                                                             {item.category}
                                                           </td>
-                                                          <td className="py-1.5 px-2.5 text-right font-mono tabular-nums text-emerald-700 font-semibold">
+                                                          <td className="py-1.5 px-2.5 text-right font-mono tabular-nums text-[#24612A] font-semibold">
                                                             {item.qtyPcs.toLocaleString('id-ID')}
                                                           </td>
                                                           <td className="py-1.5 px-3 text-right font-mono tabular-nums text-slate-600">
@@ -2424,17 +2398,17 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                   {/* Grand Total Row Delivery */}
                                   <tr className="bg-slate-100 border-t-2 border-slate-300">
                                     <td className="py-2.5 pl-4 pr-3">
-                                      <div className="font-semibold text-slate-900">Total Realisasi Kirim</div>
+                                      <div className="font-semibold text-slate-900">{t.salesTotalMonthlyDelivery}</div>
                                       <div className="text-[11px] text-slate-600 font-mono tabular-nums">
-                                        {monthlyTotals.deliveries.poCount} SJ terkirim
+                                        {monthlyTotals.deliveries.poCount} {t.salesSjDeliveredUnit}
                                       </div>
                                     </td>
                                     <td className="py-2.5 px-3 text-right font-mono tabular-nums">
-                                      <div className="font-semibold text-emerald-700">
+                                      <div className="font-semibold text-[#24612A]">
                                         {monthlyTotals.deliveries.totalPcs.toLocaleString('id-ID')}
                                       </div>
                                       <div className="text-[11px] text-slate-600">
-                                        {monthlyTotals.deliveries.totalKg.toLocaleString('id-ID')} kg
+                                        {monthlyTotals.deliveries.totalKg.toLocaleString('id-ID')} {t.unitKg}
                                       </div>
                                     </td>
                                     <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -2442,7 +2416,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                         {monthlyTotals.deliveries.k200Pcs.toLocaleString('id-ID')}
                                       </div>
                                       <div className="text-[11px] text-slate-600">
-                                        {monthlyTotals.deliveries.k200Kg.toLocaleString('id-ID')} kg
+                                        {monthlyTotals.deliveries.k200Kg.toLocaleString('id-ID')} {t.unitKg}
                                       </div>
                                     </td>
                                     <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -2450,7 +2424,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                         {monthlyTotals.deliveries.k275Pcs.toLocaleString('id-ID')}
                                       </div>
                                       <div className="text-[11px] text-slate-600">
-                                        {monthlyTotals.deliveries.k275Kg.toLocaleString('id-ID')} kg
+                                        {monthlyTotals.deliveries.k275Kg.toLocaleString('id-ID')} {t.unitKg}
                                       </div>
                                     </td>
                                     <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -2458,7 +2432,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                         {monthlyTotals.deliveries.comboPcs.toLocaleString('id-ID')}
                                       </div>
                                       <div className="text-[11px] text-slate-600">
-                                        {monthlyTotals.deliveries.comboKg.toLocaleString('id-ID')} kg
+                                        {monthlyTotals.deliveries.comboKg.toLocaleString('id-ID')} {t.unitKg}
                                       </div>
                                     </td>
                                     <td className="py-2.5 pl-3 pr-4 text-right font-mono tabular-nums">
@@ -2466,7 +2440,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                         {monthlyTotals.deliveries.otherPcs.toLocaleString('id-ID')}
                                       </div>
                                       <div className="text-[11px] text-slate-600">
-                                        {monthlyTotals.deliveries.otherKg.toLocaleString('id-ID')} kg
+                                        {monthlyTotals.deliveries.otherKg.toLocaleString('id-ID')} {t.unitKg}
                                       </div>
                                     </td>
                                   </tr>
@@ -2485,251 +2459,132 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
         )}
       </section>
 
-      {/* Compact Search & Filter Bar */}
-      <div className="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 flex flex-col gap-2">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
-          <div className="relative flex-1 min-w-[220px]">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Cari No PO, Artikel, Item, Substance, Flute..."
-              className="w-full pl-8 pr-7 py-1.5 text-[11px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-slate-900/15 focus:bg-white text-slate-800 placeholder-slate-400 transition-all"
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => setSearchTerm('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 font-semibold cursor-pointer"
-              >
-                ×
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200/80 self-start md:self-auto">
+      {/* 1-Row Compact Filter Toolbar: [Kotak Cari] + [Dropdown CO] + [Dropdown Substance] + [Dropdown Flute] + [Dropdown Customer] */}
+      <div className="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 flex flex-wrap lg:flex-nowrap items-center gap-2">
+        {/* Search Input */}
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder={t.salesSearchPlaceholder}
+            className="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155] focus:bg-white text-slate-800 placeholder-slate-400 transition-colors"
+          />
+          {searchTerm && (
             <button
               type="button"
-              onClick={() => setCoFilter('ALL')}
-              className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
-                coFilter === 'ALL'
-                  ? 'bg-white text-slate-900 shadow-2xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              onClick={() => setSearchTerm('')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-700 font-semibold cursor-pointer"
+              aria-label={t.salesResetFilters}
             >
-              Semua CO
+              ×
             </button>
-            <button
-              type="button"
-              onClick={() => setCoFilter('OPEN')}
-              className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
-                coFilter === 'OPEN'
-                  ? 'bg-emerald-600 text-white shadow-2xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              CO Open
-            </button>
-            <button
-              type="button"
-              onClick={() => setCoFilter('CLOSED')}
-              className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
-                coFilter === 'CLOSED'
-                  ? 'bg-slate-700 text-white shadow-2xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              CO Closed
-            </button>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100 text-[11px]">
-          <div className="flex items-center gap-1 overflow-x-auto py-0.5">
-            <span className="text-slate-400 shrink-0 mr-1">Substance:</span>
-            <button
-              type="button"
-              onClick={() => setSubstanceK200Filter('ALL')}
-              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
-                substanceK200Filter === 'ALL'
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              Semua
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubstanceK200Filter('K200_ALL')}
-              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
-                substanceK200Filter === 'K200_ALL'
-                  ? 'bg-amber-500 text-slate-950 font-semibold'
-                  : 'bg-amber-50 text-amber-900 hover:bg-amber-100'
-              }`}
-            >
-              K200 (SW+DW)
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubstanceK200Filter('K200_SW')}
-              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
-                substanceK200Filter === 'K200_SW'
-                  ? 'bg-amber-300 text-amber-950 font-semibold'
-                  : 'bg-amber-50/70 text-amber-800 hover:bg-amber-100'
-              }`}
-            >
-              K200 SW
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubstanceK200Filter('K200_DW')}
-              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
-                substanceK200Filter === 'K200_DW'
-                  ? 'bg-sky-300 text-sky-950 font-semibold'
-                  : 'bg-sky-50 text-sky-800 hover:bg-sky-100'
-              }`}
-            >
-              K200 DW
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubstanceK200Filter('NON_K200')}
-              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
-                substanceK200Filter === 'NON_K200'
-                  ? 'bg-slate-700 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              Non-K200
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubstanceK200Filter('K275_ALL')}
-              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
-                substanceK200Filter === 'K275_ALL'
-                  ? 'bg-violet-600 text-white font-semibold'
-                  : 'bg-violet-50 text-violet-900 hover:bg-violet-100'
-              }`}
-            >
-              K275 (SW+DW)
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubstanceK200Filter('K275_SW')}
-              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
-                substanceK200Filter === 'K275_SW'
-                  ? 'bg-violet-400 text-white font-semibold'
-                  : 'bg-violet-50/70 text-violet-800 hover:bg-violet-100'
-              }`}
-            >
-              K275 SW
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubstanceK200Filter('K275_DW')}
-              className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
-                substanceK200Filter === 'K275_DW'
-                  ? 'bg-violet-500 text-white font-semibold'
-                  : 'bg-violet-50/70 text-violet-800 hover:bg-violet-100'
-              }`}
-            >
-              K275 DW
-            </button>
-          </div>
-
-          {availableFlutes.length > 0 && (
-            <div className="flex items-center gap-1 overflow-x-auto py-0.5">
-              <span className="text-slate-400 shrink-0 mr-1">Flute:</span>
-              <button
-                type="button"
-                onClick={() => setFluteFilter('ALL')}
-                className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer ${
-                  fluteFilter === 'ALL'
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                Semua
-              </button>
-              {availableFlutes.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setFluteFilter(f)}
-                  className={`px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer ${
-                    fluteFilter === f
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  }`}
-                >
-                  {f}
-                </button>
-              ))}
-            </div>
           )}
         </div>
 
-        {availableCustomers.length > 1 && (
-          <div className="flex items-center gap-1.5 pt-1.5 border-t border-slate-100 text-[11px] overflow-x-auto py-0.5">
-            <span className="text-slate-400 shrink-0 flex items-center gap-1">
-              <Building2 className="w-3 h-3" />
-              Customer:
-            </span>
-            <button
-              type="button"
-              onClick={() => setCustomerFilter('ALL')}
-              className={`px-2 py-0.5 rounded-md font-medium transition-colors shrink-0 cursor-pointer ${
-                customerFilter === 'ALL'
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              Semua ({availableCustomers.length})
-            </button>
-            {availableCustomers.map((c) => (
-              <button
-                key={c.name}
-                type="button"
-                onClick={() => setCustomerFilter(c.name)}
-                className={`px-2 py-0.5 rounded-md font-medium transition-colors shrink-0 inline-flex items-center gap-1 cursor-pointer ${
-                  customerFilter === c.name
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                <span>{c.name}</span>
-                <span className="text-[10px] font-mono opacity-75">{c.count}</span>
-              </button>
+        {/* Dropdown CO Status */}
+        <select
+          aria-label={t.salesDropdownAllCo}
+          value={coFilter}
+          onChange={(e) => setCoFilter(e.target.value as 'ALL' | 'OPEN' | 'CLOSED')}
+          className="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155] cursor-pointer shrink-0"
+        >
+          <option value="ALL">{t.salesDropdownAllCo}</option>
+          <option value="OPEN">CO Open</option>
+          <option value="CLOSED">CO Closed</option>
+        </select>
+
+        {/* Dropdown Substance */}
+        <select
+          aria-label={t.salesDropdownAllSub}
+          value={substanceK200Filter}
+          onChange={(e) => setSubstanceK200Filter(e.target.value as typeof substanceK200Filter)}
+          className="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155] cursor-pointer shrink-0"
+        >
+          <option value="ALL">{t.salesDropdownAllSub}</option>
+          <option value="K200_ALL">{t.salesK200AllOption}</option>
+          <option value="K200_SW">{t.salesK200SwOption}</option>
+          <option value="K200_DW">{t.salesK200DwOption}</option>
+          <option value="NON_K200">Non-K200</option>
+          <option value="K275_ALL">{t.salesK275AllOption}</option>
+          <option value="K275_SW">{t.salesK275SwOption}</option>
+          <option value="K275_DW">{t.salesK275DwOption}</option>
+        </select>
+
+        {/* Dropdown Flute */}
+        {availableFlutes.length > 0 && (
+          <select
+            aria-label={t.salesDropdownAllFlute}
+            value={fluteFilter}
+            onChange={(e) => setFluteFilter(e.target.value)}
+            className="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155] cursor-pointer shrink-0"
+          >
+            <option value="ALL">{t.salesDropdownAllFlute}</option>
+            {availableFlutes.map((f) => (
+              <option key={f} value={f}>
+                Flute {f}
+              </option>
             ))}
-          </div>
+          </select>
+        )}
+
+        {/* Dropdown Customer */}
+        {availableCustomers.length > 1 && (
+          <select
+            aria-label={t.salesDropdownAllCust}
+            value={customerFilter}
+            onChange={(e) => setCustomerFilter(e.target.value)}
+            className="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155] cursor-pointer max-w-[200px] shrink-0"
+          >
+            <option value="ALL">
+              {t.salesDropdownAllCust} ({availableCustomers.length})
+            </option>
+            {availableCustomers.map((c) => (
+              <option key={c.name} value={c.name}>
+                {c.name} ({c.count})
+              </option>
+            ))}
+          </select>
+        )}
+
+        {/* Conditional Reset */}
+        {hasActiveFilter && (
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>{t.salesResetFilters}</span>
+          </button>
         )}
       </div>
 
-      {/* Main Table matching Sales Order Schema */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      {/* Main Table matching Sales Order Schema with Unified Dark Slate #334155 Header */}
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto max-h-[70vh]">
-          <table className="w-full text-xs text-left border-collapse border border-slate-300">
+          <table className="w-full text-xs text-left border-collapse border border-slate-200">
             {/* 2-Tier Header strictly aligned */}
-            <thead className="bg-slate-100 text-slate-800 font-bold sticky top-0 z-20 select-none shadow-xs">
+            <thead className="bg-[#334155] text-white font-semibold sticky top-0 z-20 select-none">
               {/* Row 1 of Header */}
               <tr>
                 {/* Kolom A: Customers */}
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-left font-bold tracking-tight bg-slate-100 min-w-[150px] text-slate-900 select-none"
+                  className="px-3 py-2.5 border border-slate-500/40 text-left font-semibold tracking-tight bg-[#334155] min-w-[150px] text-white select-none"
                 >
                   <div className="flex items-center gap-1.5">
-                    <Building2 className="w-3.5 h-3.5 text-slate-600" />
-                    <span>Customers</span>
+                    <Building2 className="w-3.5 h-3.5 text-slate-300" />
+                    <span>{t.salesThCustomers}</span>
                   </div>
                 </th>
                 {/* Kolom B: Tanggal Input PO */}
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-center font-bold tracking-tight bg-slate-100 min-w-[125px] text-slate-800"
+                  className="px-3 py-2.5 border border-slate-500/40 text-center font-semibold tracking-tight bg-[#334155] min-w-[120px] text-white"
                 >
-                  Tanggal Input PO
+                  {t.salesThDatePo}
                 </th>
                 {/* Kolom C: NO PO */}
                 <th
@@ -2738,162 +2593,162 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     haptic.selection();
                     setSortByPoAsc(!sortByPoAsc);
                   }}
-                  title="Klik untuk mengubah urutan Nomor PO (A-Z Abjad & Angka)"
-                  className="px-3 py-2.5 border border-slate-300 text-center font-bold tracking-tight bg-slate-100 hover:bg-slate-200 cursor-pointer transition-colors min-w-[160px] select-none group"
+                  title={t.salesSortPoAsc}
+                  className="px-3 py-2.5 border border-slate-500/40 text-center font-semibold tracking-tight bg-[#334155] hover:bg-[#1E293B] cursor-pointer transition-colors min-w-[155px] select-none"
                 >
                   <div className="flex items-center justify-center gap-1.5">
-                    <span>NO PO</span>
+                    <span>{t.salesThNoPo}</span>
                     {sortByPoAsc ? (
-                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold font-mono bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs">
-                        <ArrowDownAZ className="w-3 h-3 text-emerald-700" />
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold font-mono bg-[#24612A] text-white border border-white/20">
+                        <ArrowDownAZ className="w-3 h-3" />
                         A-Z ↑
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-200 text-slate-600">
-                        <ArrowUpDown className="w-2.5 h-2.5 text-slate-500" />
-                        Asli
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono bg-white/10 text-slate-200">
+                        <ArrowUpDown className="w-2.5 h-2.5" />
+                        {t.salesOrigTag}
                       </span>
                     )}
                   </div>
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-center font-bold tracking-tight bg-slate-100 min-w-[140px]"
+                  className="px-3 py-2.5 border border-slate-500/40 text-center font-semibold tracking-tight bg-[#334155] min-w-[135px]"
                 >
-                  Substance
+                  {t.salesThSubstance}
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-2 py-2.5 border border-slate-300 text-center font-bold tracking-tight bg-slate-100 min-w-[80px]"
+                  className="px-2 py-2.5 border border-slate-500/40 text-center font-semibold tracking-tight bg-[#334155] min-w-[76px]"
                 >
-                  Flute
+                  {t.salesThFlute}
                 </th>
                 <th
                   colSpan={2}
-                  className="px-2 py-1.5 border border-slate-300 text-center font-bold tracking-tight bg-slate-100"
+                  className="px-2 py-1.5 border border-slate-500/40 text-center font-semibold tracking-tight bg-[#334155]"
                 >
-                  Size
+                  {t.salesThSize}
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-center font-bold tracking-tight bg-slate-100 min-w-[150px]"
+                  className="px-3 py-2.5 border border-slate-500/40 text-center font-semibold tracking-tight bg-[#334155] min-w-[145px]"
                 >
-                  Artikel
+                  {t.salesThArtikel}
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-left font-bold tracking-tight bg-slate-100 min-w-[200px]"
+                  className="px-3 py-2.5 border border-slate-500/40 text-left font-semibold tracking-tight bg-[#334155] min-w-[200px]"
                 >
-                  Item Name
+                  {t.salesThItemName}
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-right font-bold tracking-tight bg-slate-100 min-w-[110px]"
+                  className="px-3 py-2.5 border border-slate-500/40 text-right font-semibold tracking-tight bg-[#334155] min-w-[110px]"
                 >
-                  PO QTY (pcs)
+                  {t.salesThPoQty}
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-right font-bold tracking-tight bg-slate-100 min-w-[115px]"
+                  className="px-3 py-2.5 border border-slate-500/40 text-right font-semibold tracking-tight bg-[#334155] min-w-[115px]"
                 >
-                  PO Weight (kg)
+                  {t.salesThPoWeight}
                 </th>
                 {deliveryMode !== 'TOTAL_ACCUMULATION' && (
                   <th
                     rowSpan={2}
-                    className="px-3 py-2.5 border border-slate-300 text-center font-bold tracking-tight bg-slate-100 min-w-[120px]"
+                    className="px-3 py-2.5 border border-slate-500/40 text-center font-semibold tracking-tight bg-[#334155] min-w-[115px]"
                   >
-                    Planning Date
+                    {t.salesThPlanDate}
                   </th>
                 )}
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-right font-bold tracking-tight bg-slate-100 min-w-[110px]"
+                  className="px-3 py-2.5 border border-slate-500/40 text-right font-semibold tracking-tight bg-[#334155] min-w-[110px]"
                 >
-                  Planning (pcs)
+                  {t.salesThPlanPcs}
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-right font-bold tracking-tight bg-slate-100 min-w-[110px]"
+                  className="px-3 py-2.5 border border-slate-500/40 text-right font-semibold tracking-tight bg-[#334155] min-w-[110px]"
                 >
-                  Planning (kg)
+                  {t.salesThPlanKg}
                 </th>
                 {deliveryMode !== 'TOTAL_ACCUMULATION' && (
                   <>
                     <th
                       rowSpan={2}
-                      className="px-2 py-2.5 border border-slate-300 text-center font-bold tracking-tight bg-slate-100 min-w-[100px] text-slate-400"
+                      className="px-2 py-2.5 border border-slate-500/40 text-center font-semibold tracking-tight bg-[#334155] min-w-[90px] text-slate-300"
                     >
-                      Remarks
+                      {t.salesThRemarks}
                     </th>
                     <th
                       rowSpan={2}
-                      className="px-3 py-2.5 border border-slate-300 text-center font-bold tracking-tight bg-slate-100 min-w-[130px]"
+                      className="px-3 py-2.5 border border-slate-500/40 text-center font-semibold tracking-tight bg-[#334155] min-w-[125px]"
                     >
-                      Actual Delivery Date
+                      {t.salesThActualDate}
                     </th>
                     <th
                       rowSpan={2}
-                      className="px-3 py-2.5 border border-slate-300 text-center font-bold tracking-tight bg-slate-100 min-w-[120px]"
+                      className="px-3 py-2.5 border border-slate-500/40 text-center font-semibold tracking-tight bg-[#334155] min-w-[115px]"
                     >
-                      No SJ
+                      {t.salesThNoSj}
                     </th>
                   </>
                 )}
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-right font-bold tracking-tight bg-slate-100 min-w-[110px]"
+                  className="px-3 py-2.5 border border-slate-500/40 text-right font-semibold tracking-tight bg-[#334155] min-w-[110px]"
                 >
                   <div className="flex flex-col items-end">
-                    <span>Delivery (pcs)</span>
+                    <span>{t.salesThDelivPcs}</span>
                     {deliveryMode === 'TOTAL_ACCUMULATION' && (
-                      <span className="text-[9px] text-emerald-700 font-normal font-mono">(Total PO)</span>
+                      <span className="text-[9px] text-slate-300 font-normal font-mono">(Total PO)</span>
                     )}
                   </div>
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-right font-bold tracking-tight bg-slate-100 min-w-[110px]"
+                  className="px-3 py-2.5 border border-slate-500/40 text-right font-semibold tracking-tight bg-[#334155] min-w-[110px]"
                 >
                   <div className="flex flex-col items-end">
-                    <span>Delivery (kg)</span>
+                    <span>{t.salesThDelivKg}</span>
                     {deliveryMode === 'TOTAL_ACCUMULATION' && (
-                      <span className="text-[9px] text-emerald-700 font-normal font-mono">(Total PO)</span>
+                      <span className="text-[9px] text-slate-300 font-normal font-mono">(Total PO)</span>
                     )}
                   </div>
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-right font-bold tracking-tight bg-slate-100 min-w-[105px]"
+                  className="px-3 py-2.5 border border-slate-500/40 text-right font-semibold tracking-tight bg-[#334155] min-w-[105px]"
                 >
-                  Sisa OS (pcs)
+                  {t.salesThSisaPcs}
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-right font-bold tracking-tight bg-slate-100 min-w-[105px]"
+                  className="px-3 py-2.5 border border-slate-500/40 text-right font-semibold tracking-tight bg-[#334155] min-w-[105px]"
                 >
-                  Sisa OS (kg)
+                  {t.salesThSisaKg}
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-right font-bold tracking-tight bg-slate-100 min-w-[100px]"
+                  className="px-3 py-2.5 border border-slate-500/40 text-right font-semibold tracking-tight bg-[#334155] min-w-[100px]"
                 >
-                  Harga (Rp)
+                  {t.salesThHarga}
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border border-slate-300 text-right font-bold tracking-tight bg-slate-100 min-w-[100px]"
+                  className="px-3 py-2.5 border border-slate-500/40 text-right font-semibold tracking-tight bg-[#334155] min-w-[100px]"
                 >
-                  Rp/Kg
+                  {t.salesThRpKg}
                 </th>
               </tr>
 
               {/* Row 2 of Header (Sub-columns P and L for Size) */}
               <tr>
-                <th className="px-2 py-1 border border-slate-300 text-center font-bold bg-slate-100 min-w-[60px]">
+                <th className="px-2 py-1 border border-slate-500/40 text-center font-semibold bg-[#334155] min-w-[56px]">
                   P
                 </th>
-                <th className="px-2 py-1 border border-slate-300 text-center font-bold bg-slate-100 min-w-[60px]">
+                <th className="px-2 py-1 border border-slate-500/40 text-center font-semibold bg-[#334155] min-w-[56px]">
                   L
                 </th>
               </tr>
@@ -2907,7 +2762,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     colSpan={deliveryMode === 'TOTAL_ACCUMULATION' ? 19 : 23}
                     className="px-4 py-12 text-center text-slate-400"
                   >
-                    Tidak ada data yang sesuai dengan pencarian atau filter.
+                    {t.salesNoFilterMatch}
                   </td>
                 </tr>
               ) : (
@@ -2916,17 +2771,13 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                   const isK200SW = r.k200Type === 'K200_SW';
                   const isK200DW = r.k200Type === 'K200_DW';
 
-                  // Row background styling: matches user Excel highlighting when active or subtle
-                  let rowBgClass = isFallbackRow ? 'bg-slate-50/40 hover:bg-slate-100/60' : 'bg-white hover:bg-slate-50/80';
+                  // Clean neutral row styling (optional muted highlight via Tampilan toggle)
+                  let rowBgClass = isFallbackRow ? 'bg-slate-50/50 hover:bg-slate-100/70' : 'bg-white hover:bg-slate-50';
                   if (highlightK200) {
                     if (isK200SW) {
-                      rowBgClass = isFallbackRow
-                        ? 'bg-[#fffce0] hover:bg-[#fff9a6]'
-                        : 'bg-[#fff9a6] hover:bg-[#fff380]';
+                      rowBgClass = 'bg-amber-50/45 hover:bg-amber-50/80';
                     } else if (isK200DW) {
-                      rowBgClass = isFallbackRow
-                        ? 'bg-[#eaf5ff] hover:bg-[#d6edff]'
-                        : 'bg-[#d6edff] hover:bg-[#bde3ff]';
+                      rowBgClass = 'bg-slate-100/80 hover:bg-slate-200/60';
                     }
                   }
 
@@ -2942,7 +2793,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                           {r.customerCode && r.customerCode !== '-' && (
                             <span
                               className="text-[10px] px-1.5 py-0.2 rounded font-mono font-medium bg-slate-100 text-slate-600 border border-slate-200"
-                              title={`Kode Customer: ${r.customerCode}`}
+                              title={r.customerCode}
                             >
                               {r.customerCode}
                             </span>
@@ -2950,8 +2801,8 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                         </div>
                       </td>
 
-                      {/* 1. Tanggal Input PO (Kolom B - samping kanan Customers / kiri NO PO) */}
-                      <td className="px-3 py-2 border border-slate-200 text-center font-mono text-slate-700 whitespace-nowrap">
+                      {/* 1. Tanggal Input PO (Kolom B) */}
+                      <td className="px-3 py-2 border border-slate-200 text-center font-mono tabular-nums text-slate-700 whitespace-nowrap">
                         {r.dateReceivePO || ''}
                       </td>
 
@@ -2970,7 +2821,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                           <div className="flex items-center gap-1 text-slate-400 pl-3">
                             <span className="text-slate-300 font-mono text-[10px]">└</span>
                             <span className="text-[10px] italic font-mono text-slate-400">
-                              (baris ke-{r.scheduleSequence})
+                              (#{r.scheduleSequence})
                             </span>
                           </div>
                         )}
@@ -2983,34 +2834,22 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                             {r.substance}
                           </span>
                           {isK200SW && (
-                            <span
-                              className="text-[9px] font-bold px-1 py-0.2 rounded bg-amber-200 text-amber-950 border border-amber-400 font-mono"
-                              title="K200 Singlewall (SW - Kuning)"
-                            >
+                            <span className="text-[9px] font-semibold px-1 py-0.2 rounded bg-slate-100 text-slate-700 border border-slate-200 font-mono">
                               K200 SW
                             </span>
                           )}
                           {isK200DW && (
-                            <span
-                              className="text-[9px] font-bold px-1 py-0.2 rounded bg-sky-200 text-sky-950 border border-sky-400 font-mono"
-                              title="K200 Doublewall (DW - Biru)"
-                            >
+                            <span className="text-[9px] font-semibold px-1 py-0.2 rounded bg-slate-100 text-slate-700 border border-slate-200 font-mono">
                               K200 DW
                             </span>
                           )}
                           {r.k275Type === 'K275_SW' && (
-                            <span
-                              className="text-[9px] font-bold px-1 py-0.2 rounded bg-violet-100 text-violet-900 border border-violet-300 font-mono"
-                              title="K275 Singlewall (SW)"
-                            >
+                            <span className="text-[9px] font-semibold px-1 py-0.2 rounded bg-slate-100 text-slate-700 border border-slate-200 font-mono">
                               K275 SW
                             </span>
                           )}
                           {r.k275Type === 'K275_DW' && (
-                            <span
-                              className="text-[9px] font-bold px-1 py-0.2 rounded bg-violet-200 text-violet-950 border border-violet-400 font-mono"
-                              title="K275 Doublewall (DW)"
-                            >
+                            <span className="text-[9px] font-semibold px-1 py-0.2 rounded bg-slate-100 text-slate-700 border border-slate-200 font-mono">
                               K275 DW
                             </span>
                           )}
@@ -3023,12 +2862,12 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                       </td>
 
                       {/* 5. Size P */}
-                      <td className="px-2 py-2 border border-slate-200 text-center font-mono text-slate-700">
+                      <td className="px-2 py-2 border border-slate-200 text-center font-mono tabular-nums text-slate-700">
                         {r.sizeP !== '' ? r.sizeP : ''}
                       </td>
 
                       {/* 6. Size L */}
-                      <td className="px-2 py-2 border border-slate-200 text-center font-mono text-slate-700">
+                      <td className="px-2 py-2 border border-slate-200 text-center font-mono tabular-nums text-slate-700">
                         {r.sizeL !== '' ? r.sizeL : ''}
                       </td>
 
@@ -3042,49 +2881,49 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                         {r.itemName}
                       </td>
 
-                      {/* 9. Qty (Pcs) - Kolom I */}
-                      <td className="px-3 py-2 border border-slate-200 text-right font-mono font-semibold text-slate-900">
+                      {/* 9. Qty (Pcs) */}
+                      <td className="px-3 py-2 border border-slate-200 text-right font-mono tabular-nums font-semibold text-slate-900">
                         {typeof r.qtyPcs === 'number' ? r.qtyPcs.toLocaleString('id-ID') : ''}
                       </td>
 
-                      {/* 10. Qty (Kg) - Kolom J */}
-                      <td className="px-3 py-2 border border-slate-200 text-right font-mono text-slate-700">
+                      {/* 10. Qty (Kg) */}
+                      <td className="px-3 py-2 border border-slate-200 text-right font-mono tabular-nums text-slate-700">
                         {typeof r.qtyKg === 'number' ? r.qtyKg.toLocaleString('id-ID') : ''}
                       </td>
 
-                      {/* 11. Planning Date (Hanya di mode Fallback Detail SJ) */}
+                      {/* 11. Planning Date */}
                       {deliveryMode !== 'TOTAL_ACCUMULATION' && (
-                        <td className="px-3 py-2 border border-slate-200 text-center font-mono font-medium text-slate-800">
+                        <td className="px-3 py-2 border border-slate-200 text-center font-mono tabular-nums font-medium text-slate-800">
                           {r.deliveryDate || ''}
                         </td>
                       )}
 
-                      {/* 12. Qty Planning (Rencana Qty Kirim) */}
-                      <td className="px-3 py-2 border border-slate-200 text-right font-mono font-medium text-slate-800">
+                      {/* 12. Qty Planning */}
+                      <td className="px-3 py-2 border border-slate-200 text-right font-mono tabular-nums font-medium text-slate-800">
                         {typeof r.qtyDelivery === 'number'
                           ? r.qtyDelivery.toLocaleString('id-ID')
                           : r.qtyDelivery || ''}
                       </td>
 
-                      {/* 13. Kg Planning (Rencana Berat Kirim) */}
-                      <td className="px-3 py-2 border border-slate-200 text-right font-mono font-medium text-slate-800">
+                      {/* 13. Kg Planning */}
+                      <td className="px-3 py-2 border border-slate-200 text-right font-mono tabular-nums font-medium text-slate-800">
                         {typeof r.kgDelivery === 'number'
                           ? r.kgDelivery.toLocaleString('id-ID')
                           : r.kgDelivery || ''}
                       </td>
 
-                      {/* 14. Remarks, Actual Delivery Date, No SJ (Hanya di mode Fallback Detail SJ) */}
+                      {/* 14. Remarks, Actual Delivery Date, No SJ */}
                       {deliveryMode !== 'TOTAL_ACCUMULATION' && (
                         <>
                           <td className="px-2 py-2 border border-slate-200 text-center text-slate-300">
                             -
                           </td>
-                          <td className="px-3 py-2 border border-slate-200 text-center font-mono text-slate-800">
+                          <td className="px-3 py-2 border border-slate-200 text-center font-mono tabular-nums text-slate-800">
                             {r.actualDeliveryDate || ''}
                           </td>
                           <td className="px-3 py-2 border border-slate-200 text-center font-mono">
                             {r.noSJ && r.noSJ !== '-' ? (
-                              <span className="font-semibold text-slate-900">{r.noSJ}</span>
+                              <span className="font-semibold text-[#24612A]">{r.noSJ}</span>
                             ) : r.noSJ === '-' ? (
                               <span className="text-slate-400">-</span>
                             ) : (
@@ -3095,42 +2934,54 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                       )}
 
                       {/* Qty Delivery (Actual / Realisasi Kirim PCS) */}
-                      <td className="px-3 py-2 border border-slate-200 text-right font-mono font-medium text-slate-900">
+                      <td className="px-3 py-2 border border-slate-200 text-right font-mono tabular-nums font-semibold text-[#24612A]">
                         {typeof r.actualQtyDelivery === 'number'
                           ? r.actualQtyDelivery.toLocaleString('id-ID')
                           : r.actualQtyDelivery || ''}
                       </td>
 
                       {/* Kg Delivery (Actual / Realisasi Kirim KG) */}
-                      <td className="px-3 py-2 border border-slate-200 text-right font-mono font-medium text-slate-900">
+                      <td className="px-3 py-2 border border-slate-200 text-right font-mono tabular-nums font-semibold text-[#24612A]">
                         {typeof r.actualKgDelivery === 'number'
                           ? r.actualKgDelivery.toLocaleString('id-ID')
                           : r.actualKgDelivery || ''}
                       </td>
 
                       {/* Sisa OS (pcs) */}
-                      <td className="px-3 py-2 border border-slate-200 text-right font-mono font-medium text-amber-800">
+                      <td
+                        className={`px-3 py-2 border border-slate-200 text-right font-mono tabular-nums font-medium ${
+                          typeof r.sisaOsPcs === 'number' && r.sisaOsPcs > 0
+                            ? 'text-amber-700'
+                            : 'text-slate-500'
+                        }`}
+                      >
                         {typeof r.sisaOsPcs === 'number'
                           ? r.sisaOsPcs.toLocaleString('id-ID')
                           : r.sisaOsPcs || ''}
                       </td>
 
                       {/* Sisa OS (kg) */}
-                      <td className="px-3 py-2 border border-slate-200 text-right font-mono font-medium text-amber-800">
+                      <td
+                        className={`px-3 py-2 border border-slate-200 text-right font-mono tabular-nums font-medium ${
+                          typeof r.sisaOsKg === 'number' && r.sisaOsKg > 0
+                            ? 'text-amber-700'
+                            : 'text-slate-500'
+                        }`}
+                      >
                         {typeof r.sisaOsKg === 'number'
                           ? r.sisaOsKg.toLocaleString('id-ID')
                           : r.sisaOsKg || ''}
                       </td>
 
                       {/* Harga (Rp) */}
-                      <td className="px-3 py-2 border border-slate-200 text-right font-mono font-medium text-slate-900">
+                      <td className="px-3 py-2 border border-slate-200 text-right font-mono tabular-nums font-medium text-slate-900">
                         {r.harga !== '' && typeof r.harga === 'number'
                           ? `Rp ${r.harga.toLocaleString('id-ID')}`
                           : ''}
                       </td>
 
                       {/* Rp/Kg */}
-                      <td className="px-3 py-2 border border-slate-200 text-right font-mono font-medium text-slate-900">
+                      <td className="px-3 py-2 border border-slate-200 text-right font-mono tabular-nums font-medium text-slate-900">
                         {r.rpPerKg !== '' && typeof r.rpPerKg === 'number'
                           ? `Rp ${r.rpPerKg.toLocaleString('id-ID')}`
                           : ''}
@@ -3142,60 +2993,60 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
             </tbody>
 
             {/* Total Footer: Clean, unified Grand Total row */}
-            <tfoot className="sticky bottom-0 z-10 border-t-2 border-slate-300 shadow-md">
-              <tr className="bg-slate-100 font-bold text-slate-900 text-xs">
+            <tfoot className="sticky bottom-0 z-10 border-t-2 border-slate-300 shadow-sm">
+              <tr className="bg-slate-50 font-bold text-slate-900 text-xs">
                 <td
                   colSpan={9}
-                  className="px-3 py-2.5 border border-slate-300 text-center font-bold tracking-wider uppercase text-slate-800"
+                  className="px-3 py-2.5 border border-slate-200 text-center font-bold tracking-wider uppercase text-slate-800"
                 >
-                  GRAND TOTAL REKAPITULASI SALES ({totals.totalPos} NO PO / {totals.totalArtikels} ARTIKEL)
+                  {t.salesGrandTotalLabel} ({totals.totalPos} {t.unitPoShort} / {totals.totalArtikels} {t.salesThArtikel})
                 </td>
-                <td className="px-3 py-2.5 border border-slate-300 text-right font-mono font-black text-slate-900">
+                <td className="px-3 py-2.5 border border-slate-200 text-right font-mono tabular-nums font-bold text-slate-900">
                   {totals.sumQtyPcs.toLocaleString('id-ID')}
                 </td>
-                <td className="px-3 py-2.5 border border-slate-300 text-right font-mono font-black text-slate-900">
+                <td className="px-3 py-2.5 border border-slate-200 text-right font-mono tabular-nums font-bold text-slate-900">
                   {totals.sumQtyKg.toLocaleString('id-ID')}
                 </td>
                 {deliveryMode !== 'TOTAL_ACCUMULATION' && (
-                  <td className="px-3 py-2.5 border border-slate-300 text-center text-slate-400">
+                  <td className="px-3 py-2.5 border border-slate-200 text-center text-slate-400">
                     -
                   </td>
                 )}
-                <td className="px-3 py-2.5 border border-slate-300 text-right font-mono font-black text-slate-900 bg-slate-200/50">
+                <td className="px-3 py-2.5 border border-slate-200 text-right font-mono tabular-nums font-bold text-slate-900 bg-slate-100/70">
                   {totals.sumQtyDelivery.toLocaleString('id-ID')}
                 </td>
-                <td className="px-3 py-2.5 border border-slate-300 text-right font-mono font-black text-slate-900 bg-slate-200/50">
+                <td className="px-3 py-2.5 border border-slate-200 text-right font-mono tabular-nums font-bold text-slate-900 bg-slate-100/70">
                   {totals.sumKgDelivery.toLocaleString('id-ID')}
                 </td>
                 {deliveryMode !== 'TOTAL_ACCUMULATION' && (
                   <>
-                    <td className="px-2 py-2.5 border border-slate-300 text-center text-slate-400">
+                    <td className="px-2 py-2.5 border border-slate-200 text-center text-slate-400">
                       -
                     </td>
-                    <td className="px-3 py-2.5 border border-slate-300 text-center text-slate-400">
+                    <td className="px-3 py-2.5 border border-slate-200 text-center text-slate-400">
                       -
                     </td>
-                    <td className="px-3 py-2.5 border border-slate-300 text-center font-mono font-bold text-slate-700">
-                      {totals.totalSJs > 0 ? `${totals.totalSJs} SJ` : '-'}
+                    <td className="px-3 py-2.5 border border-slate-200 text-center font-mono tabular-nums font-bold text-slate-700">
+                      {totals.totalSJs > 0 ? `${totals.totalSJs} ${t.unitSJ}` : '-'}
                     </td>
                   </>
                 )}
-                <td className="px-3 py-2.5 border border-slate-300 text-right font-mono font-black text-emerald-800 bg-emerald-100/60">
+                <td className="px-3 py-2.5 border border-slate-200 text-right font-mono tabular-nums font-bold text-[#24612A] bg-[#24612A]/10">
                   {totals.sumActualQtyDelivery.toLocaleString('id-ID')}
                 </td>
-                <td className="px-3 py-2.5 border border-slate-300 text-right font-mono font-black text-emerald-800 bg-emerald-100/60">
+                <td className="px-3 py-2.5 border border-slate-200 text-right font-mono tabular-nums font-bold text-[#24612A] bg-[#24612A]/10">
                   {totals.sumActualKgDelivery.toLocaleString('id-ID')}
                 </td>
-                <td className="px-3 py-2.5 border border-slate-300 text-right font-mono font-black text-amber-800 bg-amber-50/70">
+                <td className="px-3 py-2.5 border border-slate-200 text-right font-mono tabular-nums font-bold text-amber-800 bg-amber-50">
                   {totals.sumSisaOsPcs.toLocaleString('id-ID')}
                 </td>
-                <td className="px-3 py-2.5 border border-slate-300 text-right font-mono font-black text-amber-800 bg-amber-50/70">
+                <td className="px-3 py-2.5 border border-slate-200 text-right font-mono tabular-nums font-bold text-amber-800 bg-amber-50">
                   {totals.sumSisaOsKg.toLocaleString('id-ID')}
                 </td>
-                <td className="px-3 py-2.5 border border-slate-300 text-center text-slate-400">
+                <td className="px-3 py-2.5 border border-slate-200 text-center text-slate-400">
                   -
                 </td>
-                <td className="px-3 py-2.5 border border-slate-300 text-center text-slate-400">
+                <td className="px-3 py-2.5 border border-slate-200 text-center text-slate-400">
                   -
                 </td>
               </tr>

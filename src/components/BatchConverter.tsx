@@ -10,20 +10,12 @@ import {
   CheckCircle2,
   AlertCircle,
   Clock,
-  Sparkles,
   ExternalLink,
-  Layers,
-  ChevronRight,
   Filter,
   Search,
   Check,
   Eye,
-  FileText,
-  Boxes,
-  PackageCheck,
-  ArrowRight,
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { BatchFileItem, ExcelExportScope, ExtractedRecord } from '../types';
 import {
   convertSingleRawFile,
@@ -186,12 +178,6 @@ export function BatchConverter({
 
     setIsProcessing(false);
     haptic.success();
-    confetti({
-      particleCount: 80,
-      spread: 80,
-      origin: { y: 0.6 },
-      colors: ['#22c55e', '#3b82f6', '#f59e0b'],
-    });
     setActionMessage('Konversi batch selesai! Anda dapat mengunduh seluruh file secara instan.');
   };
 
@@ -223,12 +209,6 @@ export function BatchConverter({
       const res = await downloadAllAsZip(items, 'BLACKEYE_BATCH_EXCEL');
       if (res.success) {
         haptic.success();
-        confetti({
-          particleCount: 70,
-          spread: 70,
-          origin: { y: 0.6 },
-          colors: ['#22c55e', '#FF6B35', '#2563eb'],
-        });
         setActionMessage(`File ZIP "${res.zipFileName}" (${res.count} file Excel) berhasil diunduh!`);
       }
     } catch (err: any) {
@@ -252,12 +232,6 @@ export function BatchConverter({
     try {
       const filename = exportCombinedMasterWorkbook(items, selectedScope);
       haptic.success();
-      confetti({
-        particleCount: 70,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#22c55e', '#FF6B35', '#2563eb'],
-      });
       setActionMessage(`Master Excel gabungan "${filename}" (${successful.length} file) berhasil diunduh!`);
     } catch (err: any) {
       setActionMessage(err?.message || 'Gagal menggabungkan file ke Master Excel.');
@@ -293,40 +267,32 @@ export function BatchConverter({
   }, [items.length]);
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="space-y-4">
       {/* Banner Action Message */}
       {actionMessage && (
-        <div className="p-3 px-4 bg-white border-2 border-[#141414] shadow-[2px_2px_0px_#141414] flex items-center justify-between gap-3 text-xs font-mono">
-          <div className="flex items-center gap-2 text-[#141414]">
-            <CheckCircle2 className="w-4 h-4 text-[#25D366] shrink-0" />
-            <span className="font-bold">{actionMessage}</span>
+        <div className="p-3 px-4 bg-white border border-slate-200 rounded-xl flex items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-slate-800">
+            <CheckCircle2 className="w-4 h-4 text-[#24612A] shrink-0" />
+            <span className="font-medium">{actionMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setActionMessage(null)}
-            className="text-[11px] font-bold uppercase underline cursor-pointer hover:text-[#FF6B35]"
+            className="text-[11px] font-semibold text-slate-500 hover:text-slate-900 cursor-pointer"
           >
             Tutup
           </button>
         </div>
       )}
 
-      {/* Top Bento Control Hub */}
-      <div className="p-5 bg-white border-2 border-[#141414] shadow-[2px_2px_0px_#141414]">
+      {/* Top Control Hub */}
+      <div className="p-4 sm:p-5 bg-white border border-slate-200 rounded-xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2 py-0.5 bg-[#FF6B35] text-white text-[10px] font-mono font-bold uppercase tracking-wider">
-                UNLIMITED BATCH CONVERTER
-              </span>
-              <span className="px-2 py-0.5 bg-[#141414] text-white text-[10px] font-mono font-bold uppercase tracking-wider">
-                AUTO-CONVERT KE EXCEL
-              </span>
-            </div>
-            <h2 className="text-base sm:text-lg font-black uppercase tracking-tight text-[#141414] mt-1">
+            <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
               Konversi Sekaligus Banyak File Mentah ERP ke Excel
             </h2>
-            <p className="text-xs font-mono text-[#141414]/70 mt-0.5">
+            <p className="text-xs text-slate-500 mt-1">
               Upload puluhan hingga ratusan file mentah SYMIX sekaligus. Sistem langsung mengonversi menjadi file Excel siap pakai dalam 1 klik.
             </p>
           </div>
@@ -348,10 +314,10 @@ export function BatchConverter({
                 haptic.selection();
                 fileInputRef.current?.click();
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-[#F0F0EE] text-[#141414] border-2 border-[#141414] text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0px_#141414] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
             >
-              <Upload className="w-3.5 h-3.5 text-[#FF6B35]" />
-              <span>+ Tambah File</span>
+              <Upload className="w-3.5 h-3.5 text-[#334155]" />
+              <span>Tambah File</span>
             </button>
 
             {items.some((i) => i.status === 'pending' || i.status === 'error') && (
@@ -359,7 +325,7 @@ export function BatchConverter({
                 type="button"
                 onClick={() => startConversion()}
                 disabled={isProcessing}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FF6B35] hover:bg-[#e05624] text-white border-2 border-[#141414] text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0px_#141414] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#334155] hover:bg-[#1E293B] text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
                 <span>{isProcessing ? 'Mengonversi...' : 'Konversi Semua'}</span>
@@ -372,12 +338,12 @@ export function BatchConverter({
                   type="button"
                   onClick={handleDownloadZip}
                   disabled={isZipping}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#25D366] hover:bg-[#20ba5a] text-white border-2 border-[#141414] text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0px_#141414] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#24612A] hover:bg-[#1D4F22] text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
                   title="Unduh seluruh file Excel hasil konversi dalam 1 arsip ZIP"
                 >
                   <Archive className="w-3.5 h-3.5" />
                   <span>Download Semua (.ZIP)</span>
-                  <span className="ml-0.5 px-1.5 py-0.2 bg-black/20 text-[10px] font-mono rounded">
+                  <span className="ml-0.5 px-1.5 py-0.5 bg-white/15 text-[10px] font-mono rounded">
                     {stats.completedFiles} File
                   </span>
                 </button>
@@ -386,10 +352,10 @@ export function BatchConverter({
                   type="button"
                   onClick={handleDownloadMasterCombined}
                   disabled={isMerging}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#141414] hover:bg-black text-white border-2 border-[#141414] text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0px_#141414] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#334155] hover:bg-[#1E293B] text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
                   title="Gabungkan seluruh data file menjadi 1 file Excel Master dengan tab per customer"
                 >
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
                   <span>Gabung ke 1 Master Excel</span>
                 </button>
               </>
@@ -399,7 +365,7 @@ export function BatchConverter({
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="inline-flex items-center gap-1 px-2.5 py-2 bg-white hover:bg-red-50 text-red-600 border-2 border-[#141414] text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0px_#141414] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-2 bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                 title="Kosongkan seluruh antrean"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -410,11 +376,11 @@ export function BatchConverter({
         </div>
 
         {/* Scope Selector & Settings Bar */}
-        <div className="mt-4 pt-3 border-t-2 border-[#141414]/15 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs font-mono">
+        <div className="mt-4 pt-3 border-t border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-bold text-[#141414] uppercase text-[11px] flex items-center gap-1">
-              <Filter className="w-3 h-3 text-[#FF6B35]" />
-              Filter Scope Hasil Export:
+            <span className="font-semibold text-slate-500 uppercase tracking-wider text-[11px] flex items-center gap-1">
+              <Filter className="w-3 h-3 text-slate-400" />
+              Scope Export:
             </span>
             <div className="flex flex-wrap gap-1">
               {[
@@ -430,12 +396,11 @@ export function BatchConverter({
                   onClick={() => {
                     haptic.selection();
                     setSelectedScope(opt.id as ExcelExportScope);
-                    // If items already exist, offer re-export
                   }}
-                  className={`px-2 py-1 border border-[#141414] text-[11px] font-bold uppercase transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer ${
                     selectedScope === opt.id
-                      ? 'bg-[#141414] text-white shadow-[1px_1px_0px_#141414]'
-                      : 'bg-white hover:bg-[#F0F0EE] text-[#141414]'
+                      ? 'bg-[#334155] text-white border-[#334155] font-semibold'
+                      : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
                   }`}
                 >
                   {opt.label}
@@ -444,17 +409,17 @@ export function BatchConverter({
             </div>
           </div>
 
-          <div className="text-[11px] text-[#141414]/70">
+          <div className="text-[11px] font-mono text-slate-500">
             {stats.completedFiles} dari {stats.totalFiles} file selesai ({progressPercent}%)
           </div>
         </div>
 
-        {/* Animated Progress Bar */}
+        {/* Progress Bar */}
         {items.length > 0 && (
           <div className="mt-3">
-            <div className="w-full h-3 bg-[#E5E5E5] border border-[#141414] overflow-hidden p-0.5">
+            <div className="w-full h-2 bg-slate-100 border border-slate-200 rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#25D366] transition-all duration-300 ease-out"
+                className="h-full bg-[#24612A] transition-all duration-300 ease-out"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -464,43 +429,43 @@ export function BatchConverter({
 
       {/* Aggregate Stats Cards */}
       {items.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div className="p-3 bg-white border-2 border-[#141414] shadow-[2px_2px_0px_#141414]">
-            <span className="text-[10px] font-mono uppercase text-[#141414]/60 font-bold block">Total File</span>
-            <div className="text-xl font-black font-mono mt-0.5 text-[#141414]">{stats.totalFiles}</div>
-            <span className="text-[10px] font-mono text-[#25D366] font-bold">
-              {stats.completedFiles} Sukses {stats.failedFiles > 0 ? `• ${stats.failedFiles} Gagal` : ''}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+          <div className="p-3.5 bg-white border border-slate-200 rounded-xl">
+            <span className="text-[11px] text-slate-500 font-semibold block">Total File</span>
+            <div className="text-xl font-bold font-mono mt-1 text-slate-900">{stats.totalFiles}</div>
+            <span className="text-[11px] font-mono text-[#24612A] font-semibold">
+              {stats.completedFiles} Sukses{stats.failedFiles > 0 ? ` · ${stats.failedFiles} Gagal` : ''}
             </span>
           </div>
 
-          <div className="p-3 bg-white border-2 border-[#141414] shadow-[2px_2px_0px_#141414]">
-            <span className="text-[10px] font-mono uppercase text-[#141414]/60 font-bold block">Total PO Extracted</span>
-            <div className="text-xl font-black font-mono mt-0.5 text-[#141414]">{stats.totalPOs.toLocaleString('id-ID')}</div>
-            <span className="text-[10px] font-mono text-[#141414]/60">{stats.totalUniqueArticles} Artikel</span>
+          <div className="p-3.5 bg-white border border-slate-200 rounded-xl">
+            <span className="text-[11px] text-slate-500 font-semibold block">Total PO Extracted</span>
+            <div className="text-xl font-bold font-mono mt-1 text-slate-900">{stats.totalPOs.toLocaleString('id-ID')}</div>
+            <span className="text-[11px] font-mono text-slate-500">{stats.totalUniqueArticles} Artikel</span>
           </div>
 
-          <div className="p-3 bg-white border-2 border-[#141414] shadow-[2px_2px_0px_#141414]">
-            <span className="text-[10px] font-mono uppercase text-[#141414]/60 font-bold block">Total QTY Order</span>
-            <div className="text-xl font-black font-mono mt-0.5 text-[#141414]">{stats.totalQtyPcs.toLocaleString('id-ID')}</div>
-            <span className="text-[10px] font-mono text-[#141414]/60">PCS</span>
+          <div className="p-3.5 bg-white border border-slate-200 rounded-xl">
+            <span className="text-[11px] text-slate-500 font-semibold block">Total QTY Order</span>
+            <div className="text-xl font-bold font-mono mt-1 text-slate-900">{stats.totalQtyPcs.toLocaleString('id-ID')}</div>
+            <span className="text-[11px] font-mono text-slate-500">PCS</span>
           </div>
 
-          <div className="p-3 bg-white border-2 border-[#141414] shadow-[2px_2px_0px_#141414]">
-            <span className="text-[10px] font-mono uppercase text-[#141414]/60 font-bold block">Total Sisa OS</span>
-            <div className="text-xl font-black font-mono mt-0.5 text-amber-600">{stats.totalSisaOSPcs.toLocaleString('id-ID')}</div>
-            <span className="text-[10px] font-mono text-amber-700">PCS Terutang</span>
+          <div className="p-3.5 bg-white border border-slate-200 rounded-xl">
+            <span className="text-[11px] text-slate-500 font-semibold block">Total Sisa OS</span>
+            <div className="text-xl font-bold font-mono mt-1 text-amber-700">{stats.totalSisaOSPcs.toLocaleString('id-ID')}</div>
+            <span className="text-[11px] font-mono text-amber-700">PCS Terutang</span>
           </div>
 
-          <div className="p-3 bg-white border-2 border-[#141414] shadow-[2px_2px_0px_#141414]">
-            <span className="text-[10px] font-mono uppercase text-[#141414]/60 font-bold block">Total Terkirim</span>
-            <div className="text-xl font-black font-mono mt-0.5 text-[#25D366]">{stats.totalTerkirimPcs.toLocaleString('id-ID')}</div>
-            <span className="text-[10px] font-mono text-[#25D366]">PCS Delivery</span>
+          <div className="p-3.5 bg-white border border-slate-200 rounded-xl">
+            <span className="text-[11px] text-slate-500 font-semibold block">Total Terkirim</span>
+            <div className="text-xl font-bold font-mono mt-1 text-[#24612A]">{stats.totalTerkirimPcs.toLocaleString('id-ID')}</div>
+            <span className="text-[11px] font-mono text-[#24612A]">PCS Delivery</span>
           </div>
 
-          <div className="p-3 bg-white border-2 border-[#141414] shadow-[2px_2px_0px_#141414]">
-            <span className="text-[10px] font-mono uppercase text-[#141414]/60 font-bold block">Stock Ready (FIFO)</span>
-            <div className="text-xl font-black font-mono mt-0.5 text-[#2563EB]">{stats.totalStockPcs.toLocaleString('id-ID')}</div>
-            <span className="text-[10px] font-mono text-[#2563EB]">PCS Siap Kirim</span>
+          <div className="p-3.5 bg-white border border-slate-200 rounded-xl">
+            <span className="text-[11px] text-slate-500 font-semibold block">Stock Ready (FIFO)</span>
+            <div className="text-xl font-bold font-mono mt-1 text-[#24612A]">{stats.totalStockPcs.toLocaleString('id-ID')}</div>
+            <span className="text-[11px] font-mono text-[#24612A]">PCS Siap Kirim</span>
           </div>
         </div>
       )}
@@ -515,43 +480,43 @@ export function BatchConverter({
           onDragLeave={() => setIsDragOver(false)}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`p-10 sm:p-14 border-2 border-dashed transition-all cursor-pointer text-center bg-white shadow-[2px_2px_0px_#141414] ${
+          className={`p-10 sm:p-14 border border-dashed rounded-xl transition-colors cursor-pointer text-center bg-white ${
             isDragOver
-              ? 'border-[#FF6B35] bg-[#FFF5F0]'
-              : 'border-[#141414] hover:bg-[#F9F9F8]'
+              ? 'border-[#24612A] bg-[#24612A]/5'
+              : 'border-slate-300 hover:bg-slate-50/70'
           }`}
         >
-          <div className="w-16 h-16 bg-[#141414] text-white border-2 border-[#141414] flex items-center justify-center mx-auto mb-4 shadow-[2px_2px_0px_#141414]">
-            <Files className="w-8 h-8 text-[#FF6B35]" />
+          <div className="w-14 h-14 bg-slate-100 text-[#334155] border border-slate-200 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <Files className="w-7 h-7 text-[#334155]" />
           </div>
-          <h3 className="text-base sm:text-lg font-black uppercase tracking-tight text-[#141414]">
+          <h3 className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
             Tarik & Lepas Banyak File Mentah Sekaligus ke Sini
           </h3>
-          <p className="text-xs font-mono text-[#141414]/70 mt-1 max-w-lg mx-auto">
-            Bebas tanpa batas jumlah file. Pilih puluhan file ERP (.xlsx, .xls, .csv). Seluruh file akan langsung diproses dan siap diunduh dalam format Excel 15 kolom terstandarisasi.
+          <p className="text-xs text-slate-500 mt-1.5 max-w-lg mx-auto">
+            Bebas tanpa batas jumlah file. Pilih puluhan file ERP (.xlsx, .xls, .csv). Seluruh file akan langsung diproses dan siap diunduh dalam format Excel terstandarisasi.
           </p>
-          <div className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 bg-[#141414] hover:bg-black text-white text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0px_#141414]">
-            <Upload className="w-4 h-4 text-emerald-400" />
+          <div className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 bg-[#334155] hover:bg-[#1E293B] text-white text-xs font-semibold rounded-lg transition-colors">
+            <Upload className="w-4 h-4" />
             <span>Pilih Banyak File dari Komputer</span>
           </div>
         </div>
       ) : (
         /* File List Table & Management */
-        <div className="p-5 bg-white border-2 border-[#141414] shadow-[2px_2px_0px_#141414] space-y-4">
+        <div className="p-4 sm:p-5 bg-white border border-slate-200 rounded-xl space-y-4">
           {/* List Search & Filter Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-[#141414]/40 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nama file dalam antrean..."
-                className="w-full pl-9 pr-3 py-1.5 border-2 border-[#141414] bg-white text-xs font-mono text-[#141414] placeholder:text-[#141414]/40 focus:outline-none focus:ring-1 focus:ring-[#FF6B35]"
+                className="w-full pl-9 pr-3 py-1.5 border border-slate-200 rounded-lg bg-slate-50 text-xs font-mono text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#334155]"
               />
             </div>
 
-            <div className="flex items-center gap-1.5 self-end sm:self-auto">
+            <div className="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 self-end sm:self-auto">
               {(['ALL', 'SUCCESS', 'PENDING', 'ERROR'] as const).map((st) => (
                 <button
                   key={st}
@@ -560,10 +525,10 @@ export function BatchConverter({
                     haptic.selection();
                     setStatusFilter(st);
                   }}
-                  className={`px-2.5 py-1 border border-[#141414] text-[10px] font-mono font-bold uppercase cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                     statusFilter === st
-                      ? 'bg-[#141414] text-white'
-                      : 'bg-[#F0F0EE] hover:bg-white text-[#141414]'
+                      ? 'bg-[#334155] text-white font-semibold'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {st === 'ALL' && `Semua (${items.length})`}
@@ -576,22 +541,22 @@ export function BatchConverter({
           </div>
 
           {/* Table List of Converted Files */}
-          <div className="border-2 border-[#141414] overflow-x-auto">
+          <div className="border border-slate-200 rounded-lg overflow-x-auto">
             <table className="w-full text-left text-xs font-mono border-collapse">
               <thead>
-                <tr className="bg-[#141414] text-white text-[11px] font-bold uppercase tracking-wider">
-                  <th className="p-2.5 px-3 border-r border-[#333]">No</th>
-                  <th className="p-2.5 px-3 border-r border-[#333]">File Asal (Mentah)</th>
-                  <th className="p-2.5 px-3 border-r border-[#333]">File Hasil (.xlsx)</th>
-                  <th className="p-2.5 px-3 border-r border-[#333]">Status</th>
-                  <th className="p-2.5 px-3 border-r border-[#333] text-right">PO</th>
-                  <th className="p-2.5 px-3 border-r border-[#333] text-right">QTY Order</th>
-                  <th className="p-2.5 px-3 border-r border-[#333] text-right">Sisa OS</th>
-                  <th className="p-2.5 px-3 border-r border-[#333] text-right">Stock Ready</th>
+                <tr className="bg-[#334155] text-white text-[11px] font-semibold tracking-wider">
+                  <th className="p-2.5 px-3 border-r border-slate-500/40">No</th>
+                  <th className="p-2.5 px-3 border-r border-slate-500/40">File Asal (Mentah)</th>
+                  <th className="p-2.5 px-3 border-r border-slate-500/40">File Hasil (.xlsx)</th>
+                  <th className="p-2.5 px-3 border-r border-slate-500/40">Status</th>
+                  <th className="p-2.5 px-3 border-r border-slate-500/40 text-right">PO</th>
+                  <th className="p-2.5 px-3 border-r border-slate-500/40 text-right">QTY Order</th>
+                  <th className="p-2.5 px-3 border-r border-slate-500/40 text-right">Sisa OS</th>
+                  <th className="p-2.5 px-3 border-r border-slate-500/40 text-right">Stock Ready</th>
                   <th className="p-2.5 px-3 text-center">Aksi Cepat</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#141414]/20">
+              <tbody className="divide-y divide-slate-200">
                 {filteredItems.map((item, idx) => {
                   const fileSizeStr =
                     item.rawFileSize > 1024 * 1024
@@ -601,46 +566,46 @@ export function BatchConverter({
                   return (
                     <tr
                       key={item.id}
-                      className="hover:bg-[#F9F9F8] transition-colors"
+                      className="hover:bg-slate-50 transition-colors"
                     >
-                      <td className="p-2.5 px-3 border-r border-[#141414]/20 font-bold text-[#141414]/70">
+                      <td className="p-2.5 px-3 border-r border-slate-200/70 font-semibold text-slate-400">
                         {idx + 1}
                       </td>
-                      <td className="p-2.5 px-3 border-r border-[#141414]/20 font-bold text-[#141414] max-w-[220px] truncate">
+                      <td className="p-2.5 px-3 border-r border-slate-200/70 font-semibold text-slate-900 max-w-[220px] truncate">
                         <div className="flex items-center gap-1.5">
-                          <FileSpreadsheet className="w-3.5 h-3.5 text-[#141414]/60 shrink-0" />
+                          <FileSpreadsheet className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                           <span title={item.rawFileName} className="truncate">
                             {item.rawFileName}
                           </span>
                         </div>
-                        <span className="text-[10px] text-[#141414]/50 block">
-                          {fileSizeStr} {item.durationMs ? `• ${item.durationMs}ms` : ''}
+                        <span className="text-[10px] text-slate-400 font-normal block">
+                          {fileSizeStr} {item.durationMs ? `· ${item.durationMs}ms` : ''}
                         </span>
                       </td>
-                      <td className="p-2.5 px-3 border-r border-[#141414]/20 font-bold text-emerald-800 max-w-[220px] truncate">
+                      <td className="p-2.5 px-3 border-r border-slate-200/70 font-semibold text-[#24612A] max-w-[220px] truncate">
                         {item.outputFileName ? (
                           <span title={item.outputFileName} className="truncate">
                             {item.outputFileName}
                           </span>
                         ) : (
-                          <span className="text-[#141414]/40">-</span>
+                          <span className="text-slate-400">-</span>
                         )}
                       </td>
-                      <td className="p-2.5 px-3 border-r border-[#141414]/20 whitespace-nowrap">
+                      <td className="p-2.5 px-3 border-r border-slate-200/70 whitespace-nowrap">
                         {item.status === 'success' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#25D366]/15 border border-[#25D366] text-[#16853f] font-bold text-[10px] uppercase">
-                            <Check className="w-3 h-3 text-[#25D366]" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#24612A]/10 border border-[#24612A]/25 text-[#24612A] rounded font-semibold text-[10px]">
+                            <Check className="w-3 h-3 text-[#24612A]" />
                             Sukses
                           </span>
                         )}
                         {item.status === 'processing' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-50 border border-amber-400 text-amber-700 font-bold text-[10px] uppercase animate-pulse">
-                            <RefreshCw className="w-3 h-3 animate-spin text-amber-600" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-50 border border-amber-200 text-amber-700 rounded font-semibold text-[10px]">
+                            <RefreshCw className="w-3 h-3 animate-spin text-amber-700" />
                             Memproses...
                           </span>
                         )}
                         {item.status === 'pending' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 border border-gray-400 text-gray-700 font-bold text-[10px] uppercase">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 border border-slate-200 text-slate-600 rounded font-semibold text-[10px]">
                             <Clock className="w-3 h-3" />
                             Antre
                           </span>
@@ -648,23 +613,23 @@ export function BatchConverter({
                         {item.status === 'error' && (
                           <span
                             title={item.errorMessage}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-100 border border-red-500 text-red-700 font-bold text-[10px] uppercase cursor-help"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-50 border border-rose-200 text-rose-700 rounded font-semibold text-[10px] cursor-help"
                           >
                             <AlertCircle className="w-3 h-3" />
                             Gagal
                           </span>
                         )}
                       </td>
-                      <td className="p-2.5 px-3 border-r border-[#141414]/20 text-right font-bold">
+                      <td className="p-2.5 px-3 border-r border-slate-200/70 text-right font-semibold text-slate-900">
                         {item.summary ? item.summary.totalPOs.toLocaleString('id-ID') : '-'}
                       </td>
-                      <td className="p-2.5 px-3 border-r border-[#141414]/20 text-right">
+                      <td className="p-2.5 px-3 border-r border-slate-200/70 text-right text-slate-700">
                         {item.summary ? item.summary.totalQtyOrderPcs.toLocaleString('id-ID') : '-'}
                       </td>
-                      <td className="p-2.5 px-3 border-r border-[#141414]/20 text-right text-amber-700 font-bold">
+                      <td className="p-2.5 px-3 border-r border-slate-200/70 text-right text-amber-700 font-semibold">
                         {item.summary ? item.summary.totalSisaOSPcs.toLocaleString('id-ID') : '-'}
                       </td>
-                      <td className="p-2.5 px-3 border-r border-[#141414]/20 text-right text-blue-700 font-bold">
+                      <td className="p-2.5 px-3 border-r border-slate-200/70 text-right text-[#24612A] font-semibold">
                         {item.summary ? item.summary.totalStockPcs.toLocaleString('id-ID') : '-'}
                       </td>
                       <td className="p-2.5 px-3 text-center whitespace-nowrap">
@@ -674,10 +639,10 @@ export function BatchConverter({
                               <button
                                 type="button"
                                 onClick={() => handleDownloadSingle(item)}
-                                className="inline-flex items-center gap-1 px-2 py-1 bg-[#141414] hover:bg-black text-white text-[11px] font-bold uppercase transition-all shadow-[1px_1px_0px_#141414] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2 py-1 bg-[#334155] hover:bg-[#1E293B] text-white rounded-md text-[11px] font-semibold transition-colors cursor-pointer"
                                 title="Download Excel yang sudah terconvert"
                               >
-                                <Download className="w-3 h-3 text-emerald-400" />
+                                <Download className="w-3 h-3" />
                                 <span>Unduh</span>
                               </button>
 
@@ -687,10 +652,10 @@ export function BatchConverter({
                                   haptic.selection();
                                   setPreviewItem(item);
                                 }}
-                                className="inline-flex items-center gap-1 px-2 py-1 bg-white hover:bg-[#F0F0EE] text-[#141414] border border-[#141414] text-[11px] font-bold uppercase shadow-[1px_1px_0px_#141414] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2 py-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-md text-[11px] font-semibold transition-colors cursor-pointer"
                                 title="Pratinjau cepat tabel file ini"
                               >
-                                <Eye className="w-3 h-3 text-[#FF6B35]" />
+                                <Eye className="w-3 h-3 text-slate-500" />
                                 <span>Preview</span>
                               </button>
 
@@ -705,10 +670,10 @@ export function BatchConverter({
                                       item.rawBuffer
                                     );
                                   }}
-                                  className="inline-flex items-center gap-1 px-2 py-1 bg-[#F0F0EE] hover:bg-[#E5E5E3] text-[#141414] border border-[#141414] text-[10px] font-bold uppercase shadow-[1px_1px_0px_#141414] cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2 py-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-md text-[11px] font-semibold transition-colors cursor-pointer"
                                   title="Buka file ini di Halaman Analisis Tunggal lengkap"
                                 >
-                                  <ExternalLink className="w-3 h-3" />
+                                  <ExternalLink className="w-3 h-3 text-slate-500" />
                                   <span className="hidden md:inline">Analisis</span>
                                 </button>
                               )}
@@ -719,7 +684,7 @@ export function BatchConverter({
                             <button
                               type="button"
                               onClick={() => handleRetrySingle(item.id)}
-                              className="inline-flex items-center gap-1 px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold uppercase cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-1 bg-amber-700 hover:bg-amber-800 text-white rounded-md text-[11px] font-semibold cursor-pointer"
                               title="Coba konversi ulang file ini"
                             >
                               <RefreshCw className="w-3 h-3" />
@@ -730,7 +695,7 @@ export function BatchConverter({
                           <button
                             type="button"
                             onClick={() => handleRemoveItem(item.id)}
-                            className="p-1 hover:bg-red-50 text-red-600 rounded transition-colors cursor-pointer"
+                            className="p-1 hover:bg-rose-50 text-rose-600 rounded-md transition-colors cursor-pointer"
                             title="Hapus dari antrean"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -743,7 +708,7 @@ export function BatchConverter({
 
                 {filteredItems.length === 0 && (
                   <tr>
-                    <td colSpan={9} className="p-6 text-center text-[#141414]/50">
+                    <td colSpan={9} className="p-6 text-center text-slate-500 font-sans">
                       Tidak ada file yang sesuai kriteria filter.
                     </td>
                   </tr>
@@ -756,20 +721,20 @@ export function BatchConverter({
 
       {/* Modal Quick Preview for a Single Batch Item */}
       {previewItem && previewItem.data && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white border-2 border-[#141414] shadow-[6px_6px_0px_#141414] w-full max-w-5xl max-h-[90vh] flex flex-col animate-scale-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
             {/* Header */}
-            <div className="p-4 border-b-2 border-[#141414] flex items-center justify-between gap-3 bg-[#F0F0EE]">
+            <div className="p-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="px-1.5 py-0.5 bg-[#FF6B35] text-white font-mono text-[10px] font-bold uppercase">
-                    PREVIEW HASIL KONVERSI
+                  <span className="px-2 py-0.5 bg-slate-200 text-slate-700 rounded font-mono text-[10px] font-semibold">
+                    Preview Hasil Konversi
                   </span>
-                  <span className="font-mono text-xs text-[#141414]/70">
+                  <span className="font-mono text-xs text-slate-500">
                     {previewItem.data.length} PO Records
                   </span>
                 </div>
-                <h3 className="text-sm sm:text-base font-black uppercase text-[#141414] mt-0.5 truncate max-w-xl">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 mt-1 truncate max-w-xl">
                   {previewItem.rawFileName} → {previewItem.outputFileName}
                 </h3>
               </div>
@@ -778,15 +743,15 @@ export function BatchConverter({
                 <button
                   type="button"
                   onClick={() => handleDownloadSingle(previewItem)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#141414] hover:bg-black text-white text-xs font-bold uppercase shadow-[2px_2px_0px_#141414] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#334155] hover:bg-[#1E293B] text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-emerald-400" />
+                  <Download className="w-3.5 h-3.5" />
                   <span>Download .xlsx</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewItem(null)}
-                  className="px-2.5 py-1.5 bg-white hover:bg-[#E5E5E3] text-[#141414] border border-[#141414] text-xs font-bold uppercase cursor-pointer"
+                  className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                 >
                   Tutup
                 </button>
@@ -795,39 +760,39 @@ export function BatchConverter({
 
             {/* Table Preview */}
             <div className="flex-1 overflow-auto p-4">
-              <div className="border border-[#141414] overflow-x-auto">
+              <div className="border border-slate-200 rounded-lg overflow-x-auto">
                 <table className="w-full text-left text-xs font-mono border-collapse">
                   <thead>
-                    <tr className="bg-[#141414] text-white text-[11px] font-bold uppercase">
-                      <th className="p-2 border-r border-[#333]">CO</th>
-                      <th className="p-2 border-r border-[#333]">Artikel</th>
-                      <th className="p-2 border-r border-[#333]">Item Description</th>
-                      <th className="p-2 border-r border-[#333]">Tgl Input PO</th>
-                      <th className="p-2 border-r border-[#333]">No PO</th>
-                      <th className="p-2 border-r border-[#333]">Substance</th>
-                      <th className="p-2 border-r border-[#333] text-right">QTY PO</th>
-                      <th className="p-2 border-r border-[#333] text-right">Berat PO</th>
-                      <th className="p-2 border-r border-[#333] text-right">Stock (pcs)</th>
-                      <th className="p-2 border-r border-[#333] text-right">Sisa OS</th>
-                      <th className="p-2 border-r border-[#333] text-right">Terkirim</th>
-                      <th className="p-2 border-r border-[#333] text-right bg-indigo-950 text-indigo-200">Over Stock</th>
-                      <th className="p-2 border-r border-[#333] text-right bg-teal-950 text-teal-200">Over Kirim</th>
+                    <tr className="bg-[#334155] text-white text-[11px] font-semibold">
+                      <th className="p-2 border-r border-slate-500/40">CO</th>
+                      <th className="p-2 border-r border-slate-500/40">Artikel</th>
+                      <th className="p-2 border-r border-slate-500/40">Item Description</th>
+                      <th className="p-2 border-r border-slate-500/40">Tgl Input PO</th>
+                      <th className="p-2 border-r border-slate-500/40">No PO</th>
+                      <th className="p-2 border-r border-slate-500/40">Substance</th>
+                      <th className="p-2 border-r border-slate-500/40 text-right">QTY PO</th>
+                      <th className="p-2 border-r border-slate-500/40 text-right">Berat PO</th>
+                      <th className="p-2 border-r border-slate-500/40 text-right">Stock (pcs)</th>
+                      <th className="p-2 border-r border-slate-500/40 text-right">Sisa OS</th>
+                      <th className="p-2 border-r border-slate-500/40 text-right">Terkirim</th>
+                      <th className="p-2 border-r border-slate-500/40 text-right">Over Stock</th>
+                      <th className="p-2 border-r border-slate-500/40 text-right">Over Kirim</th>
                       <th className="p-2 text-right">Harga</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#141414]/20">
+                  <tbody className="divide-y divide-slate-200">
                     {previewItem.data.slice(0, 50).map((row, idx) => (
-                      <tr key={idx} className="hover:bg-[#F9F9F8]">
-                        <td className="p-2 border-r border-[#141414]/20 font-bold whitespace-nowrap">
+                      <tr key={idx} className="hover:bg-slate-50">
+                        <td className="p-2 border-r border-slate-200/70 font-semibold whitespace-nowrap text-slate-900">
                           {row.CO}
                         </td>
-                        <td className="p-2 border-r border-[#141414]/20 font-bold whitespace-nowrap">
+                        <td className="p-2 border-r border-slate-200/70 font-semibold whitespace-nowrap text-[#334155]">
                           {row.Artikel}
                         </td>
-                        <td className="p-2 border-r border-[#141414]/20 max-w-[200px] truncate" title={row['Item Description']}>
+                        <td className="p-2 border-r border-slate-200/70 max-w-[200px] truncate font-sans text-slate-800" title={row['Item Description']}>
                           {row['Item Description']}
                         </td>
-                        <td className="p-2 border-r border-[#141414]/20 whitespace-nowrap">
+                        <td className="p-2 border-r border-slate-200/70 whitespace-nowrap text-slate-600">
                           <div className="flex flex-col gap-0.5 items-start">
                             <span>{row['Tanggal Input PO']}</span>
                             {(() => {
@@ -835,38 +800,37 @@ export function BatchConverter({
                               if (aging.category === 'UNKNOWN') return null;
                               return (
                                 <span
-                                  className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9px] font-medium border font-mono ${aging.badgeClass}`}
+                                  className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border font-mono ${aging.badgeClass}`}
                                   title={`Umur PO: ${aging.days} hari (${aging.label})`}
                                 >
-                                  <span className={`w-1 h-1 rounded-full ${aging.dotClass}`} />
-                                  <span>{aging.shortLabel}</span>
+                                  {aging.shortLabel}
                                 </span>
                               );
                             })()}
                           </div>
                         </td>
-                        <td className="p-2 border-r border-[#141414]/20 whitespace-nowrap">
+                        <td className="p-2 border-r border-slate-200/70 whitespace-nowrap text-slate-800">
                           {row['No PO']}
                         </td>
-                        <td className="p-2 border-r border-[#141414]/20 whitespace-nowrap">
+                        <td className="p-2 border-r border-slate-200/70 whitespace-nowrap text-slate-600">
                           {row.Substance}
                         </td>
-                        <td className="p-2 border-r border-[#141414]/20 text-right font-bold">
+                        <td className="p-2 border-r border-slate-200/70 text-right font-bold text-slate-900">
                           {row['QTY PO (pcs)']}
                         </td>
-                        <td className="p-2 border-r border-[#141414]/20 text-right">
+                        <td className="p-2 border-r border-slate-200/70 text-right text-slate-600">
                           {row['Berat PO (KG)']}
                         </td>
-                        <td className="p-2 border-r border-[#141414]/20 text-right text-blue-700 font-bold">
+                        <td className="p-2 border-r border-slate-200/70 text-right text-[#24612A] font-semibold">
                           {row['Stock (pcs)']}
                         </td>
-                        <td className="p-2 border-r border-[#141414]/20 text-right text-amber-700 font-bold">
+                        <td className="p-2 border-r border-slate-200/70 text-right text-amber-700 font-semibold">
                           <div>
                             {row['Sisa OS (pcs)']}
                           </div>
                           {((row['Over Stock Gudang (PCS)'] || row['Over Produksi (PCS)'] || 0) > 0) && (
                             <span
-                              className="inline-flex items-center gap-1 px-1 py-0.2 rounded-full text-[8px] font-bold font-mono bg-indigo-500/10 text-indigo-700 border border-indigo-500/25"
+                              className="inline-flex items-center px-1 py-0.5 rounded text-[8px] font-semibold font-mono bg-amber-50 text-amber-700 border border-amber-200"
                               title={`Over Stock: +${(row['Over Stock Gudang (PCS)'] || row['Over Produksi (PCS)'] || 0).toLocaleString('id-ID')} pcs (${(row['Over Stock Gudang (KG)'] || row['Over Produksi (KG)'] || 0).toLocaleString('id-ID')} kg)`}
                             >
                               +{(row['Over Stock Gudang (PCS)'] || row['Over Produksi (PCS)'] || 0).toLocaleString('id-ID')} pcs
@@ -874,11 +838,11 @@ export function BatchConverter({
                             </span>
                           )}
                         </td>
-                        <td className="p-2 border-r border-[#141414]/20 text-right text-green-700 font-bold">
+                        <td className="p-2 border-r border-slate-200/70 text-right text-[#24612A] font-semibold">
                           <div>{row['Terkirim (PCS)']}</div>
                           {((row['Over Kiriman (PCS)'] || 0) > 0) && (
                             <span
-                              className="inline-flex items-center gap-1 px-1 py-0.2 rounded-full text-[8px] font-bold font-mono bg-teal-500/15 text-teal-800 border border-teal-500/30"
+                              className="inline-flex items-center px-1 py-0.5 rounded text-[8px] font-semibold font-mono bg-[#24612A]/10 text-[#24612A] border border-[#24612A]/25"
                               title={`Over Kirim: +${(row['Over Kiriman (PCS)'] || 0).toLocaleString('id-ID')} pcs (${(row['Over Kiriman (KG)'] || 0).toLocaleString('id-ID')} kg)`}
                             >
                               +{(row['Over Kiriman (PCS)'] || 0).toLocaleString('id-ID')} pcs
@@ -886,21 +850,21 @@ export function BatchConverter({
                             </span>
                           )}
                         </td>
-                        <td className="p-2 border-r border-[#141414]/20 text-right text-indigo-700 font-bold bg-indigo-50/50">
+                        <td className="p-2 border-r border-slate-200/70 text-right text-amber-700 font-semibold">
                           {((row['Over Stock Gudang (PCS)'] || row['Over Produksi (PCS)'] || 0) > 0) ? (
                             `+${(row['Over Stock Gudang (PCS)'] || row['Over Produksi (PCS)'] || 0).toLocaleString('id-ID')}`
                           ) : (
-                            <span className="text-zinc-400 font-normal">0</span>
+                            <span className="text-slate-400 font-normal">0</span>
                           )}
                         </td>
-                        <td className="p-2 border-r border-[#141414]/20 text-right text-teal-700 font-bold bg-teal-50/50">
+                        <td className="p-2 border-r border-slate-200/70 text-right text-[#24612A] font-semibold">
                           {((row['Over Kiriman (PCS)'] || 0) > 0) ? (
                             `+${(row['Over Kiriman (PCS)'] || 0).toLocaleString('id-ID')}`
                           ) : (
-                            <span className="text-zinc-400 font-normal">0</span>
+                            <span className="text-slate-400 font-normal">0</span>
                           )}
                         </td>
-                        <td className="p-2 text-right">
+                        <td className="p-2 text-right text-slate-700">
                           {row.Harga ? row.Harga.toLocaleString('id-ID') : '-'}
                         </td>
                       </tr>
@@ -909,7 +873,7 @@ export function BatchConverter({
                 </table>
               </div>
               {previewItem.data.length > 50 && (
-                <p className="text-[11px] font-mono text-[#141414]/60 text-center mt-3">
+                <p className="text-[11px] font-mono text-slate-500 text-center mt-3">
                   Menampilkan 50 baris pertama dari total {previewItem.data.length} baris PO. Unduh file Excel untuk melihat data lengkap.
                 </p>
               )}
