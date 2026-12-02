@@ -9,6 +9,9 @@ import {
 import {
   flattenSalesOrderRows,
   computeSalesOrderMonthlyRecap,
+  resolveMonthBucketInfo,
+  isK200Substance,
+  isK275Substance,
 } from '../utils/parserEngine';
 import {
   exportSalesOrderToExcel,
@@ -35,6 +38,7 @@ import { CustomerDataModal } from './CustomerDataModal';
 import {
   getCustomerMappings,
   extractCustomerCodeFromArtikel,
+  resolveCustomerInfo,
 } from '../utils/customerManager';
 
 interface SalesOrderViewProps {
@@ -132,9 +136,27 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
   });
   const [isCustomerModalOpen, setIsCustomerModalOpen] = useState(false);
   const [customerDataVersion, setCustomerDataVersion] = useState(0);
+  const [showMonthlyDrilldown, setShowMonthlyDrilldown] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('blackeye_sales_monthly_drilldown');
+      return saved === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [expandedOrderMonthKey, setExpandedOrderMonthKey] = useState<string | null>(null);
+  const [expandedDeliveryMonthKey, setExpandedDeliveryMonthKey] = useState<string | null>(null);
 
   const exportMenuRef = React.useRef<HTMLDivElement>(null);
   const displayMenuRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('blackeye_sales_monthly_drilldown', String(showMonthlyDrilldown));
+    } catch {
+      // ignore
+    }
+  }, [showMonthlyDrilldown]);
 
   React.useEffect(() => {
     try {
@@ -762,16 +784,114 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
   }, [filteredRows]);
 
   // Monthly recap computed from raw PO records matching the active filtered rows
+  const matchingPoRecords = useMemo(() => {
+    if (filteredRows.length === 0) return [];
+    const activePoIds = new Set(filteredRows.map((r) => r.poRecordId));
+    return data.filter((po, idx) => activePoIds.has(po.id || `po_rec_${idx + 1}`));
+  }, [data, filteredRows]);
+
   const monthlyRecap = useMemo(() => {
-    if (filteredRows.length === 0) {
+    if (matchingPoRecords.length === 0) {
       return { ordersByMonth: [], deliveriesByMonth: [] };
     }
-    const activePoIds = new Set(filteredRows.map((r) => r.poRecordId));
-    const matchingRecords = data.filter((po, idx) =>
-      activePoIds.has(po.id || `po_rec_${idx + 1}`)
-    );
-    return computeSalesOrderMonthlyRecap(matchingRecords, 'ALL');
-  }, [data, filteredRows]);
+    return computeSalesOrderMonthlyRecap(matchingPoRecords, 'ALL');
+  }, [matchingPoRecords]);
+
+  // Lazy per-month drilldown details (computed only when user enables Rincian SJ/PO toggle)
+  const monthlyDrilldownDetails = useMemo(() => {
+    if (!showMonthlyDrilldown || matchingPoRecords.length === 0) {
+      return {
+        ordersByKey: new Map<
+          string,
+          {
+            id: string;
+            customerName: string;
+            noPO: string;
+            tanggal: string;
+            artikel: string;
+            itemDesc: string;
+            substance: string;
+            category: string;
+            qtyPcs: number;
+            qtyKg: number;
+          }[]
+        >(),
+        deliveriesByKey: new Map<
+          string,
+          {
+            id: string;
+            customerName: string;
+            noPO: string;
+            noSJ: string;
+            tanggal: string;
+            artikel: string;
+            itemDesc: string;
+            substance: string;
+            category: string;
+            qtyPcs: number;
+            qtyKg: number;
+          }[]
+        >(),
+      };
+    }
+
+    const ordersByKey = new Map<string, any[]>();
+    const deliveriesByKey = new Map<string, any[]>();
+
+    matchingPoRecords.forEach((po, idx) => {
+      const sub = po.PureSubstance || po.Substance || '';
+      const isK200 = isK200Substance(sub) || isK200Substance(po.Substance);
+      const isK275 = isK275Substance(sub) || isK275Substance(po.Substance);
+      const category =
+        isK200 && isK275
+          ? 'Kombinasi K200+K275'
+          : isK200
+          ? 'K200 Murni'
+          : isK275
+          ? 'K275 Murni'
+          : 'Lainnya';
+      const custName = resolveCustomerInfo(po.Artikel || '', po.customerName).customerName || '-';
+      const poId = po.id || `po_rec_${idx + 1}`;
+
+      const poMonth = resolveMonthBucketInfo(po['Tanggal Input PO']);
+      if (!ordersByKey.has(poMonth.sortKey)) ordersByKey.set(poMonth.sortKey, []);
+      ordersByKey.get(poMonth.sortKey)!.push({
+        id: `${poId}_ord`,
+        customerName: custName,
+        noPO: po['No PO'] || '-',
+        tanggal: po['Tanggal Input PO'] || '-',
+        artikel: po.Artikel || '-',
+        itemDesc: po['Item Description'] || '-',
+        substance: sub || '-',
+        category,
+        qtyPcs: Number(po['QTY PO (pcs)']) || 0,
+        qtyKg: Number(po['Berat PO (KG)']) || 0,
+      });
+
+      const realDeliveries = (po.deliveries || []).filter(
+        (d) => !d.isFallbackNoDelivery && d.noSJ && d.noSJ !== '-'
+      );
+      realDeliveries.forEach((d, sjIdx) => {
+        const sjMonth = resolveMonthBucketInfo(d.tanggalKirim);
+        if (!deliveriesByKey.has(sjMonth.sortKey)) deliveriesByKey.set(sjMonth.sortKey, []);
+        deliveriesByKey.get(sjMonth.sortKey)!.push({
+          id: `${poId}_sj_${sjIdx}`,
+          customerName: custName,
+          noPO: po['No PO'] || '-',
+          noSJ: d.noSJ || '-',
+          tanggal: d.tanggalKirim || '-',
+          artikel: po.Artikel || '-',
+          itemDesc: po['Item Description'] || '-',
+          substance: sub || '-',
+          category,
+          qtyPcs: Number(d.qtyKirimPcs) || 0,
+          qtyKg: Number(d.beratKirimKg) || 0,
+        });
+      });
+    });
+
+    return { ordersByKey, deliveriesByKey };
+  }, [showMonthlyDrilldown, matchingPoRecords]);
 
   // Resolve active UI filter into Excel export scope
   const resolveActiveExportScope = (): SalesOrderExportScope => {
@@ -1498,21 +1618,48 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              haptic.selection();
-              setShowSummarySection(!showSummarySection);
-            }}
-            className="text-[11px] font-medium text-slate-600 hover:text-slate-900 inline-flex items-center gap-1 px-2 py-1 rounded-md hover:bg-slate-200/60 transition-colors cursor-pointer"
-          >
-            <span>{showSummarySection ? 'Sembunyikan' : 'Tampilkan'}</span>
-            {showSummarySection ? (
-              <ChevronUp className="w-3.5 h-3.5" />
-            ) : (
-              <ChevronDown className="w-3.5 h-3.5" />
-            )}
-          </button>
+          <div className="flex items-center gap-1.5">
+            {showSummarySection &&
+              includeMonthlyRecap &&
+              (summaryTab === 'ALL' || summaryTab === 'MONTHLY') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptic.selection();
+                    const next = !showMonthlyDrilldown;
+                    setShowMonthlyDrilldown(next);
+                    if (!next) {
+                      setExpandedOrderMonthKey(null);
+                      setExpandedDeliveryMonthKey(null);
+                    }
+                  }}
+                  className={`px-2 py-1 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
+                    showMonthlyDrilldown
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-white text-slate-500 border-slate-200 hover:text-slate-800'
+                  }`}
+                  title="Aktifkan/nonaktifkan klik rincian No. SJ & PO pada tabel bulanan"
+                >
+                  Rincian SJ/PO: {showMonthlyDrilldown ? 'ON' : 'OFF'}
+                </button>
+              )}
+
+            <button
+              type="button"
+              onClick={() => {
+                haptic.selection();
+                setShowSummarySection(!showSummarySection);
+              }}
+              className="text-[11px] font-medium text-slate-600 hover:text-slate-900 inline-flex items-center gap-1 px-2 py-1 rounded-md hover:bg-slate-200/60 transition-colors cursor-pointer"
+            >
+              <span>{showSummarySection ? 'Sembunyikan' : 'Tampilkan'}</span>
+              {showSummarySection ? (
+                <ChevronUp className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" />
+              )}
+            </button>
+          </div>
         </div>
 
         {showSummarySection && (
@@ -1829,34 +1976,152 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                               </td>
                             </tr>
                           ) : (
-                            monthlyRecap.ordersByMonth.map((b) => (
-                              <tr key={b.sortKey} className="hover:bg-slate-50/70 transition-colors">
-                                <td className="py-1.5 pl-3.5 pr-2">
-                                  <div className="font-medium text-slate-900">{b.label}</div>
-                                  <div className="text-[10px] text-slate-400 font-mono">{b.poCount} baris PO</div>
-                                </td>
-                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                  <div className="font-semibold text-slate-900">{b.totalPcs.toLocaleString('id-ID')}</div>
-                                  <div className="text-[10px] text-slate-400">{b.totalKg.toLocaleString('id-ID')} kg</div>
-                                </td>
-                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                  <div className="font-semibold text-amber-800">{b.k200Pcs.toLocaleString('id-ID')}</div>
-                                  <div className="text-[10px] text-slate-400">{b.k200Kg.toLocaleString('id-ID')} kg</div>
-                                </td>
-                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                  <div className="font-semibold text-violet-800">{b.k275Pcs.toLocaleString('id-ID')}</div>
-                                  <div className="text-[10px] text-slate-400">{b.k275Kg.toLocaleString('id-ID')} kg</div>
-                                </td>
-                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                  <div className="font-semibold text-sky-700">{b.comboPcs.toLocaleString('id-ID')}</div>
-                                  <div className="text-[10px] text-slate-400">{b.comboKg.toLocaleString('id-ID')} kg</div>
-                                </td>
-                                <td className="py-1.5 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                                  <div className="font-semibold text-slate-700">{b.otherPcs.toLocaleString('id-ID')}</div>
-                                  <div className="text-[10px] text-slate-400">{b.otherKg.toLocaleString('id-ID')} kg</div>
-                                </td>
-                              </tr>
-                            ))
+                            monthlyRecap.ordersByMonth.map((b) => {
+                              const isExpanded =
+                                showMonthlyDrilldown && expandedOrderMonthKey === b.sortKey;
+                              const detailItems = isExpanded
+                                ? monthlyDrilldownDetails.ordersByKey.get(b.sortKey) || []
+                                : [];
+                              return (
+                                <React.Fragment key={b.sortKey}>
+                                  <tr
+                                    onClick={
+                                      showMonthlyDrilldown
+                                        ? () => {
+                                            haptic.selection();
+                                            setExpandedOrderMonthKey(isExpanded ? null : b.sortKey);
+                                          }
+                                        : undefined
+                                    }
+                                    className={`transition-colors ${
+                                      showMonthlyDrilldown
+                                        ? 'cursor-pointer hover:bg-slate-100/70'
+                                        : 'hover:bg-slate-50/70'
+                                    } ${isExpanded ? 'bg-slate-50' : ''}`}
+                                  >
+                                    <td className="py-1.5 pl-3.5 pr-2">
+                                      <div className="flex items-center gap-1.5 font-medium text-slate-900">
+                                        {showMonthlyDrilldown &&
+                                          (isExpanded ? (
+                                            <ChevronUp className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                                          ) : (
+                                            <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                          ))}
+                                        <span>{b.label}</span>
+                                      </div>
+                                      <div className="text-[10px] text-slate-400 font-mono">
+                                        {b.poCount} baris PO
+                                      </div>
+                                    </td>
+                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                                      <div className="font-semibold text-slate-900">
+                                        {b.totalPcs.toLocaleString('id-ID')}
+                                      </div>
+                                      <div className="text-[10px] text-slate-400">
+                                        {b.totalKg.toLocaleString('id-ID')} kg
+                                      </div>
+                                    </td>
+                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                                      <div className="font-semibold text-amber-800">
+                                        {b.k200Pcs.toLocaleString('id-ID')}
+                                      </div>
+                                      <div className="text-[10px] text-slate-400">
+                                        {b.k200Kg.toLocaleString('id-ID')} kg
+                                      </div>
+                                    </td>
+                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                                      <div className="font-semibold text-violet-800">
+                                        {b.k275Pcs.toLocaleString('id-ID')}
+                                      </div>
+                                      <div className="text-[10px] text-slate-400">
+                                        {b.k275Kg.toLocaleString('id-ID')} kg
+                                      </div>
+                                    </td>
+                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                                      <div className="font-semibold text-sky-700">
+                                        {b.comboPcs.toLocaleString('id-ID')}
+                                      </div>
+                                      <div className="text-[10px] text-slate-400">
+                                        {b.comboKg.toLocaleString('id-ID')} kg
+                                      </div>
+                                    </td>
+                                    <td className="py-1.5 pl-2 pr-3.5 text-right font-mono tabular-nums">
+                                      <div className="font-semibold text-slate-700">
+                                        {b.otherPcs.toLocaleString('id-ID')}
+                                      </div>
+                                      <div className="text-[10px] text-slate-400">
+                                        {b.otherKg.toLocaleString('id-ID')} kg
+                                      </div>
+                                    </td>
+                                  </tr>
+                                  {isExpanded && (
+                                    <tr className="bg-slate-50/70">
+                                      <td colSpan={6} className="px-3.5 py-2">
+                                        <div className="border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                          <div className="px-3 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-[10px] font-medium text-slate-600">
+                                            <span>
+                                              Rincian Order {b.label} ({detailItems.length} baris PO)
+                                            </span>
+                                            <button
+                                              type="button"
+                                              onClick={() => setExpandedOrderMonthKey(null)}
+                                              className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                                            >
+                                              Tutup
+                                            </button>
+                                          </div>
+                                          <div className="max-h-60 overflow-y-auto overflow-x-auto">
+                                            <table className="w-full text-left border-collapse text-[11px]">
+                                              <thead className="sticky top-0 bg-slate-50/95 border-b border-slate-100 text-[10px] text-slate-500">
+                                                <tr>
+                                                  <th className="py-1.5 px-2.5 font-medium">Tgl Input PO</th>
+                                                  <th className="py-1.5 px-2 font-medium">No. PO</th>
+                                                  <th className="py-1.5 px-2 font-medium">Customer</th>
+                                                  <th className="py-1.5 px-2 font-medium">Item / Artikel</th>
+                                                  <th className="py-1.5 px-2 font-medium">Kategori</th>
+                                                  <th className="py-1.5 px-2 text-right font-medium">Qty (pcs)</th>
+                                                  <th className="py-1.5 px-2.5 text-right font-medium">Berat (kg)</th>
+                                                </tr>
+                                              </thead>
+                                              <tbody className="divide-y divide-slate-100">
+                                                {detailItems.map((item) => (
+                                                  <tr key={item.id} className="hover:bg-slate-50/70">
+                                                    <td className="py-1 px-2.5 font-mono text-slate-600 whitespace-nowrap">
+                                                      {item.tanggal}
+                                                    </td>
+                                                    <td className="py-1 px-2 font-mono font-medium text-slate-900 whitespace-nowrap">
+                                                      {item.noPO}
+                                                    </td>
+                                                    <td className="py-1 px-2 text-slate-700 truncate max-w-[160px]">
+                                                      {item.customerName}
+                                                    </td>
+                                                    <td className="py-1 px-2 text-slate-600 truncate max-w-[200px]">
+                                                      <span className="font-mono text-[10px] text-slate-500 mr-1">
+                                                        {item.artikel}
+                                                      </span>
+                                                      {item.itemDesc}
+                                                    </td>
+                                                    <td className="py-1 px-2 text-[10px] text-slate-600 whitespace-nowrap">
+                                                      {item.category}
+                                                    </td>
+                                                    <td className="py-1 px-2 text-right font-mono tabular-nums text-slate-900">
+                                                      {item.qtyPcs.toLocaleString('id-ID')}
+                                                    </td>
+                                                    <td className="py-1 px-2.5 text-right font-mono tabular-nums text-slate-600">
+                                                      {item.qtyKg.toLocaleString('id-ID')}
+                                                    </td>
+                                                  </tr>
+                                                ))}
+                                              </tbody>
+                                            </table>
+                                          </div>
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  )}
+                                </React.Fragment>
+                              );
+                            })
                           )}
                         </tbody>
                       </table>
@@ -1885,34 +2150,158 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                               </td>
                             </tr>
                           ) : (
-                            monthlyRecap.deliveriesByMonth.map((b) => (
-                              <tr key={b.sortKey} className="hover:bg-slate-50/70 transition-colors">
-                                <td className="py-1.5 pl-3.5 pr-2">
-                                  <div className="font-medium text-slate-900">{b.label}</div>
-                                  <div className="text-[10px] text-slate-400 font-mono">{b.poCount} SJ terkirim</div>
-                                </td>
-                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                  <div className="font-semibold text-emerald-700">{b.totalPcs.toLocaleString('id-ID')}</div>
-                                  <div className="text-[10px] text-slate-400">{b.totalKg.toLocaleString('id-ID')} kg</div>
-                                </td>
-                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                  <div className="font-semibold text-amber-800">{b.k200Pcs.toLocaleString('id-ID')}</div>
-                                  <div className="text-[10px] text-slate-400">{b.k200Kg.toLocaleString('id-ID')} kg</div>
-                                </td>
-                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                  <div className="font-semibold text-violet-800">{b.k275Pcs.toLocaleString('id-ID')}</div>
-                                  <div className="text-[10px] text-slate-400">{b.k275Kg.toLocaleString('id-ID')} kg</div>
-                                </td>
-                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                  <div className="font-semibold text-sky-700">{b.comboPcs.toLocaleString('id-ID')}</div>
-                                  <div className="text-[10px] text-slate-400">{b.comboKg.toLocaleString('id-ID')} kg</div>
-                                </td>
-                                <td className="py-1.5 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                                  <div className="font-semibold text-slate-700">{b.otherPcs.toLocaleString('id-ID')}</div>
-                                  <div className="text-[10px] text-slate-400">{b.otherKg.toLocaleString('id-ID')} kg</div>
-                                </td>
-                              </tr>
-                            ))
+                            monthlyRecap.deliveriesByMonth.map((b) => {
+                              const isExpanded =
+                                showMonthlyDrilldown && expandedDeliveryMonthKey === b.sortKey;
+                              const detailItems = isExpanded
+                                ? monthlyDrilldownDetails.deliveriesByKey.get(b.sortKey) || []
+                                : [];
+                              return (
+                                <React.Fragment key={b.sortKey}>
+                                  <tr
+                                    onClick={
+                                      showMonthlyDrilldown
+                                        ? () => {
+                                            haptic.selection();
+                                            setExpandedDeliveryMonthKey(
+                                              isExpanded ? null : b.sortKey
+                                            );
+                                          }
+                                        : undefined
+                                    }
+                                    className={`transition-colors ${
+                                      showMonthlyDrilldown
+                                        ? 'cursor-pointer hover:bg-slate-100/70'
+                                        : 'hover:bg-slate-50/70'
+                                    } ${isExpanded ? 'bg-slate-50' : ''}`}
+                                  >
+                                    <td className="py-1.5 pl-3.5 pr-2">
+                                      <div className="flex items-center gap-1.5 font-medium text-slate-900">
+                                        {showMonthlyDrilldown &&
+                                          (isExpanded ? (
+                                            <ChevronUp className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                                          ) : (
+                                            <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                          ))}
+                                        <span>{b.label}</span>
+                                      </div>
+                                      <div className="text-[10px] text-slate-400 font-mono">
+                                        {b.poCount} SJ terkirim
+                                      </div>
+                                    </td>
+                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                                      <div className="font-semibold text-emerald-700">
+                                        {b.totalPcs.toLocaleString('id-ID')}
+                                      </div>
+                                      <div className="text-[10px] text-slate-400">
+                                        {b.totalKg.toLocaleString('id-ID')} kg
+                                      </div>
+                                    </td>
+                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                                      <div className="font-semibold text-amber-800">
+                                        {b.k200Pcs.toLocaleString('id-ID')}
+                                      </div>
+                                      <div className="text-[10px] text-slate-400">
+                                        {b.k200Kg.toLocaleString('id-ID')} kg
+                                      </div>
+                                    </td>
+                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                                      <div className="font-semibold text-violet-800">
+                                        {b.k275Pcs.toLocaleString('id-ID')}
+                                      </div>
+                                      <div className="text-[10px] text-slate-400">
+                                        {b.k275Kg.toLocaleString('id-ID')} kg
+                                      </div>
+                                    </td>
+                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                                      <div className="font-semibold text-sky-700">
+                                        {b.comboPcs.toLocaleString('id-ID')}
+                                      </div>
+                                      <div className="text-[10px] text-slate-400">
+                                        {b.comboKg.toLocaleString('id-ID')} kg
+                                      </div>
+                                    </td>
+                                    <td className="py-1.5 pl-2 pr-3.5 text-right font-mono tabular-nums">
+                                      <div className="font-semibold text-slate-700">
+                                        {b.otherPcs.toLocaleString('id-ID')}
+                                      </div>
+                                      <div className="text-[10px] text-slate-400">
+                                        {b.otherKg.toLocaleString('id-ID')} kg
+                                      </div>
+                                    </td>
+                                  </tr>
+                                  {isExpanded && (
+                                    <tr className="bg-slate-50/70">
+                                      <td colSpan={6} className="px-3.5 py-2">
+                                        <div className="border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                          <div className="px-3 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-[10px] font-medium text-slate-600">
+                                            <span>
+                                              Rincian Realisasi SJ {b.label} ({detailItems.length} SJ)
+                                            </span>
+                                            <button
+                                              type="button"
+                                              onClick={() => setExpandedDeliveryMonthKey(null)}
+                                              className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                                            >
+                                              Tutup
+                                            </button>
+                                          </div>
+                                          <div className="max-h-60 overflow-y-auto overflow-x-auto">
+                                            <table className="w-full text-left border-collapse text-[11px]">
+                                              <thead className="sticky top-0 bg-slate-50/95 border-b border-slate-100 text-[10px] text-slate-500">
+                                                <tr>
+                                                  <th className="py-1.5 px-2.5 font-medium">Tgl Cetak SJ</th>
+                                                  <th className="py-1.5 px-2 font-medium">No. SJ</th>
+                                                  <th className="py-1.5 px-2 font-medium">No. PO</th>
+                                                  <th className="py-1.5 px-2 font-medium">Customer</th>
+                                                  <th className="py-1.5 px-2 font-medium">Item / Artikel</th>
+                                                  <th className="py-1.5 px-2 font-medium">Kategori</th>
+                                                  <th className="py-1.5 px-2 text-right font-medium">Kirim (pcs)</th>
+                                                  <th className="py-1.5 px-2.5 text-right font-medium">Berat (kg)</th>
+                                                </tr>
+                                              </thead>
+                                              <tbody className="divide-y divide-slate-100">
+                                                {detailItems.map((item) => (
+                                                  <tr key={item.id} className="hover:bg-slate-50/70">
+                                                    <td className="py-1 px-2.5 font-mono text-slate-700 whitespace-nowrap">
+                                                      {item.tanggal}
+                                                    </td>
+                                                    <td className="py-1 px-2 font-mono font-semibold text-emerald-700 whitespace-nowrap">
+                                                      {item.noSJ}
+                                                    </td>
+                                                    <td className="py-1 px-2 font-mono text-slate-800 whitespace-nowrap">
+                                                      {item.noPO}
+                                                    </td>
+                                                    <td className="py-1 px-2 text-slate-700 truncate max-w-[150px]">
+                                                      {item.customerName}
+                                                    </td>
+                                                    <td className="py-1 px-2 text-slate-600 truncate max-w-[180px]">
+                                                      <span className="font-mono text-[10px] text-slate-500 mr-1">
+                                                        {item.artikel}
+                                                      </span>
+                                                      {item.itemDesc}
+                                                    </td>
+                                                    <td className="py-1 px-2 text-[10px] text-slate-600 whitespace-nowrap">
+                                                      {item.category}
+                                                    </td>
+                                                    <td className="py-1 px-2 text-right font-mono tabular-nums text-emerald-700 font-semibold">
+                                                      {item.qtyPcs.toLocaleString('id-ID')}
+                                                    </td>
+                                                    <td className="py-1 px-2.5 text-right font-mono tabular-nums text-slate-600">
+                                                      {item.qtyKg.toLocaleString('id-ID')}
+                                                    </td>
+                                                  </tr>
+                                                ))}
+                                              </tbody>
+                                            </table>
+                                          </div>
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  )}
+                                </React.Fragment>
+                              );
+                            })
                           )}
                         </tbody>
                       </table>

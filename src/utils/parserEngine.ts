@@ -395,6 +395,35 @@ interface RawExtractedSJ {
 }
 
 /**
+ * Cross-checks an SJ delivery date against SYMIX SJ number prefix (e.g. P26101489 -> year 2026, month 10).
+ * If month !== sjMonth while day === sjMonth (both <= 12), restores the swapped day/month.
+ */
+function alignDateWithSJCode(dateStr: string, noSJ: string): string {
+  const normalized = normalizeSequentialDateText(dateStr);
+  if (!normalized || normalized === '-' || !noSJ) return normalized;
+
+  const sjMatch = String(noSJ).trim().toUpperCase().match(/^P(\d{2})(\d{2})\d{4,}$/);
+  if (!sjMatch) return normalized;
+
+  const sjYear = 2000 + parseInt(sjMatch[1], 10);
+  const sjMonth = parseInt(sjMatch[2], 10);
+  if (sjMonth < 1 || sjMonth > 12) return normalized;
+
+  const dateMatch = normalized.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
+  if (!dateMatch) return normalized;
+
+  const day = parseInt(dateMatch[1], 10);
+  const month = parseInt(dateMatch[2], 10);
+  const year = parseInt(dateMatch[3], 10);
+
+  if (year === sjYear && month !== sjMonth && day === sjMonth && day <= 12 && month <= 12) {
+    return `${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}/${year}`;
+  }
+
+  return normalized;
+}
+
+/**
  * Extracts Surat Jalan (SJ) delivery detail from a row (either a PO row or a sub-child delivery row).
  * In SYMIX CO40-R:
  * Col 10 = S/J No (e.g., P26102464)
@@ -430,7 +459,8 @@ function extractDeliveryFromRow(r: any[]): RawExtractedSJ | null {
   if (sjCol === -1) return null;
 
   const noSJ = getStr(r, sjCol);
-  const tanggalKirim = r.length > sjCol + 1 ? formatDateCell(r[sjCol + 1]) : '-';
+  const rawTanggalKirim = r.length > sjCol + 1 ? formatDateCell(r[sjCol + 1]) : '-';
+  const tanggalKirim = alignDateWithSJCode(rawTanggalKirim, noSJ);
   const rawShipPcs = r.length > sjCol + 2 ? r[sjCol + 2] : null;
   const rawShipKg = r.length > sjCol + 3 ? r[sjCol + 3] : null;
   const rawBalPcs = r.length > sjCol + 4 ? r[sjCol + 4] : null;
@@ -1438,7 +1468,7 @@ const INDONESIAN_MONTH_NAMES = [
   'Desember',
 ];
 
-function resolveMonthBucketInfo(dateStr: string | undefined | null): {
+export function resolveMonthBucketInfo(dateStr: string | undefined | null): {
   sortKey: string;
   year: number;
   month: number;
@@ -1970,19 +2000,12 @@ export function parseExcelBuffer(
   // Read 2D array of rows (raw values preserve exact numeric columns like Qty/Kg/Price)
   const rawRows: any[][] = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
 
-  // Resolve Excel date cells sequentially (DD/MM/YYYY) from display text when mixed/US-parsed dates are present.
+  // Resolve Excel date cells sequentially (DD/MM/YYYY) directly from display text first.
   // Why: SYMIX reports with DD/MM/YYYY often get converted by Excel on US locale for days 01-12 into US serials
-  // (e.g. "12/10/2026" stored as serial Dec 10 with m/d/yy while displaying "12/10/26", whereas days 13-31 stay text).
+  // (e.g. "12/10/2026" stored as serial Dec 10 while visually displaying "12/10/26", whereas days 13-31 stay text).
+  // Reading the visible display text sequentially (Day -> Month -> Year) preserves exact user-visible dates across all rows.
   if (worksheet['!ref']) {
     const range = XLSX.utils.decode_range(worksheet['!ref']);
-
-    const isUsDateFormat = (fmt: string): boolean => {
-      if (!fmt) return false;
-      const clean = fmt.replace(/"[^"]*"|\[[^\]]*\]|\\./g, '').toLowerCase();
-      const firstM = clean.indexOf('m');
-      const firstD = clean.indexOf('d');
-      return firstM !== -1 && firstD !== -1 && firstM < firstD;
-    };
 
     const isNumericDateDisplay = (w: string): boolean =>
       /^\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}$/.test(w.trim());
@@ -1995,28 +2018,6 @@ export function parseExcelBuffer(
       return (fmt.length > 0 && XLSX.SSF.is_date(fmt)) || isNumericDateDisplay(disp);
     };
 
-    // Detect if the sheet uses genuine non-swapped serial dates (days 13..31 stored as US-formatted serials, e.g. "9/25/26")
-    let hasGenuineNonSwappedUsSerial = false;
-    for (let i = 0; i < rawRows.length && !hasGenuineNonSwappedUsSerial; i++) {
-      const row = rawRows[i];
-      if (!row) continue;
-      for (let j = 0; j < row.length; j++) {
-        const addr = XLSX.utils.encode_cell({ r: range.s.r + i, c: range.s.c + j });
-        const cell = worksheet[addr] as XLSX.CellObject | undefined;
-        if (!isExcelDateCell(cell)) continue;
-        const fmt = typeof cell?.z === 'string' ? cell.z : '';
-        if (isUsDateFormat(fmt) && typeof cell?.v === 'number') {
-          const utcDays = Math.floor(cell.v - 25569);
-          const dateObj = new Date(utcDays * 86400 * 1000);
-          if (!isNaN(dateObj.getTime()) && dateObj.getUTCDate() > 12) {
-            hasGenuineNonSwappedUsSerial = true;
-            break;
-          }
-        }
-      }
-    }
-
-    // Replace date serial cells in rawRows with normalized sequential DD/MM/YYYY strings
     for (let i = 0; i < rawRows.length; i++) {
       const row = rawRows[i];
       if (!row) continue;
@@ -2025,8 +2026,16 @@ export function parseExcelBuffer(
         const cell = worksheet[addr] as XLSX.CellObject | undefined;
         if (!isExcelDateCell(cell)) continue;
 
-        const disp = typeof cell?.w === 'string' ? cell.w.trim() : '';
-        if (!hasGenuineNonSwappedUsSerial && isNumericDateDisplay(disp)) {
+        let disp = typeof cell?.w === 'string' ? cell.w.trim() : '';
+        if (!disp && typeof cell?.z === 'string' && cell.z.length > 0 && typeof cell.v === 'number') {
+          try {
+            disp = XLSX.SSF.format(cell.z, cell.v).trim();
+          } catch {
+            disp = '';
+          }
+        }
+
+        if (isNumericDateDisplay(disp)) {
           row[j] = normalizeSequentialDateText(disp);
         } else {
           row[j] = formatDateCell(cell!.v);
