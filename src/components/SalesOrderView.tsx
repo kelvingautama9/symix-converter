@@ -262,6 +262,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
         const match =
           (r.customerName && r.customerName.toLowerCase().includes(query)) ||
           (r.customerCode && r.customerCode.toLowerCase().includes(query)) ||
+          (r.dateReceivePO && r.dateReceivePO.toLowerCase().includes(query)) ||
           r.noPO.toLowerCase().includes(query) ||
           r.artikel.toLowerCase().includes(query) ||
           r.itemName.toLowerCase().includes(query) ||
@@ -2143,6 +2144,14 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     <span>Customers</span>
                   </div>
                 </th>
+                {/* Kolom B: Tanggal Input PO */}
+                <th
+                  rowSpan={2}
+                  className="px-3 py-2.5 border border-slate-300 text-center font-bold tracking-tight bg-slate-100 min-w-[125px] text-slate-800"
+                >
+                  Tanggal Input PO
+                </th>
+                {/* Kolom C: NO PO */}
                 <th
                   rowSpan={2}
                   onClick={() => {
@@ -2166,12 +2175,6 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                       </span>
                     )}
                   </div>
-                </th>
-                <th
-                  rowSpan={2}
-                  className="px-2 py-2.5 border border-slate-300 text-center font-bold tracking-tight bg-slate-100 min-w-[120px] text-slate-400"
-                >
-                  Date Receive PO
                 </th>
                 <th
                   rowSpan={2}
@@ -2367,7 +2370,12 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                         </div>
                       </td>
 
-                      {/* 1. NO PO */}
+                      {/* 1. Tanggal Input PO (Kolom B - samping kanan Customers / kiri NO PO) */}
+                      <td className="px-3 py-2 border border-slate-200 text-center font-mono text-slate-700 whitespace-nowrap">
+                        {r.dateReceivePO || ''}
+                      </td>
+
+                      {/* 2. NO PO (Kolom C) */}
                       <td className="px-3 py-2 border border-slate-200 font-medium text-slate-900">
                         {r.noPO ? (
                           <div className="flex items-center gap-1.5">
@@ -2386,11 +2394,6 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                             </span>
                           </div>
                         )}
-                      </td>
-
-                      {/* 2. Date Receive PO (Tanggal Input PO) */}
-                      <td className="px-2 py-2 border border-slate-200 text-center font-mono text-slate-700">
-                        {r.dateReceivePO || ''}
                       </td>
 
                       {/* 3. Substance */}

@@ -1536,9 +1536,9 @@ export function getSalesOrderExportFileName(
 
 /**
  * Builds the Rekap Order Sales worksheet with 2-tier headers matching user specification.
- * - When includeSourceFileColumn = true: Column A is Sumber File, Column B is Customers (19 cols in Total Accumulation, 23 in Fallback).
- * - When isCombinedMaster = true (and includeSourceFileColumn = false): Column A is Customers (18 cols in Total Accumulation, 22 in Fallback).
- * - When both false: Column A is NO PO (17 cols in Total Accumulation, 21 in Fallback).
+ * - When includeSourceFileColumn = true: Column A is Sumber File, Column B is Customers, Column C is Tanggal Input PO, Column D is NO PO (20 cols in Total Accumulation, 24 in Fallback).
+ * - When isCombinedMaster = true (and includeSourceFileColumn = false): Column A is Customers, Column B is Tanggal Input PO, Column C is NO PO (19 cols in Total Accumulation, 23 in Fallback).
+ * - When both false: Column A is Tanggal Input PO, Column B is NO PO (18 cols in Total Accumulation, 22 in Fallback).
  * - Row 1 has Size header merged over P & L, Row 2 has column titles, Row 3 starts data rows.
  * - Optional includeMonthlyRecap = true appends monthly PO order (Tanggal Input PO) and SJ delivery (Tanggal Cetak SJ) accumulation tables.
  */
@@ -1574,7 +1574,34 @@ export function buildSalesOrderWorksheet(
   let labelColSpan: number;
 
   if (includeSourceFileColumn) {
-    // Column A: Sumber File, Column B: Customers, Column C: NO PO
+    // Column A: Sumber File, Column B: Customers, Column C: Tanggal Input PO, Column D: NO PO
+    colSub = 'E';
+    colFlu = 'F';
+    colQtyPcs = 'K';
+    colQtyKg = 'L';
+
+    if (isTotalAccumulation) {
+      colPlanPcs = 'M';
+      colPlanKg = 'N';
+      colDelivPcs = 'O';
+      colDelivKg = 'P';
+      colSisaOsPcs = 'Q';
+      colSisaOsKg = 'R';
+      colHarga = 'S';
+      totalCols = 20;
+    } else {
+      colPlanPcs = 'N';
+      colPlanKg = 'O';
+      colDelivPcs = 'S';
+      colDelivKg = 'T';
+      colSisaOsPcs = 'U';
+      colSisaOsKg = 'V';
+      colHarga = 'W';
+      totalCols = 24;
+    }
+    labelColSpan = 10; // Cols A through J (indices 0..9)
+  } else if (isCombinedMaster) {
+    // Column A: Customers, Column B: Tanggal Input PO, Column C: NO PO
     colSub = 'D';
     colFlu = 'E';
     colQtyPcs = 'J';
@@ -1600,8 +1627,8 @@ export function buildSalesOrderWorksheet(
       totalCols = 23;
     }
     labelColSpan = 9; // Cols A through I (indices 0..8)
-  } else if (isCombinedMaster) {
-    // Column A: Customers, Column B: NO PO
+  } else {
+    // Column A: Tanggal Input PO, Column B: NO PO
     colSub = 'C';
     colFlu = 'D';
     colQtyPcs = 'I';
@@ -1627,33 +1654,6 @@ export function buildSalesOrderWorksheet(
       totalCols = 22;
     }
     labelColSpan = 8; // Cols A through H (indices 0..7)
-  } else {
-    // Column A: NO PO
-    colSub = 'B';
-    colFlu = 'C';
-    colQtyPcs = 'H';
-    colQtyKg = 'I';
-
-    if (isTotalAccumulation) {
-      colPlanPcs = 'J';
-      colPlanKg = 'K';
-      colDelivPcs = 'L';
-      colDelivKg = 'M';
-      colSisaOsPcs = 'N';
-      colSisaOsKg = 'O';
-      colHarga = 'P';
-      totalCols = 17;
-    } else {
-      colPlanPcs = 'K';
-      colPlanKg = 'L';
-      colDelivPcs = 'P';
-      colDelivKg = 'Q';
-      colSisaOsPcs = 'R';
-      colSisaOsKg = 'S';
-      colHarga = 'T';
-      totalCols = 21;
-    }
-    labelColSpan = 7; // Cols A through G (indices 0..6)
   }
 
   // Row 1 & Row 2: 2-Tier Table Header Rows
@@ -1665,11 +1665,12 @@ export function buildSalesOrderWorksheet(
       sheetData.push([
         'Sumber File',
         'Customers',
+        'Tanggal Input PO',
         'NO PO',
         'Substance',
         'Flute',
         'Size',
-        '', // Merged with F for Size
+        '', // Merged with H for Size
         'Artikel',
         'Item Name',
         'PO QTY (pcs)',
@@ -1684,6 +1685,7 @@ export function buildSalesOrderWorksheet(
         'Rp/Kg',
       ]);
       sheetData.push([
+        '',
         '',
         '',
         '',
@@ -1707,11 +1709,12 @@ export function buildSalesOrderWorksheet(
     } else if (isCombinedMaster) {
       sheetData.push([
         'Customers',
+        'Tanggal Input PO',
         'NO PO',
         'Substance',
         'Flute',
         'Size',
-        '', // Merged with E for Size
+        '', // Merged with G for Size
         'Artikel',
         'Item Name',
         'PO QTY (pcs)',
@@ -1726,6 +1729,7 @@ export function buildSalesOrderWorksheet(
         'Rp/Kg',
       ]);
       sheetData.push([
+        '',
         '',
         '',
         '',
@@ -1747,11 +1751,12 @@ export function buildSalesOrderWorksheet(
       ]);
     } else {
       sheetData.push([
+        'Tanggal Input PO',
         'NO PO',
         'Substance',
         'Flute',
         'Size',
-        '', // Merged with D for Size
+        '', // Merged with F for Size
         'Artikel',
         'Item Name',
         'PO QTY (pcs)',
@@ -1766,6 +1771,7 @@ export function buildSalesOrderWorksheet(
         'Rp/Kg',
       ]);
       sheetData.push([
+        '',
         '',
         '',
         '',
@@ -1791,11 +1797,12 @@ export function buildSalesOrderWorksheet(
       sheetData.push([
         'Sumber File',
         'Customers',
+        'Tanggal Input PO',
         'NO PO',
         'Substance',
         'Flute',
         'Size',
-        '', // Merged with F for Size
+        '', // Merged with H for Size
         'Artikel',
         'Item Name',
         'PO QTY (pcs)',
@@ -1814,6 +1821,7 @@ export function buildSalesOrderWorksheet(
         'Rp/Kg',
       ]);
       sheetData.push([
+        '',
         '',
         '',
         '',
@@ -1841,11 +1849,12 @@ export function buildSalesOrderWorksheet(
     } else if (isCombinedMaster) {
       sheetData.push([
         'Customers',
+        'Tanggal Input PO',
         'NO PO',
         'Substance',
         'Flute',
         'Size',
-        '', // Merged with E for Size
+        '', // Merged with G for Size
         'Artikel',
         'Item Name',
         'PO QTY (pcs)',
@@ -1864,6 +1873,7 @@ export function buildSalesOrderWorksheet(
         'Rp/Kg',
       ]);
       sheetData.push([
+        '',
         '',
         '',
         '',
@@ -1889,11 +1899,12 @@ export function buildSalesOrderWorksheet(
       ]);
     } else {
       sheetData.push([
+        'Tanggal Input PO',
         'NO PO',
         'Substance',
         'Flute',
         'Size',
-        '', // Merged with D for Size
+        '', // Merged with F for Size
         'Artikel',
         'Item Name',
         'PO QTY (pcs)',
@@ -1912,6 +1923,7 @@ export function buildSalesOrderWorksheet(
         'Rp/Kg',
       ]);
       sheetData.push([
+        '',
         '',
         '',
         '',
@@ -2175,6 +2187,7 @@ export function buildSalesOrderWorksheet(
         sheetData.push([
           rowSourceFile,
           rowCustomer,
+          r.dateReceivePO || '',
           r.noPO,
           r.substance,
           r.flute,
@@ -2196,6 +2209,7 @@ export function buildSalesOrderWorksheet(
       } else if (isCombinedMaster) {
         sheetData.push([
           rowCustomer,
+          r.dateReceivePO || '',
           r.noPO,
           r.substance,
           r.flute,
@@ -2216,6 +2230,7 @@ export function buildSalesOrderWorksheet(
         ]);
       } else {
         sheetData.push([
+          r.dateReceivePO || '',
           r.noPO,
           r.substance,
           r.flute,
@@ -2241,6 +2256,7 @@ export function buildSalesOrderWorksheet(
         sheetData.push([
           rowSourceFile,
           rowCustomer,
+          r.dateReceivePO || '',
           r.noPO,
           r.substance,
           r.flute,
@@ -2266,6 +2282,7 @@ export function buildSalesOrderWorksheet(
       } else if (isCombinedMaster) {
         sheetData.push([
           rowCustomer,
+          r.dateReceivePO || '',
           r.noPO,
           r.substance,
           r.flute,
@@ -2290,6 +2307,7 @@ export function buildSalesOrderWorksheet(
         ]);
       } else {
         sheetData.push([
+          r.dateReceivePO || '',
           r.noPO,
           r.substance,
           r.flute,
@@ -2743,144 +2761,150 @@ export function buildSalesOrderWorksheet(
       worksheet['!cols'] = [
         { wch: 22 }, // A: Sumber File
         { wch: 24 }, // B: Customers
-        { wch: 22 }, // C: NO PO
-        { wch: 20 }, // D: Substance
-        { wch: 10 }, // E: Flute
-        { wch: 10 }, // F: P
-        { wch: 10 }, // G: L
-        { wch: 20 }, // H: Artikel
-        { wch: 44 }, // I: Item Name (cukup lebar untuk item & label ringkasan)
-        { wch: 15 }, // J: PO QTY (pcs)
-        { wch: 15 }, // K: PO Weight (kg)
-        { wch: 15 }, // L: Planning (pcs)
-        { wch: 15 }, // M: Planning (kg)
-        { wch: 15 }, // N: Delivery (pcs)
-        { wch: 15 }, // O: Delivery (kg)
-        { wch: 15 }, // P: Sisa OS (pcs)
-        { wch: 15 }, // Q: Sisa OS (kg)
-        { wch: 14 }, // R: Harga
-        { wch: 14 }, // S: Rp/Kg
+        { wch: 16 }, // C: Tanggal Input PO
+        { wch: 22 }, // D: NO PO
+        { wch: 20 }, // E: Substance
+        { wch: 10 }, // F: Flute
+        { wch: 10 }, // G: P
+        { wch: 10 }, // H: L
+        { wch: 20 }, // I: Artikel
+        { wch: 44 }, // J: Item Name (cukup lebar untuk item & label ringkasan)
+        { wch: 16 }, // K: PO QTY (pcs)
+        { wch: 16 }, // L: PO Weight (kg)
+        { wch: 16 }, // M: Planning (pcs)
+        { wch: 16 }, // N: Planning (kg)
+        { wch: 16 }, // O: Delivery (pcs)
+        { wch: 16 }, // P: Delivery (kg)
+        { wch: 16 }, // Q: Sisa OS (pcs)
+        { wch: 16 }, // R: Sisa OS (kg)
+        { wch: 14 }, // S: Harga
+        { wch: 14 }, // T: Rp/Kg
       ];
     } else {
       worksheet['!cols'] = [
         { wch: 22 }, // A: Sumber File
         { wch: 24 }, // B: Customers
-        { wch: 22 }, // C: NO PO
-        { wch: 20 }, // D: Substance
-        { wch: 10 }, // E: Flute
-        { wch: 10 }, // F: P
-        { wch: 10 }, // G: L
-        { wch: 20 }, // H: Artikel
-        { wch: 44 }, // I: Item Name (cukup lebar untuk item & label ringkasan)
-        { wch: 15 }, // J: PO QTY (pcs)
-        { wch: 15 }, // K: PO Weight (kg)
-        { wch: 16 }, // L: Planning Date
-        { wch: 15 }, // M: Planning (pcs)
-        { wch: 15 }, // N: Planning (kg)
-        { wch: 18 }, // O: Remarks
-        { wch: 20 }, // P: Actual Delivery Date
-        { wch: 18 }, // Q: No SJ
-        { wch: 15 }, // R: Delivery (pcs)
-        { wch: 15 }, // S: Delivery (kg)
-        { wch: 15 }, // T: Sisa OS (pcs)
-        { wch: 15 }, // U: Sisa OS (kg)
-        { wch: 14 }, // V: Harga
-        { wch: 14 }, // W: Rp/Kg
+        { wch: 16 }, // C: Tanggal Input PO
+        { wch: 22 }, // D: NO PO
+        { wch: 20 }, // E: Substance
+        { wch: 10 }, // F: Flute
+        { wch: 10 }, // G: P
+        { wch: 10 }, // H: L
+        { wch: 20 }, // I: Artikel
+        { wch: 44 }, // J: Item Name (cukup lebar untuk item & label ringkasan)
+        { wch: 16 }, // K: PO QTY (pcs)
+        { wch: 16 }, // L: PO Weight (kg)
+        { wch: 16 }, // M: Planning Date
+        { wch: 16 }, // N: Planning (pcs)
+        { wch: 16 }, // O: Planning (kg)
+        { wch: 18 }, // P: Remarks
+        { wch: 20 }, // Q: Actual Delivery Date
+        { wch: 18 }, // R: No SJ
+        { wch: 16 }, // S: Delivery (pcs)
+        { wch: 16 }, // T: Delivery (kg)
+        { wch: 16 }, // U: Sisa OS (pcs)
+        { wch: 16 }, // V: Sisa OS (kg)
+        { wch: 14 }, // W: Harga
+        { wch: 14 }, // X: Rp/Kg
       ];
     }
   } else if (isCombinedMaster) {
     if (isTotalAccumulation) {
       worksheet['!cols'] = [
         { wch: 24 }, // A: Customers
-        { wch: 22 }, // B: NO PO
-        { wch: 20 }, // C: Substance
-        { wch: 10 }, // D: Flute
-        { wch: 10 }, // E: P
-        { wch: 10 }, // F: L
-        { wch: 20 }, // G: Artikel
-        { wch: 44 }, // H: Item Name (cukup lebar untuk item & label ringkasan)
-        { wch: 15 }, // I: PO QTY (pcs)
-        { wch: 15 }, // J: PO Weight (kg)
-        { wch: 15 }, // K: Planning (pcs)
-        { wch: 15 }, // L: Planning (kg)
-        { wch: 15 }, // M: Delivery (pcs)
-        { wch: 15 }, // N: Delivery (kg)
-        { wch: 15 }, // O: Sisa OS (pcs)
-        { wch: 15 }, // P: Sisa OS (kg)
-        { wch: 14 }, // Q: Harga
-        { wch: 14 }, // R: Rp/Kg
+        { wch: 16 }, // B: Tanggal Input PO
+        { wch: 22 }, // C: NO PO
+        { wch: 20 }, // D: Substance
+        { wch: 10 }, // E: Flute
+        { wch: 10 }, // F: P
+        { wch: 10 }, // G: L
+        { wch: 20 }, // H: Artikel
+        { wch: 44 }, // I: Item Name (cukup lebar untuk item & label ringkasan)
+        { wch: 16 }, // J: PO QTY (pcs)
+        { wch: 16 }, // K: PO Weight (kg)
+        { wch: 16 }, // L: Planning (pcs)
+        { wch: 16 }, // M: Planning (kg)
+        { wch: 16 }, // N: Delivery (pcs)
+        { wch: 16 }, // O: Delivery (kg)
+        { wch: 16 }, // P: Sisa OS (pcs)
+        { wch: 16 }, // Q: Sisa OS (kg)
+        { wch: 14 }, // R: Harga
+        { wch: 14 }, // S: Rp/Kg
       ];
     } else {
       worksheet['!cols'] = [
         { wch: 24 }, // A: Customers
-        { wch: 22 }, // B: NO PO
-        { wch: 20 }, // C: Substance
-        { wch: 10 }, // D: Flute
-        { wch: 10 }, // E: P
-        { wch: 10 }, // F: L
-        { wch: 20 }, // G: Artikel
-        { wch: 44 }, // H: Item Name (cukup lebar untuk item & label ringkasan)
-        { wch: 15 }, // I: PO QTY (pcs)
-        { wch: 15 }, // J: PO Weight (kg)
-        { wch: 16 }, // K: Planning Date
-        { wch: 15 }, // L: Planning (pcs)
-        { wch: 15 }, // M: Planning (kg)
-        { wch: 18 }, // N: Remarks
-        { wch: 20 }, // O: Actual Delivery Date
-        { wch: 18 }, // P: No SJ
-        { wch: 15 }, // Q: Delivery (pcs)
-        { wch: 15 }, // R: Delivery (kg)
-        { wch: 15 }, // S: Sisa OS (pcs)
-        { wch: 15 }, // T: Sisa OS (kg)
-        { wch: 14 }, // U: Harga
-        { wch: 14 }, // V: Rp/Kg
+        { wch: 16 }, // B: Tanggal Input PO
+        { wch: 22 }, // C: NO PO
+        { wch: 20 }, // D: Substance
+        { wch: 10 }, // E: Flute
+        { wch: 10 }, // F: P
+        { wch: 10 }, // G: L
+        { wch: 20 }, // H: Artikel
+        { wch: 44 }, // I: Item Name (cukup lebar untuk item & label ringkasan)
+        { wch: 16 }, // J: PO QTY (pcs)
+        { wch: 16 }, // K: PO Weight (kg)
+        { wch: 16 }, // L: Planning Date
+        { wch: 16 }, // M: Planning (pcs)
+        { wch: 16 }, // N: Planning (kg)
+        { wch: 18 }, // O: Remarks
+        { wch: 20 }, // P: Actual Delivery Date
+        { wch: 18 }, // Q: No SJ
+        { wch: 16 }, // R: Delivery (pcs)
+        { wch: 16 }, // S: Delivery (kg)
+        { wch: 16 }, // T: Sisa OS (pcs)
+        { wch: 16 }, // U: Sisa OS (kg)
+        { wch: 14 }, // V: Harga
+        { wch: 14 }, // W: Rp/Kg
       ];
     }
   } else {
     // Individual Customer sheet (NO Customers column)
     if (isTotalAccumulation) {
       worksheet['!cols'] = [
-        { wch: 22 }, // A: NO PO
-        { wch: 20 }, // B: Substance
-        { wch: 10 }, // C: Flute
-        { wch: 10 }, // D: P
-        { wch: 10 }, // E: L
-        { wch: 20 }, // F: Artikel
-        { wch: 44 }, // G: Item Name (cukup lebar untuk item & label ringkasan)
-        { wch: 15 }, // H: PO QTY (pcs)
-        { wch: 15 }, // I: PO Weight (kg)
-        { wch: 15 }, // J: Planning (pcs)
-        { wch: 15 }, // K: Planning (kg)
-        { wch: 15 }, // L: Delivery (pcs)
-        { wch: 15 }, // M: Delivery (kg)
-        { wch: 15 }, // N: Sisa OS (pcs)
-        { wch: 15 }, // O: Sisa OS (kg)
-        { wch: 14 }, // P: Harga
-        { wch: 14 }, // Q: Rp/Kg
+        { wch: 16 }, // A: Tanggal Input PO
+        { wch: 22 }, // B: NO PO
+        { wch: 20 }, // C: Substance
+        { wch: 10 }, // D: Flute
+        { wch: 10 }, // E: P
+        { wch: 10 }, // F: L
+        { wch: 20 }, // G: Artikel
+        { wch: 44 }, // H: Item Name (cukup lebar untuk item & label ringkasan)
+        { wch: 16 }, // I: PO QTY (pcs)
+        { wch: 16 }, // J: PO Weight (kg)
+        { wch: 16 }, // K: Planning (pcs)
+        { wch: 16 }, // L: Planning (kg)
+        { wch: 16 }, // M: Delivery (pcs)
+        { wch: 16 }, // N: Delivery (kg)
+        { wch: 16 }, // O: Sisa OS (pcs)
+        { wch: 16 }, // P: Sisa OS (kg)
+        { wch: 14 }, // Q: Harga
+        { wch: 14 }, // R: Rp/Kg
       ];
     } else {
       worksheet['!cols'] = [
-        { wch: 22 }, // A: NO PO
-        { wch: 20 }, // B: Substance
-        { wch: 10 }, // C: Flute
-        { wch: 10 }, // D: P
-        { wch: 10 }, // E: L
-        { wch: 20 }, // F: Artikel
-        { wch: 44 }, // G: Item Name (cukup lebar untuk item & label ringkasan)
-        { wch: 15 }, // H: PO QTY (pcs)
-        { wch: 15 }, // I: PO Weight (kg)
-        { wch: 16 }, // J: Planning Date
-        { wch: 15 }, // K: Planning (pcs)
-        { wch: 15 }, // L: Planning (kg)
-        { wch: 18 }, // M: Remarks
-        { wch: 20 }, // N: Actual Delivery Date
-        { wch: 18 }, // O: No SJ
-        { wch: 15 }, // P: Delivery (pcs)
-        { wch: 15 }, // Q: Delivery (kg)
-        { wch: 15 }, // R: Sisa OS (pcs)
-        { wch: 15 }, // S: Sisa OS (kg)
-        { wch: 14 }, // T: Harga
-        { wch: 14 }, // U: Rp/Kg
+        { wch: 16 }, // A: Tanggal Input PO
+        { wch: 22 }, // B: NO PO
+        { wch: 20 }, // C: Substance
+        { wch: 10 }, // D: Flute
+        { wch: 10 }, // E: P
+        { wch: 10 }, // F: L
+        { wch: 20 }, // G: Artikel
+        { wch: 44 }, // H: Item Name (cukup lebar untuk item & label ringkasan)
+        { wch: 16 }, // I: PO QTY (pcs)
+        { wch: 16 }, // J: PO Weight (kg)
+        { wch: 16 }, // K: Planning Date
+        { wch: 16 }, // L: Planning (pcs)
+        { wch: 16 }, // M: Planning (kg)
+        { wch: 18 }, // N: Remarks
+        { wch: 20 }, // O: Actual Delivery Date
+        { wch: 18 }, // P: No SJ
+        { wch: 16 }, // Q: Delivery (pcs)
+        { wch: 16 }, // R: Delivery (kg)
+        { wch: 16 }, // S: Sisa OS (pcs)
+        { wch: 16 }, // T: Sisa OS (kg)
+        { wch: 14 }, // U: Harga
+        { wch: 14 }, // V: Rp/Kg
       ];
     }
   }
@@ -2889,6 +2913,14 @@ export function buildSalesOrderWorksheet(
   const merges: XLSX.Range[] = [];
 
   if (includeSourceFileColumn) {
+    // Size is cols 6 & 7 (G1:H1)
+    merges.push({ s: { r: 0, c: 6 }, e: { r: 0, c: 7 } });
+    for (let c = 0; c < totalCols; c++) {
+      if (c !== 6 && c !== 7) {
+        merges.push({ s: { r: 0, c }, e: { r: 1, c } });
+      }
+    }
+  } else if (isCombinedMaster) {
     // Size is cols 5 & 6 (F1:G1)
     merges.push({ s: { r: 0, c: 5 }, e: { r: 0, c: 6 } });
     for (let c = 0; c < totalCols; c++) {
@@ -2896,19 +2928,11 @@ export function buildSalesOrderWorksheet(
         merges.push({ s: { r: 0, c }, e: { r: 1, c } });
       }
     }
-  } else if (isCombinedMaster) {
+  } else {
     // Size is cols 4 & 5 (E1:F1)
     merges.push({ s: { r: 0, c: 4 }, e: { r: 0, c: 5 } });
     for (let c = 0; c < totalCols; c++) {
       if (c !== 4 && c !== 5) {
-        merges.push({ s: { r: 0, c }, e: { r: 1, c } });
-      }
-    }
-  } else {
-    // Size is cols 3 & 4 (D1:E1)
-    merges.push({ s: { r: 0, c: 3 }, e: { r: 0, c: 4 } });
-    for (let c = 0; c < totalCols; c++) {
-      if (c !== 3 && c !== 4) {
         merges.push({ s: { r: 0, c }, e: { r: 1, c } });
       }
     }
