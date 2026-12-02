@@ -1542,83 +1542,50 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
 
       {/* Minimalist Collapsible Ringkasan Flute (SW/DW/E), Substance K200/K275 & Rekap Bulanan */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-3.5 py-2 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="text-xs font-semibold text-slate-800">
-              Ringkasan Flute, Substance & Bulanan
+        <div className="px-4 py-2.5 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="text-xs font-semibold text-slate-900 whitespace-nowrap">
+              Ringkasan Flute, Substance &amp; Bulanan
             </span>
             {showSummarySection ? (
-              <div className="inline-flex items-center bg-slate-200/70 p-0.5 rounded-lg flex-wrap">
-                <button
-                  type="button"
-                  onClick={() => setSummaryTab('ALL')}
-                  className={`px-2 py-0.5 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
-                    summaryTab === 'ALL'
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Semua
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSummaryTab('FLUTE')}
-                  className={`px-2 py-0.5 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
-                    summaryTab === 'FLUTE'
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Tipe Flute
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSummaryTab('K200')}
-                  className={`px-2 py-0.5 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
-                    summaryTab === 'K200'
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  K200
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSummaryTab('K275')}
-                  className={`px-2 py-0.5 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
-                    summaryTab === 'K275'
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  K275
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSummaryTab('MONTHLY')}
-                  className={`px-2 py-0.5 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
-                    summaryTab === 'MONTHLY'
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Bulanan {includeMonthlyRecap ? '' : '(OFF)'}
-                </button>
+              <div className="inline-flex items-center bg-slate-200/60 p-0.5 rounded-lg flex-wrap">
+                {(
+                  [
+                    { key: 'ALL', label: 'Semua' },
+                    { key: 'FLUTE', label: 'Tipe Flute' },
+                    { key: 'K200', label: 'K200' },
+                    { key: 'K275', label: 'K275' },
+                    { key: 'MONTHLY', label: `Bulanan${includeMonthlyRecap ? '' : ' (OFF)'}` },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setSummaryTab(tab.key)}
+                    className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      summaryTab === tab.key
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
             ) : (
               <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-slate-500 flex-wrap">
                 <span>SW {totals.sw.sumQtyPcs.toLocaleString('id-ID')}</span>
-                <span className="text-slate-300">·</span>
+                <span className="text-slate-300" aria-hidden="true">·</span>
                 <span>DW {totals.dw.sumQtyPcs.toLocaleString('id-ID')}</span>
-                <span className="text-slate-300">·</span>
+                <span className="text-slate-300" aria-hidden="true">·</span>
                 <span>K200 {totals.k200Total.sumQtyPcs.toLocaleString('id-ID')}</span>
-                <span className="text-slate-300">·</span>
+                <span className="text-slate-300" aria-hidden="true">·</span>
                 <span>K275 {totals.k275Total.sumQtyPcs.toLocaleString('id-ID')} pcs</span>
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2 shrink-0">
             {showSummarySection &&
               includeMonthlyRecap &&
               (summaryTab === 'ALL' || summaryTab === 'MONTHLY') && (
@@ -1633,10 +1600,10 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                       setExpandedDeliveryMonthKey(null);
                     }
                   }}
-                  className={`px-2 py-1 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 text-[11px] font-medium rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     showMonthlyDrilldown
                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                      : 'bg-white text-slate-500 border-slate-200 hover:text-slate-800'
+                      : 'bg-white text-slate-600 border-slate-200 hover:text-slate-900'
                   }`}
                   title="Aktifkan/nonaktifkan klik rincian No. SJ & PO pada tabel bulanan"
                 >
@@ -1650,7 +1617,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                 haptic.selection();
                 setShowSummarySection(!showSummarySection);
               }}
-              className="text-[11px] font-medium text-slate-600 hover:text-slate-900 inline-flex items-center gap-1 px-2 py-1 rounded-md hover:bg-slate-200/60 transition-colors cursor-pointer"
+              className="text-[11px] font-medium text-slate-600 hover:text-slate-900 inline-flex items-center gap-1 px-2.5 py-1 rounded-md hover:bg-slate-200/60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>{showSummarySection ? 'Sembunyikan' : 'Tampilkan'}</span>
               {showSummarySection ? (
@@ -1663,178 +1630,178 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
         </div>
 
         {showSummarySection && (
-          <div className="border-t border-slate-100 divide-y divide-slate-100">
-            {/* Row 1: Tipe Flute & K200 */}
-            {(summaryTab === 'ALL' || summaryTab === 'FLUTE' || summaryTab === 'K200') && (
+          <div className="border-t border-slate-200/80 divide-y divide-slate-200/80">
+            {/* Band 1: Tipe Flute — Clean 3-Column Strip */}
+            {(summaryTab === 'ALL' || summaryTab === 'FLUTE') && (
+              <div>
+                <div className="px-4 py-1.5 bg-slate-50/50 border-b border-slate-100 flex items-center justify-between">
+                  <span className="text-[11px] font-semibold text-slate-700">Tipe Flute</span>
+                  <span className="text-[11px] text-slate-400">Ringkasan SW, DW &amp; Khusus E-Flute</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200/80">
+                  {[
+                    {
+                      title: 'Singlewall (SW)',
+                      sub: 'Flute B, C, E · 3-Ply',
+                      stats: totals.sw,
+                    },
+                    {
+                      title: 'Doublewall (DW)',
+                      sub: 'Flute BC · 5-Ply',
+                      stats: totals.dw,
+                    },
+                    {
+                      title: 'Khusus E-Flute',
+                      sub: 'Flute E · 3-Ply',
+                      stats: totals.eFlute,
+                    },
+                  ].map((item) => (
+                    <div key={item.title} className="px-4 py-3 hover:bg-slate-50/40 transition-colors">
+                      <div className="flex items-baseline justify-between gap-2 mb-2.5">
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-slate-900">{item.title}</div>
+                          <div className="text-[11px] text-slate-400">{item.sub}</div>
+                        </div>
+                        <div className="text-[11px] font-mono tabular-nums text-slate-500 whitespace-nowrap shrink-0">
+                          {item.stats.totalPos} PO · {item.stats.totalArtikels} Item
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
+                        <div>
+                          <div className="text-[10px] font-medium text-slate-400">PO QTY</div>
+                          <div
+                            className={`mt-0.5 text-xs font-mono tabular-nums font-semibold ${
+                              item.stats.sumQtyPcs > 0 ? 'text-slate-900' : 'text-slate-300'
+                            }`}
+                          >
+                            {item.stats.sumQtyPcs.toLocaleString('id-ID')}
+                          </div>
+                          <div className="text-[10px] font-mono tabular-nums text-slate-400">
+                            {item.stats.sumQtyKg.toLocaleString('id-ID')} kg
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] font-medium text-slate-400">Planning</div>
+                          <div
+                            className={`mt-0.5 text-xs font-mono tabular-nums font-semibold ${
+                              item.stats.sumQtyDelivery > 0 ? 'text-slate-800' : 'text-slate-300'
+                            }`}
+                          >
+                            {item.stats.sumQtyDelivery.toLocaleString('id-ID')}
+                          </div>
+                          <div className="text-[10px] font-mono tabular-nums text-slate-400">
+                            {item.stats.sumKgDelivery.toLocaleString('id-ID')} kg
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] font-medium text-slate-400">Delivery</div>
+                          <div
+                            className={`mt-0.5 text-xs font-mono tabular-nums font-semibold ${
+                              item.stats.sumActualQtyDelivery > 0 ? 'text-emerald-700' : 'text-slate-300'
+                            }`}
+                          >
+                            {item.stats.sumActualQtyDelivery.toLocaleString('id-ID')}
+                          </div>
+                          <div className="text-[10px] font-mono tabular-nums text-slate-400">
+                            {item.stats.sumActualKgDelivery.toLocaleString('id-ID')} kg
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Band 2: Substance K200 & Substance K275 — Symmetrical 2-Column Pair */}
+            {(summaryTab === 'ALL' || summaryTab === 'K200' || summaryTab === 'K275') && (
               <div
                 className={`grid grid-cols-1 ${
                   summaryTab === 'ALL'
-                    ? 'xl:grid-cols-2 divide-y xl:divide-y-0 xl:divide-x divide-slate-100'
+                    ? 'lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80'
                     : ''
                 }`}
               >
-                {/* Panel 1: Tipe Flute (SW, DW, E) */}
-                {(summaryTab === 'ALL' || summaryTab === 'FLUTE') && (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                      <thead>
-                        <tr className="border-b border-slate-100 text-[10px] font-medium text-slate-400">
-                          <th className="py-2 pl-3.5 pr-2 font-medium">Tipe Flute</th>
-                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO / Item</th>
-                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO QTY (pcs)</th>
-                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Planning (pcs)</th>
-                          <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">Delivery (pcs)</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 text-xs">
-                        <tr className="hover:bg-slate-50/70 transition-colors">
-                          <td className="py-2 pl-3.5 pr-2">
-                            <div className="font-medium text-slate-900">Singlewall (SW)</div>
-                            <div className="text-[10px] text-slate-400">Flute B, C, E · 3-Ply</div>
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-500 whitespace-nowrap">
-                            {totals.sw.totalPos} · {totals.sw.totalArtikels}
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-slate-900">{totals.sw.sumQtyPcs.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-400">{totals.sw.sumQtyKg.toLocaleString('id-ID')} kg</div>
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-blue-700">{totals.sw.sumQtyDelivery.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-400">{totals.sw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
-                          </td>
-                          <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-emerald-700">{totals.sw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-400">{totals.sw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
-                          </td>
-                        </tr>
-
-                        <tr className="hover:bg-slate-50/70 transition-colors">
-                          <td className="py-2 pl-3.5 pr-2">
-                            <div className="font-medium text-slate-900">Doublewall (DW)</div>
-                            <div className="text-[10px] text-slate-400">Flute BC · 5-Ply</div>
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-500 whitespace-nowrap">
-                            {totals.dw.totalPos} · {totals.dw.totalArtikels}
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-slate-900">{totals.dw.sumQtyPcs.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-400">{totals.dw.sumQtyKg.toLocaleString('id-ID')} kg</div>
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-blue-700">{totals.dw.sumQtyDelivery.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-400">{totals.dw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
-                          </td>
-                          <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-emerald-700">{totals.dw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-400">{totals.dw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
-                          </td>
-                        </tr>
-
-                        <tr className="hover:bg-slate-50/70 transition-colors">
-                          <td className="py-2 pl-3.5 pr-2">
-                            <div className="font-medium text-slate-900">Khusus E-Flute</div>
-                            <div className="text-[10px] text-slate-400">Flute E · 3-Ply</div>
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-500 whitespace-nowrap">
-                            {totals.eFlute.totalPos} · {totals.eFlute.totalArtikels}
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-slate-900">{totals.eFlute.sumQtyPcs.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-400">{totals.eFlute.sumQtyKg.toLocaleString('id-ID')} kg</div>
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-blue-700">{totals.eFlute.sumQtyDelivery.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-400">{totals.eFlute.sumKgDelivery.toLocaleString('id-ID')} kg</div>
-                          </td>
-                          <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-emerald-700">{totals.eFlute.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-400">{totals.eFlute.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-
-                {/* Panel 2: Order Substance K200 */}
+                {/* K200 Panel */}
                 {(summaryTab === 'ALL' || summaryTab === 'K200') && (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
+                    <table className="w-full text-left border-collapse table-fixed min-w-[460px]">
+                      <colgroup>
+                        <col className="w-[34%]" />
+                        <col className="w-[15%]" />
+                        <col className="w-[17%]" />
+                        <col className="w-[17%]" />
+                        <col className="w-[17%]" />
+                      </colgroup>
                       <thead>
-                        <tr className="border-b border-slate-100 text-[10px] font-medium text-slate-400">
-                          <th className="py-2 pl-3.5 pr-2 font-medium">Substance K200</th>
+                        <tr className="border-b border-slate-100 bg-slate-50/50 text-[10px] font-medium text-slate-500">
+                          <th className="py-2 pl-4 pr-2 font-semibold text-slate-700">Substance K200</th>
                           <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO / Item</th>
-                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO QTY (pcs)</th>
-                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Planning (pcs)</th>
-                          <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">Delivery (pcs)</th>
+                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO QTY</th>
+                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Planning</th>
+                          <th className="py-2 pl-2 pr-4 text-right font-medium whitespace-nowrap">Delivery</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 text-xs">
-                        <tr className="bg-amber-50/45 hover:bg-amber-50/80 transition-colors">
-                          <td className="py-2 pl-3.5 pr-2">
-                            <div className="font-medium text-amber-950">K200 Singlewall</div>
-                            <div className="text-[10px] text-amber-700/80">Flute B, C, E · Kuning</div>
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-amber-800/80 whitespace-nowrap">
-                            {totals.k200Sw.totalPos} · {totals.k200Sw.totalArtikels}
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-slate-900">{totals.k200Sw.sumQtyPcs.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-500">{totals.k200Sw.sumQtyKg.toLocaleString('id-ID')} kg</div>
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-blue-700">{totals.k200Sw.sumQtyDelivery.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-500">{totals.k200Sw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
-                          </td>
-                          <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-emerald-700">{totals.k200Sw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-500">{totals.k200Sw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
-                          </td>
-                        </tr>
+                        {[
+                          { label: 'K200 Singlewall', sub: 'Flute B, C, E', stats: totals.k200Sw },
+                          { label: 'K200 Doublewall', sub: 'Flute BC', stats: totals.k200Dw },
+                        ].map((row) => (
+                          <tr key={row.label} className="hover:bg-slate-50/60 transition-colors">
+                            <td className="py-2 pl-4 pr-2">
+                              <div className="font-medium text-slate-900">{row.label}</div>
+                              <div className="text-[11px] text-slate-400">{row.sub}</div>
+                            </td>
+                            <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-500 whitespace-nowrap">
+                              {row.stats.totalPos} · {row.stats.totalArtikels}
+                            </td>
+                            <td className="py-2 px-2 text-right font-mono tabular-nums">
+                              <div className={`font-semibold ${row.stats.sumQtyPcs > 0 ? 'text-slate-900' : 'text-slate-300'}`}>
+                                {row.stats.sumQtyPcs.toLocaleString('id-ID')}
+                              </div>
+                              <div className="text-[10px] text-slate-400">{row.stats.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                            </td>
+                            <td className="py-2 px-2 text-right font-mono tabular-nums">
+                              <div className={`font-semibold ${row.stats.sumQtyDelivery > 0 ? 'text-slate-800' : 'text-slate-300'}`}>
+                                {row.stats.sumQtyDelivery.toLocaleString('id-ID')}
+                              </div>
+                              <div className="text-[10px] text-slate-400">{row.stats.sumKgDelivery.toLocaleString('id-ID')} kg</div>
+                            </td>
+                            <td className="py-2 pl-2 pr-4 text-right font-mono tabular-nums">
+                              <div className={`font-semibold ${row.stats.sumActualQtyDelivery > 0 ? 'text-emerald-700' : 'text-slate-300'}`}>
+                                {row.stats.sumActualQtyDelivery.toLocaleString('id-ID')}
+                              </div>
+                              <div className="text-[10px] text-slate-400">{row.stats.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
+                            </td>
+                          </tr>
+                        ))}
 
-                        <tr className="bg-sky-50/45 hover:bg-sky-50/80 transition-colors">
-                          <td className="py-2 pl-3.5 pr-2">
-                            <div className="font-medium text-sky-950">K200 Doublewall</div>
-                            <div className="text-[10px] text-sky-700/80">Flute BC · Biru</div>
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-sky-800/80 whitespace-nowrap">
-                            {totals.k200Dw.totalPos} · {totals.k200Dw.totalArtikels}
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-slate-900">{totals.k200Dw.sumQtyPcs.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-500">{totals.k200Dw.sumQtyKg.toLocaleString('id-ID')} kg</div>
-                          </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-blue-700">{totals.k200Dw.sumQtyDelivery.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-500">{totals.k200Dw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
-                          </td>
-                          <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                            <div className="font-semibold text-emerald-700">{totals.k200Dw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
-                            <div className="text-[10px] text-slate-500">{totals.k200Dw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
-                          </td>
-                        </tr>
-
-                        <tr className="bg-slate-50/60 hover:bg-slate-50 transition-colors">
-                          <td className="py-2 pl-3.5 pr-2">
-                            <div className="font-semibold text-slate-900">Subtotal K200 (SW & DW)</div>
-                            <div className="text-[10px] text-slate-500 font-mono tabular-nums">
-                              {totals.k200Total.percentQtyPcs.toFixed(1)}% dari total pcs
+                        <tr className="bg-slate-50/80">
+                          <td className="py-2 pl-4 pr-2">
+                            <div className="font-semibold text-slate-900">Subtotal K200</div>
+                            <div className="text-[11px] text-slate-500 font-mono tabular-nums">
+                              {totals.k200Total.percentQtyPcs.toFixed(1)}% dari total
                             </div>
                           </td>
                           <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-600 whitespace-nowrap">
                             {totals.k200Total.totalPos} PO
                           </td>
                           <td className="py-2 px-2 text-right font-mono tabular-nums">
-                            <div className="font-bold text-slate-900">{totals.k200Total.sumQtyPcs.toLocaleString('id-ID')}</div>
+                            <div className={`font-semibold ${totals.k200Total.sumQtyPcs > 0 ? 'text-slate-900' : 'text-slate-300'}`}>
+                              {totals.k200Total.sumQtyPcs.toLocaleString('id-ID')}
+                            </div>
                             <div className="text-[10px] text-slate-500">{totals.k200Total.sumQtyKg.toLocaleString('id-ID')} kg</div>
                           </td>
                           <td className="py-2 px-2 text-right font-mono tabular-nums">
-                            <div className="font-bold text-blue-700">{totals.k200Total.sumQtyDelivery.toLocaleString('id-ID')}</div>
+                            <div className={`font-semibold ${totals.k200Total.sumQtyDelivery > 0 ? 'text-slate-800' : 'text-slate-300'}`}>
+                              {totals.k200Total.sumQtyDelivery.toLocaleString('id-ID')}
+                            </div>
                             <div className="text-[10px] text-slate-500">{totals.k200Total.sumKgDelivery.toLocaleString('id-ID')} kg</div>
                           </td>
-                          <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                            <div className="font-bold text-emerald-700">{totals.k200Total.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
+                          <td className="py-2 pl-2 pr-4 text-right font-mono tabular-nums">
+                            <div className={`font-semibold ${totals.k200Total.sumActualQtyDelivery > 0 ? 'text-emerald-700' : 'text-slate-300'}`}>
+                              {totals.k200Total.sumActualQtyDelivery.toLocaleString('id-ID')}
+                            </div>
                             <div className="text-[10px] text-slate-500">{totals.k200Total.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
                           </td>
                         </tr>
@@ -1842,103 +1809,105 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     </table>
                   </div>
                 )}
+
+                {/* K275 Panel */}
+                {(summaryTab === 'ALL' || summaryTab === 'K275') && (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse table-fixed min-w-[460px]">
+                      <colgroup>
+                        <col className="w-[34%]" />
+                        <col className="w-[15%]" />
+                        <col className="w-[17%]" />
+                        <col className="w-[17%]" />
+                        <col className="w-[17%]" />
+                      </colgroup>
+                      <thead>
+                        <tr className="border-b border-slate-100 bg-slate-50/50 text-[10px] font-medium text-slate-500">
+                          <th className="py-2 pl-4 pr-2 font-semibold text-slate-700">Substance K275</th>
+                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO / Item</th>
+                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO QTY</th>
+                          <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Planning</th>
+                          <th className="py-2 pl-2 pr-4 text-right font-medium whitespace-nowrap">Delivery</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 text-xs">
+                        {[
+                          { label: 'K275 Singlewall', sub: 'Flute B, C, E', stats: totals.k275Sw },
+                          { label: 'K275 Doublewall', sub: 'Flute BC', stats: totals.k275Dw },
+                        ].map((row) => (
+                          <tr key={row.label} className="hover:bg-slate-50/60 transition-colors">
+                            <td className="py-2 pl-4 pr-2">
+                              <div className="font-medium text-slate-900">{row.label}</div>
+                              <div className="text-[11px] text-slate-400">{row.sub}</div>
+                            </td>
+                            <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-500 whitespace-nowrap">
+                              {row.stats.totalPos} · {row.stats.totalArtikels}
+                            </td>
+                            <td className="py-2 px-2 text-right font-mono tabular-nums">
+                              <div className={`font-semibold ${row.stats.sumQtyPcs > 0 ? 'text-slate-900' : 'text-slate-300'}`}>
+                                {row.stats.sumQtyPcs.toLocaleString('id-ID')}
+                              </div>
+                              <div className="text-[10px] text-slate-400">{row.stats.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                            </td>
+                            <td className="py-2 px-2 text-right font-mono tabular-nums">
+                              <div className={`font-semibold ${row.stats.sumQtyDelivery > 0 ? 'text-slate-800' : 'text-slate-300'}`}>
+                                {row.stats.sumQtyDelivery.toLocaleString('id-ID')}
+                              </div>
+                              <div className="text-[10px] text-slate-400">{row.stats.sumKgDelivery.toLocaleString('id-ID')} kg</div>
+                            </td>
+                            <td className="py-2 pl-2 pr-4 text-right font-mono tabular-nums">
+                              <div className={`font-semibold ${row.stats.sumActualQtyDelivery > 0 ? 'text-emerald-700' : 'text-slate-300'}`}>
+                                {row.stats.sumActualQtyDelivery.toLocaleString('id-ID')}
+                              </div>
+                              <div className="text-[10px] text-slate-400">{row.stats.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
+                            </td>
+                          </tr>
+                        ))}
+
+                        <tr className="bg-slate-50/80">
+                          <td className="py-2 pl-4 pr-2">
+                            <div className="font-semibold text-slate-900">Subtotal K275</div>
+                            <div className="text-[11px] text-slate-500 font-mono tabular-nums">
+                              {totals.k275Total.percentQtyPcs.toFixed(1)}% dari total
+                            </div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-600 whitespace-nowrap">
+                            {totals.k275Total.totalPos} PO
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums">
+                            <div className={`font-semibold ${totals.k275Total.sumQtyPcs > 0 ? 'text-slate-900' : 'text-slate-300'}`}>
+                              {totals.k275Total.sumQtyPcs.toLocaleString('id-ID')}
+                            </div>
+                            <div className="text-[10px] text-slate-500">{totals.k275Total.sumQtyKg.toLocaleString('id-ID')} kg</div>
+                          </td>
+                          <td className="py-2 px-2 text-right font-mono tabular-nums">
+                            <div className={`font-semibold ${totals.k275Total.sumQtyDelivery > 0 ? 'text-slate-800' : 'text-slate-300'}`}>
+                              {totals.k275Total.sumQtyDelivery.toLocaleString('id-ID')}
+                            </div>
+                            <div className="text-[10px] text-slate-500">{totals.k275Total.sumKgDelivery.toLocaleString('id-ID')} kg</div>
+                          </td>
+                          <td className="py-2 pl-2 pr-4 text-right font-mono tabular-nums">
+                            <div className={`font-semibold ${totals.k275Total.sumActualQtyDelivery > 0 ? 'text-emerald-700' : 'text-slate-300'}`}>
+                              {totals.k275Total.sumActualQtyDelivery.toLocaleString('id-ID')}
+                            </div>
+                            <div className="text-[10px] text-slate-500">{totals.k275Total.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             )}
 
-            {/* Row 2: Order Substance K275 (SW & DW) */}
-            {(summaryTab === 'ALL' || summaryTab === 'K275') && (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-100 text-[10px] font-medium text-slate-400 bg-slate-50/40">
-                      <th className="py-2 pl-3.5 pr-2 font-medium">Substance K275 (SW & DW)</th>
-                      <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO / Item</th>
-                      <th className="py-2 px-2 text-right font-medium whitespace-nowrap">PO QTY (pcs)</th>
-                      <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Planning (pcs)</th>
-                      <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">Delivery (pcs)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs">
-                    <tr className="bg-violet-50/35 hover:bg-violet-50/70 transition-colors">
-                      <td className="py-2 pl-3.5 pr-2">
-                        <div className="font-medium text-violet-950">K275 Singlewall</div>
-                        <div className="text-[10px] text-violet-700/80">Flute B, C, E</div>
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-violet-800/80 whitespace-nowrap">
-                        {totals.k275Sw.totalPos} · {totals.k275Sw.totalArtikels}
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-slate-900">{totals.k275Sw.sumQtyPcs.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k275Sw.sumQtyKg.toLocaleString('id-ID')} kg</div>
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-blue-700">{totals.k275Sw.sumQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k275Sw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
-                      </td>
-                      <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-emerald-700">{totals.k275Sw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k275Sw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
-                      </td>
-                    </tr>
-
-                    <tr className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-2 pl-3.5 pr-2">
-                        <div className="font-medium text-slate-900">K275 Doublewall</div>
-                        <div className="text-[10px] text-slate-500">Flute BC</div>
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-600 whitespace-nowrap">
-                        {totals.k275Dw.totalPos} · {totals.k275Dw.totalArtikels}
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-slate-900">{totals.k275Dw.sumQtyPcs.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k275Dw.sumQtyKg.toLocaleString('id-ID')} kg</div>
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-blue-700">{totals.k275Dw.sumQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k275Dw.sumKgDelivery.toLocaleString('id-ID')} kg</div>
-                      </td>
-                      <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                        <div className="font-semibold text-emerald-700">{totals.k275Dw.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k275Dw.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
-                      </td>
-                    </tr>
-
-                    <tr className="bg-slate-50/60 hover:bg-slate-50 transition-colors">
-                      <td className="py-2 pl-3.5 pr-2">
-                        <div className="font-semibold text-slate-900">Subtotal K275 (SW & DW)</div>
-                        <div className="text-[10px] text-slate-500 font-mono tabular-nums">
-                          {totals.k275Total.percentQtyPcs.toFixed(1)}% dari total pcs
-                        </div>
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums text-[11px] text-slate-600 whitespace-nowrap">
-                        {totals.k275Total.totalPos} PO
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-bold text-slate-900">{totals.k275Total.sumQtyPcs.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k275Total.sumQtyKg.toLocaleString('id-ID')} kg</div>
-                      </td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">
-                        <div className="font-bold text-blue-700">{totals.k275Total.sumQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k275Total.sumKgDelivery.toLocaleString('id-ID')} kg</div>
-                      </td>
-                      <td className="py-2 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                        <div className="font-bold text-emerald-700">{totals.k275Total.sumActualQtyDelivery.toLocaleString('id-ID')}</div>
-                        <div className="text-[10px] text-slate-500">{totals.k275Total.sumActualKgDelivery.toLocaleString('id-ID')} kg</div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {/* Row 3: Rekap Bulanan 1 Set (Akumulasi Order Tgl Input PO + Realisasi Kiriman Tgl SJ) */}
+            {/* Band 3: Rekap Bulanan 1 Set (Order Tgl Input PO + Realisasi Kiriman Base on SJ) */}
             {(summaryTab === 'ALL' || summaryTab === 'MONTHLY') && (
               <div>
                 {!includeMonthlyRecap ? (
-                  <div className="px-3.5 py-2.5 bg-slate-50/50 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                  <div className="px-4 py-3 bg-slate-50/50 flex items-center justify-between gap-2 text-[11px] text-slate-500">
                     <span>
-                      Rekap bulanan (Order by Tgl Input PO & Kirim by Tgl Cetak SJ) sedang{' '}
-                      <strong className="text-slate-700">dinonaktifkan</strong> pada export Excel & tampilan.
+                      Rekap bulanan (Order by Tgl Input PO &amp; Kirim Base on SJ) sedang{' '}
+                      <strong className="text-slate-700">dinonaktifkan</strong> pada export Excel &amp; tampilan.
                     </span>
                     <button
                       type="button"
@@ -1946,32 +1915,40 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                         haptic.selection();
                         setIncludeMonthlyRecap(true);
                       }}
-                      className="px-2.5 py-1 rounded-md bg-slate-900 text-white font-medium hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                      className="px-3 py-1 rounded-md bg-slate-900 text-white font-medium hover:bg-slate-800 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                     >
                       Aktifkan Rekap Bulanan
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 divide-y divide-slate-100">
+                  <div className="divide-y divide-slate-200/80">
                     {/* Table A: Akumulasi Order Tiap Bulan (Acuan Tanggal Input PO) */}
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse">
+                      <table className="w-full text-left border-collapse table-fixed min-w-[760px]">
+                        <colgroup>
+                          <col className="w-[26%]" />
+                          <col className="w-[15%]" />
+                          <col className="w-[14.5%]" />
+                          <col className="w-[14.5%]" />
+                          <col className="w-[16%]" />
+                          <col className="w-[14%]" />
+                        </colgroup>
                         <thead>
-                          <tr className="border-b border-slate-100 text-[10px] font-medium text-slate-400 bg-slate-50/40">
-                            <th className="py-2 pl-3.5 pr-2 font-medium text-slate-600">
+                          <tr className="border-b border-slate-100 bg-slate-50/50 text-[10px] font-medium text-slate-500">
+                            <th className="py-2 pl-4 pr-2 font-semibold text-slate-700">
                               Order / Bulan (Tgl Input PO)
                             </th>
                             <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Total (pcs / kg)</th>
                             <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K200 Only</th>
                             <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K275 Only</th>
                             <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Kombinasi K200+K275</th>
-                            <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">Lainnya</th>
+                            <th className="py-2 pl-2 pr-4 text-right font-medium whitespace-nowrap">Lainnya</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-xs">
                           {monthlyRecap.ordersByMonth.length === 0 ? (
                             <tr>
-                              <td colSpan={6} className="py-3 px-3.5 text-center text-[11px] text-slate-400">
+                              <td colSpan={6} className="py-4 px-4 text-center text-[11px] text-slate-400">
                                 Tidak ada data order bulanan.
                               </td>
                             </tr>
@@ -1996,10 +1973,10 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                     className={`transition-colors ${
                                       showMonthlyDrilldown
                                         ? 'cursor-pointer hover:bg-slate-100/70'
-                                        : 'hover:bg-slate-50/70'
+                                        : 'hover:bg-slate-50/60'
                                     } ${isExpanded ? 'bg-slate-50' : ''}`}
                                   >
-                                    <td className="py-1.5 pl-3.5 pr-2">
+                                    <td className="py-2 pl-4 pr-2">
                                       <div className="flex items-center gap-1.5 font-medium text-slate-900">
                                         {showMonthlyDrilldown &&
                                           (isExpanded ? (
@@ -2007,65 +1984,65 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                           ) : (
                                             <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                           ))}
-                                        <span>{b.label}</span>
+                                        <span className="truncate">{b.label}</span>
                                       </div>
-                                      <div className="text-[10px] text-slate-400 font-mono">
+                                      <div className="text-[11px] text-slate-400 font-mono tabular-nums">
                                         {b.poCount} baris PO
                                       </div>
                                     </td>
-                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                      <div className="font-semibold text-slate-900">
+                                    <td className="py-2 px-2 text-right font-mono tabular-nums">
+                                      <div className={`font-semibold ${b.totalPcs > 0 ? 'text-slate-900' : 'text-slate-300'}`}>
                                         {b.totalPcs.toLocaleString('id-ID')}
                                       </div>
-                                      <div className="text-[10px] text-slate-400">
+                                      <div className={`text-[10px] ${b.totalKg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
                                         {b.totalKg.toLocaleString('id-ID')} kg
                                       </div>
                                     </td>
-                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                      <div className="font-semibold text-amber-800">
+                                    <td className="py-2 px-2 text-right font-mono tabular-nums">
+                                      <div className={`font-medium ${b.k200Pcs > 0 ? 'text-slate-800' : 'text-slate-300'}`}>
                                         {b.k200Pcs.toLocaleString('id-ID')}
                                       </div>
-                                      <div className="text-[10px] text-slate-400">
+                                      <div className={`text-[10px] ${b.k200Kg > 0 ? 'text-slate-400' : 'text-slate-300'}`}>
                                         {b.k200Kg.toLocaleString('id-ID')} kg
                                       </div>
                                     </td>
-                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                      <div className="font-semibold text-violet-800">
+                                    <td className="py-2 px-2 text-right font-mono tabular-nums">
+                                      <div className={`font-medium ${b.k275Pcs > 0 ? 'text-slate-800' : 'text-slate-300'}`}>
                                         {b.k275Pcs.toLocaleString('id-ID')}
                                       </div>
-                                      <div className="text-[10px] text-slate-400">
+                                      <div className={`text-[10px] ${b.k275Kg > 0 ? 'text-slate-400' : 'text-slate-300'}`}>
                                         {b.k275Kg.toLocaleString('id-ID')} kg
                                       </div>
                                     </td>
-                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                      <div className="font-semibold text-sky-700">
+                                    <td className="py-2 px-2 text-right font-mono tabular-nums">
+                                      <div className={`font-medium ${b.comboPcs > 0 ? 'text-slate-800' : 'text-slate-300'}`}>
                                         {b.comboPcs.toLocaleString('id-ID')}
                                       </div>
-                                      <div className="text-[10px] text-slate-400">
+                                      <div className={`text-[10px] ${b.comboKg > 0 ? 'text-slate-400' : 'text-slate-300'}`}>
                                         {b.comboKg.toLocaleString('id-ID')} kg
                                       </div>
                                     </td>
-                                    <td className="py-1.5 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                                      <div className="font-semibold text-slate-700">
+                                    <td className="py-2 pl-2 pr-4 text-right font-mono tabular-nums">
+                                      <div className={`font-medium ${b.otherPcs > 0 ? 'text-slate-800' : 'text-slate-300'}`}>
                                         {b.otherPcs.toLocaleString('id-ID')}
                                       </div>
-                                      <div className="text-[10px] text-slate-400">
+                                      <div className={`text-[10px] ${b.otherKg > 0 ? 'text-slate-400' : 'text-slate-300'}`}>
                                         {b.otherKg.toLocaleString('id-ID')} kg
                                       </div>
                                     </td>
                                   </tr>
                                   {isExpanded && (
                                     <tr className="bg-slate-50/70">
-                                      <td colSpan={6} className="px-3.5 py-2">
+                                      <td colSpan={6} className="px-4 py-2.5">
                                         <div className="border border-slate-200 rounded-lg bg-white overflow-hidden">
-                                          <div className="px-3 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-[10px] font-medium text-slate-600">
+                                          <div className="px-3 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-[11px] font-medium text-slate-600">
                                             <span>
                                               Rincian Order {b.label} ({detailItems.length} baris PO)
                                             </span>
                                             <button
                                               type="button"
                                               onClick={() => setExpandedOrderMonthKey(null)}
-                                              className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                                              className="text-slate-500 hover:text-slate-900 cursor-pointer"
                                             >
                                               Tutup
                                             </button>
@@ -2086,28 +2063,28 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               <tbody className="divide-y divide-slate-100">
                                                 {detailItems.map((item) => (
                                                   <tr key={item.id} className="hover:bg-slate-50/70">
-                                                    <td className="py-1 px-2.5 font-mono text-slate-600 whitespace-nowrap">
+                                                    <td className="py-1.5 px-2.5 font-mono tabular-nums text-slate-600 whitespace-nowrap">
                                                       {item.tanggal}
                                                     </td>
-                                                    <td className="py-1 px-2 font-mono font-medium text-slate-900 whitespace-nowrap">
+                                                    <td className="py-1.5 px-2 font-mono font-medium text-slate-900 whitespace-nowrap">
                                                       {item.noPO}
                                                     </td>
-                                                    <td className="py-1 px-2 text-slate-700 truncate max-w-[160px]">
+                                                    <td className="py-1.5 px-2 text-slate-700 truncate max-w-[160px]">
                                                       {item.customerName}
                                                     </td>
-                                                    <td className="py-1 px-2 text-slate-600 truncate max-w-[200px]">
+                                                    <td className="py-1.5 px-2 text-slate-600 truncate max-w-[200px]">
                                                       <span className="font-mono text-[10px] text-slate-500 mr-1">
                                                         {item.artikel}
                                                       </span>
                                                       {item.itemDesc}
                                                     </td>
-                                                    <td className="py-1 px-2 text-[10px] text-slate-600 whitespace-nowrap">
+                                                    <td className="py-1.5 px-2 text-[10px] text-slate-600 whitespace-nowrap">
                                                       {item.category}
                                                     </td>
-                                                    <td className="py-1 px-2 text-right font-mono tabular-nums text-slate-900">
+                                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums text-slate-900">
                                                       {item.qtyPcs.toLocaleString('id-ID')}
                                                     </td>
-                                                    <td className="py-1 px-2.5 text-right font-mono tabular-nums text-slate-600">
+                                                    <td className="py-1.5 px-2.5 text-right font-mono tabular-nums text-slate-600">
                                                       {item.qtyKg.toLocaleString('id-ID')}
                                                     </td>
                                                   </tr>
@@ -2127,25 +2104,33 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                       </table>
                     </div>
 
-                    {/* Table B: Akumulasi Realisasi Kiriman Tiap Bulan (Acuan Tanggal Cetak SJ) */}
+                    {/* Table B: Akumulasi Realisasi Kiriman Tiap Bulan (Base on SJ) */}
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse">
+                      <table className="w-full text-left border-collapse table-fixed min-w-[760px]">
+                        <colgroup>
+                          <col className="w-[26%]" />
+                          <col className="w-[15%]" />
+                          <col className="w-[14.5%]" />
+                          <col className="w-[14.5%]" />
+                          <col className="w-[16%]" />
+                          <col className="w-[14%]" />
+                        </colgroup>
                         <thead>
-                          <tr className="border-b border-slate-100 text-[10px] font-medium text-slate-400 bg-slate-50/40">
-                            <th className="py-2 pl-3.5 pr-2 font-medium text-slate-600">
-                              Realisasi Kirim / Bulan (Tgl SJ)
+                          <tr className="border-b border-slate-100 bg-slate-50/50 text-[10px] font-medium text-slate-500">
+                            <th className="py-2 pl-4 pr-2 font-semibold text-slate-700">
+                              Realisasi Kirim / Bulan (Base on SJ)
                             </th>
                             <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Total (pcs / kg)</th>
                             <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K200 Only</th>
                             <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K275 Only</th>
                             <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Kombinasi K200+K275</th>
-                            <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">Lainnya</th>
+                            <th className="py-2 pl-2 pr-4 text-right font-medium whitespace-nowrap">Lainnya</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-xs">
                           {monthlyRecap.deliveriesByMonth.length === 0 ? (
                             <tr>
-                              <td colSpan={6} className="py-3 px-3.5 text-center text-[11px] text-slate-400">
+                              <td colSpan={6} className="py-4 px-4 text-center text-[11px] text-slate-400">
                                 Belum ada realisasi kiriman SJ.
                               </td>
                             </tr>
@@ -2172,10 +2157,10 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                     className={`transition-colors ${
                                       showMonthlyDrilldown
                                         ? 'cursor-pointer hover:bg-slate-100/70'
-                                        : 'hover:bg-slate-50/70'
+                                        : 'hover:bg-slate-50/60'
                                     } ${isExpanded ? 'bg-slate-50' : ''}`}
                                   >
-                                    <td className="py-1.5 pl-3.5 pr-2">
+                                    <td className="py-2 pl-4 pr-2">
                                       <div className="flex items-center gap-1.5 font-medium text-slate-900">
                                         {showMonthlyDrilldown &&
                                           (isExpanded ? (
@@ -2183,65 +2168,65 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                           ) : (
                                             <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                           ))}
-                                        <span>{b.label}</span>
+                                        <span className="truncate">{b.label}</span>
                                       </div>
-                                      <div className="text-[10px] text-slate-400 font-mono">
+                                      <div className="text-[11px] text-slate-400 font-mono tabular-nums">
                                         {b.poCount} SJ terkirim
                                       </div>
                                     </td>
-                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                      <div className="font-semibold text-emerald-700">
+                                    <td className="py-2 px-2 text-right font-mono tabular-nums">
+                                      <div className={`font-semibold ${b.totalPcs > 0 ? 'text-emerald-700' : 'text-slate-300'}`}>
                                         {b.totalPcs.toLocaleString('id-ID')}
                                       </div>
-                                      <div className="text-[10px] text-slate-400">
+                                      <div className={`text-[10px] ${b.totalKg > 0 ? 'text-slate-500' : 'text-slate-300'}`}>
                                         {b.totalKg.toLocaleString('id-ID')} kg
                                       </div>
                                     </td>
-                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                      <div className="font-semibold text-amber-800">
+                                    <td className="py-2 px-2 text-right font-mono tabular-nums">
+                                      <div className={`font-medium ${b.k200Pcs > 0 ? 'text-slate-800' : 'text-slate-300'}`}>
                                         {b.k200Pcs.toLocaleString('id-ID')}
                                       </div>
-                                      <div className="text-[10px] text-slate-400">
+                                      <div className={`text-[10px] ${b.k200Kg > 0 ? 'text-slate-400' : 'text-slate-300'}`}>
                                         {b.k200Kg.toLocaleString('id-ID')} kg
                                       </div>
                                     </td>
-                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                      <div className="font-semibold text-violet-800">
+                                    <td className="py-2 px-2 text-right font-mono tabular-nums">
+                                      <div className={`font-medium ${b.k275Pcs > 0 ? 'text-slate-800' : 'text-slate-300'}`}>
                                         {b.k275Pcs.toLocaleString('id-ID')}
                                       </div>
-                                      <div className="text-[10px] text-slate-400">
+                                      <div className={`text-[10px] ${b.k275Kg > 0 ? 'text-slate-400' : 'text-slate-300'}`}>
                                         {b.k275Kg.toLocaleString('id-ID')} kg
                                       </div>
                                     </td>
-                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                                      <div className="font-semibold text-sky-700">
+                                    <td className="py-2 px-2 text-right font-mono tabular-nums">
+                                      <div className={`font-medium ${b.comboPcs > 0 ? 'text-slate-800' : 'text-slate-300'}`}>
                                         {b.comboPcs.toLocaleString('id-ID')}
                                       </div>
-                                      <div className="text-[10px] text-slate-400">
+                                      <div className={`text-[10px] ${b.comboKg > 0 ? 'text-slate-400' : 'text-slate-300'}`}>
                                         {b.comboKg.toLocaleString('id-ID')} kg
                                       </div>
                                     </td>
-                                    <td className="py-1.5 pl-2 pr-3.5 text-right font-mono tabular-nums">
-                                      <div className="font-semibold text-slate-700">
+                                    <td className="py-2 pl-2 pr-4 text-right font-mono tabular-nums">
+                                      <div className={`font-medium ${b.otherPcs > 0 ? 'text-slate-800' : 'text-slate-300'}`}>
                                         {b.otherPcs.toLocaleString('id-ID')}
                                       </div>
-                                      <div className="text-[10px] text-slate-400">
+                                      <div className={`text-[10px] ${b.otherKg > 0 ? 'text-slate-400' : 'text-slate-300'}`}>
                                         {b.otherKg.toLocaleString('id-ID')} kg
                                       </div>
                                     </td>
                                   </tr>
                                   {isExpanded && (
                                     <tr className="bg-slate-50/70">
-                                      <td colSpan={6} className="px-3.5 py-2">
+                                      <td colSpan={6} className="px-4 py-2.5">
                                         <div className="border border-slate-200 rounded-lg bg-white overflow-hidden">
-                                          <div className="px-3 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-[10px] font-medium text-slate-600">
+                                          <div className="px-3 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-[11px] font-medium text-slate-600">
                                             <span>
                                               Rincian Realisasi SJ {b.label} ({detailItems.length} SJ)
                                             </span>
                                             <button
                                               type="button"
                                               onClick={() => setExpandedDeliveryMonthKey(null)}
-                                              className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                                              className="text-slate-500 hover:text-slate-900 cursor-pointer"
                                             >
                                               Tutup
                                             </button>
@@ -2263,31 +2248,31 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                               <tbody className="divide-y divide-slate-100">
                                                 {detailItems.map((item) => (
                                                   <tr key={item.id} className="hover:bg-slate-50/70">
-                                                    <td className="py-1 px-2.5 font-mono text-slate-700 whitespace-nowrap">
+                                                    <td className="py-1.5 px-2.5 font-mono tabular-nums text-slate-700 whitespace-nowrap">
                                                       {item.tanggal}
                                                     </td>
-                                                    <td className="py-1 px-2 font-mono font-semibold text-emerald-700 whitespace-nowrap">
+                                                    <td className="py-1.5 px-2 font-mono font-semibold text-emerald-700 whitespace-nowrap">
                                                       {item.noSJ}
                                                     </td>
-                                                    <td className="py-1 px-2 font-mono text-slate-800 whitespace-nowrap">
+                                                    <td className="py-1.5 px-2 font-mono text-slate-800 whitespace-nowrap">
                                                       {item.noPO}
                                                     </td>
-                                                    <td className="py-1 px-2 text-slate-700 truncate max-w-[150px]">
+                                                    <td className="py-1.5 px-2 text-slate-700 truncate max-w-[150px]">
                                                       {item.customerName}
                                                     </td>
-                                                    <td className="py-1 px-2 text-slate-600 truncate max-w-[180px]">
+                                                    <td className="py-1.5 px-2 text-slate-600 truncate max-w-[180px]">
                                                       <span className="font-mono text-[10px] text-slate-500 mr-1">
                                                         {item.artikel}
                                                       </span>
                                                       {item.itemDesc}
                                                     </td>
-                                                    <td className="py-1 px-2 text-[10px] text-slate-600 whitespace-nowrap">
+                                                    <td className="py-1.5 px-2 text-[10px] text-slate-600 whitespace-nowrap">
                                                       {item.category}
                                                     </td>
-                                                    <td className="py-1 px-2 text-right font-mono tabular-nums text-emerald-700 font-semibold">
+                                                    <td className="py-1.5 px-2 text-right font-mono tabular-nums text-emerald-700 font-semibold">
                                                       {item.qtyPcs.toLocaleString('id-ID')}
                                                     </td>
-                                                    <td className="py-1 px-2.5 text-right font-mono tabular-nums text-slate-600">
+                                                    <td className="py-1.5 px-2.5 text-right font-mono tabular-nums text-slate-600">
                                                       {item.qtyKg.toLocaleString('id-ID')}
                                                     </td>
                                                   </tr>
