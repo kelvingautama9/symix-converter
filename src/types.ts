@@ -192,6 +192,8 @@ export interface MonthlyRecapBucket {
   k200Kg: number;
   k275Pcs: number;
   k275Kg: number;
+  comboPcs: number;
+  comboKg: number;
   otherPcs: number;
   otherKg: number;
 }

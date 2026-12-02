@@ -1805,7 +1805,7 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 xl:grid-cols-2 divide-y xl:divide-y-0 xl:divide-x divide-slate-100">
+                  <div className="grid grid-cols-1 divide-y divide-slate-100">
                     {/* Table A: Akumulasi Order Tiap Bulan (Acuan Tanggal Input PO) */}
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse">
@@ -1815,14 +1815,16 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                               Order / Bulan (Tgl Input PO)
                             </th>
                             <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Total (pcs / kg)</th>
-                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K200 (pcs / kg)</th>
-                            <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">K275 (pcs / kg)</th>
+                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K200 Murni</th>
+                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K275 Murni</th>
+                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Kombinasi K200+K275</th>
+                            <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">Lainnya</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-xs">
                           {monthlyRecap.ordersByMonth.length === 0 ? (
                             <tr>
-                              <td colSpan={4} className="py-3 px-3.5 text-center text-[11px] text-slate-400">
+                              <td colSpan={6} className="py-3 px-3.5 text-center text-[11px] text-slate-400">
                                 Tidak ada data order bulanan.
                               </td>
                             </tr>
@@ -1841,9 +1843,17 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                   <div className="font-semibold text-amber-800">{b.k200Pcs.toLocaleString('id-ID')}</div>
                                   <div className="text-[10px] text-slate-400">{b.k200Kg.toLocaleString('id-ID')} kg</div>
                                 </td>
-                                <td className="py-1.5 pl-2 pr-3.5 text-right font-mono tabular-nums">
+                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
                                   <div className="font-semibold text-violet-800">{b.k275Pcs.toLocaleString('id-ID')}</div>
                                   <div className="text-[10px] text-slate-400">{b.k275Kg.toLocaleString('id-ID')} kg</div>
+                                </td>
+                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                                  <div className="font-semibold text-sky-700">{b.comboPcs.toLocaleString('id-ID')}</div>
+                                  <div className="text-[10px] text-slate-400">{b.comboKg.toLocaleString('id-ID')} kg</div>
+                                </td>
+                                <td className="py-1.5 pl-2 pr-3.5 text-right font-mono tabular-nums">
+                                  <div className="font-semibold text-slate-700">{b.otherPcs.toLocaleString('id-ID')}</div>
+                                  <div className="text-[10px] text-slate-400">{b.otherKg.toLocaleString('id-ID')} kg</div>
                                 </td>
                               </tr>
                             ))
@@ -1861,14 +1871,16 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                               Realisasi Kirim / Bulan (Tgl SJ)
                             </th>
                             <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Total (pcs / kg)</th>
-                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K200 (pcs / kg)</th>
-                            <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">K275 (pcs / kg)</th>
+                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K200 Murni</th>
+                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">K275 Murni</th>
+                            <th className="py-2 px-2 text-right font-medium whitespace-nowrap">Kombinasi K200+K275</th>
+                            <th className="py-2 pl-2 pr-3.5 text-right font-medium whitespace-nowrap">Lainnya</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-xs">
                           {monthlyRecap.deliveriesByMonth.length === 0 ? (
                             <tr>
-                              <td colSpan={4} className="py-3 px-3.5 text-center text-[11px] text-slate-400">
+                              <td colSpan={6} className="py-3 px-3.5 text-center text-[11px] text-slate-400">
                                 Belum ada realisasi kiriman SJ.
                               </td>
                             </tr>
@@ -1887,9 +1899,17 @@ export const SalesOrderView: React.FC<SalesOrderViewProps> = ({
                                   <div className="font-semibold text-amber-800">{b.k200Pcs.toLocaleString('id-ID')}</div>
                                   <div className="text-[10px] text-slate-400">{b.k200Kg.toLocaleString('id-ID')} kg</div>
                                 </td>
-                                <td className="py-1.5 pl-2 pr-3.5 text-right font-mono tabular-nums">
+                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
                                   <div className="font-semibold text-violet-800">{b.k275Pcs.toLocaleString('id-ID')}</div>
                                   <div className="text-[10px] text-slate-400">{b.k275Kg.toLocaleString('id-ID')} kg</div>
+                                </td>
+                                <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                                  <div className="font-semibold text-sky-700">{b.comboPcs.toLocaleString('id-ID')}</div>
+                                  <div className="text-[10px] text-slate-400">{b.comboKg.toLocaleString('id-ID')} kg</div>
+                                </td>
+                                <td className="py-1.5 pl-2 pr-3.5 text-right font-mono tabular-nums">
+                                  <div className="font-semibold text-slate-700">{b.otherPcs.toLocaleString('id-ID')}</div>
+                                  <div className="text-[10px] text-slate-400">{b.otherKg.toLocaleString('id-ID')} kg</div>
                                 </td>
                               </tr>
                             ))

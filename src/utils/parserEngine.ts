@@ -309,6 +309,45 @@ function getStr(row: any[], colIdx: number): string {
 }
 
 /**
+ * Normalizes a numeric slash/dash/dot date string sequentially as DD/MM/YYYY
+ * (e.g. "12/10/26" -> "12/10/2026", "6/10/26" -> "06/10/2026", "2026-10-12" -> "12/10/2026").
+ */
+function normalizeSequentialDateText(str: string): string {
+  const trimmed = String(str || '').trim();
+  if (!trimmed || trimmed === '-') return '-';
+
+  // ISO format YYYY-MM-DD or YYYY/MM/DD
+  const ymdMatch = trimmed.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+  if (ymdMatch) {
+    const year = parseInt(ymdMatch[1], 10);
+    const month = parseInt(ymdMatch[2], 10);
+    const day = parseInt(ymdMatch[3], 10);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+    }
+  }
+
+  // Sequential DD/MM/YY or DD/MM/YYYY
+  const dmyMatch = trimmed.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
+  if (dmyMatch) {
+    let day = parseInt(dmyMatch[1], 10);
+    let month = parseInt(dmyMatch[2], 10);
+    let year = parseInt(dmyMatch[3], 10);
+    if (year < 100) year += 2000;
+    if (month > 12 && day >= 1 && day <= 12) {
+      const tmp = month;
+      month = day;
+      day = tmp;
+    }
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+    }
+  }
+
+  return trimmed;
+}
+
+/**
  * Formats an Excel date cell (either string like "19/10/2026" or Excel serial number)
  */
 function formatDateCell(val: any): string {
@@ -325,7 +364,7 @@ function formatDateCell(val: any): string {
     }
   }
   const str = String(val).trim();
-  return str.length > 0 ? str : '-';
+  return str.length > 0 ? normalizeSequentialDateText(str) : '-';
 }
 
 /**
@@ -851,12 +890,12 @@ export function extractDataWithPoQty(rawRows: any[][]): ExtractedRecord[] {
 
         const dateMatch = valB.match(/^(\d{1,4}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4})\s+(.+)$/);
         if (dateMatch) {
-          poDate = dateMatch[1].trim();
+          poDate = normalizeSequentialDateText(dateMatch[1].trim());
           cleanPoNo = dateMatch[2].trim();
         } else {
           const partsB = valB.split(/\s+/);
           if (partsB.length > 1 && (partsB[0].includes('/') || partsB[0].includes('-')) && /\d/.test(partsB[0])) {
-            poDate = partsB[0].trim();
+            poDate = normalizeSequentialDateText(partsB[0].trim());
             cleanPoNo = partsB.slice(1).join(' ').trim();
           }
         }
@@ -1480,6 +1519,8 @@ export function computeSalesOrderMonthlyRecap(
         k200Kg: 0,
         k275Pcs: 0,
         k275Kg: 0,
+        comboPcs: 0,
+        comboKg: 0,
         otherPcs: 0,
         otherKg: 0,
       };
@@ -1495,26 +1536,27 @@ export function computeSalesOrderMonthlyRecap(
     const isK200 = isK200Substance(sub) || isK200Substance(po.Substance);
     const isK275 = isK275Substance(sub) || isK275Substance(po.Substance);
 
-    // 1. Akumulasi Order tiap bulan (Acuan Tanggal Input PO)
+    // 1. Akumulasi Order tiap bulan (Acuan Tanggal Input PO) - 4 kategori saling eksklusif
     const poMonthInfo = resolveMonthBucketInfo(po['Tanggal Input PO']);
     const orderBucket = getOrCreateBucket(orderMap, poMonthInfo);
     orderBucket.poCount += 1;
     orderBucket.totalPcs += qtyPoPcs;
     orderBucket.totalKg += beratPoKg;
-    if (isK200) {
+    if (isK200 && isK275) {
+      orderBucket.comboPcs += qtyPoPcs;
+      orderBucket.comboKg += beratPoKg;
+    } else if (isK200) {
       orderBucket.k200Pcs += qtyPoPcs;
       orderBucket.k200Kg += beratPoKg;
-    }
-    if (isK275) {
+    } else if (isK275) {
       orderBucket.k275Pcs += qtyPoPcs;
       orderBucket.k275Kg += beratPoKg;
-    }
-    if (!isK200 && !isK275) {
+    } else {
       orderBucket.otherPcs += qtyPoPcs;
       orderBucket.otherKg += beratPoKg;
     }
 
-    // 2. Akumulasi Realisasi Kiriman tiap bulan (Acuan Tanggal Cetak Surat Jalan)
+    // 2. Akumulasi Realisasi Kiriman tiap bulan (Acuan Tanggal Cetak Surat Jalan) - 4 kategori saling eksklusif
     const realDeliveries = (po.deliveries || []).filter(
       (d) => !d.isFallbackNoDelivery && d.noSJ && d.noSJ !== '-'
     );
@@ -1526,15 +1568,16 @@ export function computeSalesOrderMonthlyRecap(
       delivBucket.poCount += 1;
       delivBucket.totalPcs += sjPcs;
       delivBucket.totalKg += sjKg;
-      if (isK200) {
+      if (isK200 && isK275) {
+        delivBucket.comboPcs += sjPcs;
+        delivBucket.comboKg += sjKg;
+      } else if (isK200) {
         delivBucket.k200Pcs += sjPcs;
         delivBucket.k200Kg += sjKg;
-      }
-      if (isK275) {
+      } else if (isK275) {
         delivBucket.k275Pcs += sjPcs;
         delivBucket.k275Kg += sjKg;
-      }
-      if (!isK200 && !isK275) {
+      } else {
         delivBucket.otherPcs += sjPcs;
         delivBucket.otherKg += sjKg;
       }
@@ -1909,7 +1952,7 @@ export function parseExcelBuffer(
   fileName: string,
   targetSheetName?: string
 ): { data: ExtractedRecord[]; summary: ParseSummary; workbook: XLSX.WorkBook } {
-  const workbook = XLSX.read(buffer, { type: 'array' });
+  const workbook = XLSX.read(buffer, { type: 'array', cellNF: true });
   const sheetNames = workbook.SheetNames;
   if (!sheetNames || sheetNames.length === 0) {
     throw new Error('File Excel tidak memiliki sheet yang valid.');
@@ -1924,8 +1967,73 @@ export function parseExcelBuffer(
     throw new Error(`Sheet "${selectedSheet}" tidak ditemukan.`);
   }
 
-  // Read 2D array of rows
+  // Read 2D array of rows (raw values preserve exact numeric columns like Qty/Kg/Price)
   const rawRows: any[][] = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+  // Resolve Excel date cells sequentially (DD/MM/YYYY) from display text when mixed/US-parsed dates are present.
+  // Why: SYMIX reports with DD/MM/YYYY often get converted by Excel on US locale for days 01-12 into US serials
+  // (e.g. "12/10/2026" stored as serial Dec 10 with m/d/yy while displaying "12/10/26", whereas days 13-31 stay text).
+  if (worksheet['!ref']) {
+    const range = XLSX.utils.decode_range(worksheet['!ref']);
+
+    const isUsDateFormat = (fmt: string): boolean => {
+      if (!fmt) return false;
+      const clean = fmt.replace(/"[^"]*"|\[[^\]]*\]|\\./g, '').toLowerCase();
+      const firstM = clean.indexOf('m');
+      const firstD = clean.indexOf('d');
+      return firstM !== -1 && firstD !== -1 && firstM < firstD;
+    };
+
+    const isNumericDateDisplay = (w: string): boolean =>
+      /^\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}$/.test(w.trim());
+
+    const isExcelDateCell = (cell: XLSX.CellObject | undefined): boolean => {
+      if (!cell || cell.t !== 'n' || typeof cell.v !== 'number') return false;
+      if (cell.v <= 30000 || cell.v >= 70000) return false;
+      const fmt = typeof cell.z === 'string' ? cell.z : '';
+      const disp = typeof cell.w === 'string' ? cell.w.trim() : '';
+      return (fmt.length > 0 && XLSX.SSF.is_date(fmt)) || isNumericDateDisplay(disp);
+    };
+
+    // Detect if the sheet uses genuine non-swapped serial dates (days 13..31 stored as US-formatted serials, e.g. "9/25/26")
+    let hasGenuineNonSwappedUsSerial = false;
+    for (let i = 0; i < rawRows.length && !hasGenuineNonSwappedUsSerial; i++) {
+      const row = rawRows[i];
+      if (!row) continue;
+      for (let j = 0; j < row.length; j++) {
+        const addr = XLSX.utils.encode_cell({ r: range.s.r + i, c: range.s.c + j });
+        const cell = worksheet[addr] as XLSX.CellObject | undefined;
+        if (!isExcelDateCell(cell)) continue;
+        const fmt = typeof cell?.z === 'string' ? cell.z : '';
+        if (isUsDateFormat(fmt) && typeof cell?.v === 'number') {
+          const utcDays = Math.floor(cell.v - 25569);
+          const dateObj = new Date(utcDays * 86400 * 1000);
+          if (!isNaN(dateObj.getTime()) && dateObj.getUTCDate() > 12) {
+            hasGenuineNonSwappedUsSerial = true;
+            break;
+          }
+        }
+      }
+    }
+
+    // Replace date serial cells in rawRows with normalized sequential DD/MM/YYYY strings
+    for (let i = 0; i < rawRows.length; i++) {
+      const row = rawRows[i];
+      if (!row) continue;
+      for (let j = 0; j < row.length; j++) {
+        const addr = XLSX.utils.encode_cell({ r: range.s.r + i, c: range.s.c + j });
+        const cell = worksheet[addr] as XLSX.CellObject | undefined;
+        if (!isExcelDateCell(cell)) continue;
+
+        const disp = typeof cell?.w === 'string' ? cell.w.trim() : '';
+        if (!hasGenuineNonSwappedUsSerial && isNumericDateDisplay(disp)) {
+          row[j] = normalizeSequentialDateText(disp);
+        } else {
+          row[j] = formatDateCell(cell!.v);
+        }
+      }
+    }
+  }
 
   const finalData = extractDataWithPoQty(rawRows);
   const cleanFileName = (fileName || '').replace(/\.[^/.]+$/, '').trim();

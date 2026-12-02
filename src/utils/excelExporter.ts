@@ -2599,6 +2599,8 @@ export function buildSalesOrderWorksheet(
   // Section 4 (Toggleable 1 Set): Akumulasi Order Tiap Bulan (Tanggal Input PO) & Realisasi Kiriman Tiap Bulan (Tanggal Cetak SJ)
   if (includeMonthlyRecap) {
     const monthlyRecap = computeSalesOrderMonthlyRecap(data, scope);
+    const colOtherPcs = colHarga;
+    const colOtherKg = String.fromCharCode(colHarga.charCodeAt(0) + 1);
 
     // 4A. Akumulasi Order Tiap Bulan (Acuan Tanggal Input PO)
     sheetData.push([]);
@@ -2610,12 +2612,14 @@ export function buildSalesOrderWorksheet(
     orderMonthHeaderRow[labelColIdx] = 'PERIODE BULAN (TGL INPUT PO)';
     orderMonthHeaderRow[getColIdx(colQtyPcs)] = 'Total Order (pcs)';
     orderMonthHeaderRow[getColIdx(colQtyKg)] = 'Total Order (kg)';
-    orderMonthHeaderRow[getColIdx(colPlanPcs)] = 'Order K200 (pcs)';
-    orderMonthHeaderRow[getColIdx(colPlanKg)] = 'Order K200 (kg)';
-    orderMonthHeaderRow[getColIdx(colDelivPcs)] = 'Order K275 (pcs)';
-    orderMonthHeaderRow[getColIdx(colDelivKg)] = 'Order K275 (kg)';
-    orderMonthHeaderRow[getColIdx(colSisaOsPcs)] = 'Lainnya (pcs)';
-    orderMonthHeaderRow[getColIdx(colSisaOsKg)] = 'Lainnya (kg)';
+    orderMonthHeaderRow[getColIdx(colPlanPcs)] = 'K200 Murni (pcs)';
+    orderMonthHeaderRow[getColIdx(colPlanKg)] = 'K200 Murni (kg)';
+    orderMonthHeaderRow[getColIdx(colDelivPcs)] = 'K275 Murni (pcs)';
+    orderMonthHeaderRow[getColIdx(colDelivKg)] = 'K275 Murni (kg)';
+    orderMonthHeaderRow[getColIdx(colSisaOsPcs)] = 'Kombinasi K200+K275 (pcs)';
+    orderMonthHeaderRow[getColIdx(colSisaOsKg)] = 'Kombinasi K200+K275 (kg)';
+    orderMonthHeaderRow[getColIdx(colOtherPcs)] = 'Lainnya (pcs)';
+    orderMonthHeaderRow[getColIdx(colOtherKg)] = 'Lainnya (kg)';
     sheetData.push(orderMonthHeaderRow);
 
     const firstOrderMonthExcelRow = sheetData.length + 1;
@@ -2625,6 +2629,8 @@ export function buildSalesOrderWorksheet(
     let omK200Kg = 0;
     let omK275Pcs = 0;
     let omK275Kg = 0;
+    let omComboPcs = 0;
+    let omComboKg = 0;
     let omOtherPcs = 0;
     let omOtherKg = 0;
 
@@ -2640,19 +2646,32 @@ export function buildSalesOrderWorksheet(
         omK200Kg += b.k200Kg;
         omK275Pcs += b.k275Pcs;
         omK275Kg += b.k275Kg;
+        omComboPcs += b.comboPcs;
+        omComboKg += b.comboKg;
         omOtherPcs += b.otherPcs;
         omOtherKg += b.otherKg;
 
+        const rowNum = sheetData.length + 1;
         const row: any[] = Array(totalCols).fill('');
         row[labelColIdx] = b.label;
-        row[getColIdx(colQtyPcs)] = { t: 'n', v: b.totalPcs, z: '#,##0' };
-        row[getColIdx(colQtyKg)] = { t: 'n', v: b.totalKg, z: '#,##0' };
+        row[getColIdx(colQtyPcs)] = fNum(
+          `${colPlanPcs}${rowNum}+${colDelivPcs}${rowNum}+${colSisaOsPcs}${rowNum}+${colOtherPcs}${rowNum}`,
+          b.totalPcs,
+          '#,##0'
+        );
+        row[getColIdx(colQtyKg)] = fNum(
+          `${colPlanKg}${rowNum}+${colDelivKg}${rowNum}+${colSisaOsKg}${rowNum}+${colOtherKg}${rowNum}`,
+          b.totalKg,
+          '#,##0'
+        );
         row[getColIdx(colPlanPcs)] = { t: 'n', v: b.k200Pcs, z: '#,##0' };
         row[getColIdx(colPlanKg)] = { t: 'n', v: b.k200Kg, z: '#,##0' };
         row[getColIdx(colDelivPcs)] = { t: 'n', v: b.k275Pcs, z: '#,##0' };
         row[getColIdx(colDelivKg)] = { t: 'n', v: b.k275Kg, z: '#,##0' };
-        row[getColIdx(colSisaOsPcs)] = { t: 'n', v: b.otherPcs, z: '#,##0' };
-        row[getColIdx(colSisaOsKg)] = { t: 'n', v: b.otherKg, z: '#,##0' };
+        row[getColIdx(colSisaOsPcs)] = { t: 'n', v: b.comboPcs, z: '#,##0' };
+        row[getColIdx(colSisaOsKg)] = { t: 'n', v: b.comboKg, z: '#,##0' };
+        row[getColIdx(colOtherPcs)] = { t: 'n', v: b.otherPcs, z: '#,##0' };
+        row[getColIdx(colOtherKg)] = { t: 'n', v: b.otherKg, z: '#,##0' };
         sheetData.push(row);
       });
     }
@@ -2667,10 +2686,12 @@ export function buildSalesOrderWorksheet(
       orderMonthTotalRow[getColIdx(colPlanKg)] = fNum(`SUM(${colPlanKg}${firstOrderMonthExcelRow}:${colPlanKg}${lastOrderMonthExcelRow})`, omK200Kg, '#,##0');
       orderMonthTotalRow[getColIdx(colDelivPcs)] = fNum(`SUM(${colDelivPcs}${firstOrderMonthExcelRow}:${colDelivPcs}${lastOrderMonthExcelRow})`, omK275Pcs, '#,##0');
       orderMonthTotalRow[getColIdx(colDelivKg)] = fNum(`SUM(${colDelivKg}${firstOrderMonthExcelRow}:${colDelivKg}${lastOrderMonthExcelRow})`, omK275Kg, '#,##0');
-      orderMonthTotalRow[getColIdx(colSisaOsPcs)] = fNum(`SUM(${colSisaOsPcs}${firstOrderMonthExcelRow}:${colSisaOsPcs}${lastOrderMonthExcelRow})`, omOtherPcs, '#,##0');
-      orderMonthTotalRow[getColIdx(colSisaOsKg)] = fNum(`SUM(${colSisaOsKg}${firstOrderMonthExcelRow}:${colSisaOsKg}${lastOrderMonthExcelRow})`, omOtherKg, '#,##0');
+      orderMonthTotalRow[getColIdx(colSisaOsPcs)] = fNum(`SUM(${colSisaOsPcs}${firstOrderMonthExcelRow}:${colSisaOsPcs}${lastOrderMonthExcelRow})`, omComboPcs, '#,##0');
+      orderMonthTotalRow[getColIdx(colSisaOsKg)] = fNum(`SUM(${colSisaOsKg}${firstOrderMonthExcelRow}:${colSisaOsKg}${lastOrderMonthExcelRow})`, omComboKg, '#,##0');
+      orderMonthTotalRow[getColIdx(colOtherPcs)] = fNum(`SUM(${colOtherPcs}${firstOrderMonthExcelRow}:${colOtherPcs}${lastOrderMonthExcelRow})`, omOtherPcs, '#,##0');
+      orderMonthTotalRow[getColIdx(colOtherKg)] = fNum(`SUM(${colOtherKg}${firstOrderMonthExcelRow}:${colOtherKg}${lastOrderMonthExcelRow})`, omOtherKg, '#,##0');
     } else {
-      [colQtyPcs, colQtyKg, colPlanPcs, colPlanKg, colDelivPcs, colDelivKg, colSisaOsPcs, colSisaOsKg].forEach((c) => {
+      [colQtyPcs, colQtyKg, colPlanPcs, colPlanKg, colDelivPcs, colDelivKg, colSisaOsPcs, colSisaOsKg, colOtherPcs, colOtherKg].forEach((c) => {
         orderMonthTotalRow[getColIdx(c)] = { t: 'n', v: 0, z: '#,##0' };
       });
     }
@@ -2686,12 +2707,14 @@ export function buildSalesOrderWorksheet(
     delivMonthHeaderRow[labelColIdx] = 'PERIODE BULAN (TGL CETAK SJ)';
     delivMonthHeaderRow[getColIdx(colQtyPcs)] = 'Total Kirim (pcs)';
     delivMonthHeaderRow[getColIdx(colQtyKg)] = 'Total Kirim (kg)';
-    delivMonthHeaderRow[getColIdx(colPlanPcs)] = 'Kirim K200 (pcs)';
-    delivMonthHeaderRow[getColIdx(colPlanKg)] = 'Kirim K200 (kg)';
-    delivMonthHeaderRow[getColIdx(colDelivPcs)] = 'Kirim K275 (pcs)';
-    delivMonthHeaderRow[getColIdx(colDelivKg)] = 'Kirim K275 (kg)';
-    delivMonthHeaderRow[getColIdx(colSisaOsPcs)] = 'Lainnya (pcs)';
-    delivMonthHeaderRow[getColIdx(colSisaOsKg)] = 'Lainnya (kg)';
+    delivMonthHeaderRow[getColIdx(colPlanPcs)] = 'K200 Murni (pcs)';
+    delivMonthHeaderRow[getColIdx(colPlanKg)] = 'K200 Murni (kg)';
+    delivMonthHeaderRow[getColIdx(colDelivPcs)] = 'K275 Murni (pcs)';
+    delivMonthHeaderRow[getColIdx(colDelivKg)] = 'K275 Murni (kg)';
+    delivMonthHeaderRow[getColIdx(colSisaOsPcs)] = 'Kombinasi K200+K275 (pcs)';
+    delivMonthHeaderRow[getColIdx(colSisaOsKg)] = 'Kombinasi K200+K275 (kg)';
+    delivMonthHeaderRow[getColIdx(colOtherPcs)] = 'Lainnya (pcs)';
+    delivMonthHeaderRow[getColIdx(colOtherKg)] = 'Lainnya (kg)';
     sheetData.push(delivMonthHeaderRow);
 
     const firstDelivMonthExcelRow = sheetData.length + 1;
@@ -2701,6 +2724,8 @@ export function buildSalesOrderWorksheet(
     let dmK200Kg = 0;
     let dmK275Pcs = 0;
     let dmK275Kg = 0;
+    let dmComboPcs = 0;
+    let dmComboKg = 0;
     let dmOtherPcs = 0;
     let dmOtherKg = 0;
 
@@ -2716,19 +2741,32 @@ export function buildSalesOrderWorksheet(
         dmK200Kg += b.k200Kg;
         dmK275Pcs += b.k275Pcs;
         dmK275Kg += b.k275Kg;
+        dmComboPcs += b.comboPcs;
+        dmComboKg += b.comboKg;
         dmOtherPcs += b.otherPcs;
         dmOtherKg += b.otherKg;
 
+        const rowNum = sheetData.length + 1;
         const row: any[] = Array(totalCols).fill('');
         row[labelColIdx] = b.label;
-        row[getColIdx(colQtyPcs)] = { t: 'n', v: b.totalPcs, z: '#,##0' };
-        row[getColIdx(colQtyKg)] = { t: 'n', v: b.totalKg, z: '#,##0' };
+        row[getColIdx(colQtyPcs)] = fNum(
+          `${colPlanPcs}${rowNum}+${colDelivPcs}${rowNum}+${colSisaOsPcs}${rowNum}+${colOtherPcs}${rowNum}`,
+          b.totalPcs,
+          '#,##0'
+        );
+        row[getColIdx(colQtyKg)] = fNum(
+          `${colPlanKg}${rowNum}+${colDelivKg}${rowNum}+${colSisaOsKg}${rowNum}+${colOtherKg}${rowNum}`,
+          b.totalKg,
+          '#,##0'
+        );
         row[getColIdx(colPlanPcs)] = { t: 'n', v: b.k200Pcs, z: '#,##0' };
         row[getColIdx(colPlanKg)] = { t: 'n', v: b.k200Kg, z: '#,##0' };
         row[getColIdx(colDelivPcs)] = { t: 'n', v: b.k275Pcs, z: '#,##0' };
         row[getColIdx(colDelivKg)] = { t: 'n', v: b.k275Kg, z: '#,##0' };
-        row[getColIdx(colSisaOsPcs)] = { t: 'n', v: b.otherPcs, z: '#,##0' };
-        row[getColIdx(colSisaOsKg)] = { t: 'n', v: b.otherKg, z: '#,##0' };
+        row[getColIdx(colSisaOsPcs)] = { t: 'n', v: b.comboPcs, z: '#,##0' };
+        row[getColIdx(colSisaOsKg)] = { t: 'n', v: b.comboKg, z: '#,##0' };
+        row[getColIdx(colOtherPcs)] = { t: 'n', v: b.otherPcs, z: '#,##0' };
+        row[getColIdx(colOtherKg)] = { t: 'n', v: b.otherKg, z: '#,##0' };
         sheetData.push(row);
       });
     }
@@ -2743,10 +2781,12 @@ export function buildSalesOrderWorksheet(
       delivMonthTotalRow[getColIdx(colPlanKg)] = fNum(`SUM(${colPlanKg}${firstDelivMonthExcelRow}:${colPlanKg}${lastDelivMonthExcelRow})`, dmK200Kg, '#,##0');
       delivMonthTotalRow[getColIdx(colDelivPcs)] = fNum(`SUM(${colDelivPcs}${firstDelivMonthExcelRow}:${colDelivPcs}${lastDelivMonthExcelRow})`, dmK275Pcs, '#,##0');
       delivMonthTotalRow[getColIdx(colDelivKg)] = fNum(`SUM(${colDelivKg}${firstDelivMonthExcelRow}:${colDelivKg}${lastDelivMonthExcelRow})`, dmK275Kg, '#,##0');
-      delivMonthTotalRow[getColIdx(colSisaOsPcs)] = fNum(`SUM(${colSisaOsPcs}${firstDelivMonthExcelRow}:${colSisaOsPcs}${lastDelivMonthExcelRow})`, dmOtherPcs, '#,##0');
-      delivMonthTotalRow[getColIdx(colSisaOsKg)] = fNum(`SUM(${colSisaOsKg}${firstDelivMonthExcelRow}:${colSisaOsKg}${lastDelivMonthExcelRow})`, dmOtherKg, '#,##0');
+      delivMonthTotalRow[getColIdx(colSisaOsPcs)] = fNum(`SUM(${colSisaOsPcs}${firstDelivMonthExcelRow}:${colSisaOsPcs}${lastDelivMonthExcelRow})`, dmComboPcs, '#,##0');
+      delivMonthTotalRow[getColIdx(colSisaOsKg)] = fNum(`SUM(${colSisaOsKg}${firstDelivMonthExcelRow}:${colSisaOsKg}${lastDelivMonthExcelRow})`, dmComboKg, '#,##0');
+      delivMonthTotalRow[getColIdx(colOtherPcs)] = fNum(`SUM(${colOtherPcs}${firstDelivMonthExcelRow}:${colOtherPcs}${lastDelivMonthExcelRow})`, dmOtherPcs, '#,##0');
+      delivMonthTotalRow[getColIdx(colOtherKg)] = fNum(`SUM(${colOtherKg}${firstDelivMonthExcelRow}:${colOtherKg}${lastDelivMonthExcelRow})`, dmOtherKg, '#,##0');
     } else {
-      [colQtyPcs, colQtyKg, colPlanPcs, colPlanKg, colDelivPcs, colDelivKg, colSisaOsPcs, colSisaOsKg].forEach((c) => {
+      [colQtyPcs, colQtyKg, colPlanPcs, colPlanKg, colDelivPcs, colDelivKg, colSisaOsPcs, colSisaOsKg, colOtherPcs, colOtherKg].forEach((c) => {
         delivMonthTotalRow[getColIdx(c)] = { t: 'n', v: 0, z: '#,##0' };
       });
     }
@@ -2775,10 +2815,10 @@ export function buildSalesOrderWorksheet(
         { wch: 16 }, // N: Planning (kg)
         { wch: 16 }, // O: Delivery (pcs)
         { wch: 16 }, // P: Delivery (kg)
-        { wch: 16 }, // Q: Sisa OS (pcs)
-        { wch: 16 }, // R: Sisa OS (kg)
-        { wch: 14 }, // S: Harga
-        { wch: 14 }, // T: Rp/Kg
+        { wch: 24 }, // Q: Sisa OS (pcs) / Kombinasi
+        { wch: 24 }, // R: Sisa OS (kg) / Kombinasi
+        { wch: 15 }, // S: Harga / Lainnya
+        { wch: 15 }, // T: Rp/Kg / Lainnya
       ];
     } else {
       worksheet['!cols'] = [
@@ -2792,20 +2832,20 @@ export function buildSalesOrderWorksheet(
         { wch: 10 }, // H: L
         { wch: 20 }, // I: Artikel
         { wch: 44 }, // J: Item Name (cukup lebar untuk item & label ringkasan)
-        { wch: 16 }, // K: PO QTY (pcs)
-        { wch: 16 }, // L: PO Weight (kg)
+        { wch: 17 }, // K: PO QTY (pcs)
+        { wch: 17 }, // L: PO Weight (kg)
         { wch: 16 }, // M: Planning Date
-        { wch: 16 }, // N: Planning (pcs)
-        { wch: 16 }, // O: Planning (kg)
+        { wch: 17 }, // N: Planning (pcs)
+        { wch: 17 }, // O: Planning (kg)
         { wch: 18 }, // P: Remarks
         { wch: 20 }, // Q: Actual Delivery Date
         { wch: 18 }, // R: No SJ
-        { wch: 16 }, // S: Delivery (pcs)
-        { wch: 16 }, // T: Delivery (kg)
-        { wch: 16 }, // U: Sisa OS (pcs)
-        { wch: 16 }, // V: Sisa OS (kg)
-        { wch: 14 }, // W: Harga
-        { wch: 14 }, // X: Rp/Kg
+        { wch: 17 }, // S: Delivery (pcs)
+        { wch: 17 }, // T: Delivery (kg)
+        { wch: 24 }, // U: Sisa OS (pcs) / Kombinasi
+        { wch: 24 }, // V: Sisa OS (kg) / Kombinasi
+        { wch: 15 }, // W: Harga / Lainnya
+        { wch: 15 }, // X: Rp/Kg / Lainnya
       ];
     }
   } else if (isCombinedMaster) {
@@ -2820,16 +2860,16 @@ export function buildSalesOrderWorksheet(
         { wch: 10 }, // G: L
         { wch: 20 }, // H: Artikel
         { wch: 44 }, // I: Item Name (cukup lebar untuk item & label ringkasan)
-        { wch: 16 }, // J: PO QTY (pcs)
-        { wch: 16 }, // K: PO Weight (kg)
-        { wch: 16 }, // L: Planning (pcs)
-        { wch: 16 }, // M: Planning (kg)
-        { wch: 16 }, // N: Delivery (pcs)
-        { wch: 16 }, // O: Delivery (kg)
-        { wch: 16 }, // P: Sisa OS (pcs)
-        { wch: 16 }, // Q: Sisa OS (kg)
-        { wch: 14 }, // R: Harga
-        { wch: 14 }, // S: Rp/Kg
+        { wch: 17 }, // J: PO QTY (pcs)
+        { wch: 17 }, // K: PO Weight (kg)
+        { wch: 17 }, // L: Planning (pcs)
+        { wch: 17 }, // M: Planning (kg)
+        { wch: 17 }, // N: Delivery (pcs)
+        { wch: 17 }, // O: Delivery (kg)
+        { wch: 24 }, // P: Sisa OS (pcs) / Kombinasi
+        { wch: 24 }, // Q: Sisa OS (kg) / Kombinasi
+        { wch: 15 }, // R: Harga / Lainnya
+        { wch: 15 }, // S: Rp/Kg / Lainnya
       ];
     } else {
       worksheet['!cols'] = [
@@ -2842,20 +2882,20 @@ export function buildSalesOrderWorksheet(
         { wch: 10 }, // G: L
         { wch: 20 }, // H: Artikel
         { wch: 44 }, // I: Item Name (cukup lebar untuk item & label ringkasan)
-        { wch: 16 }, // J: PO QTY (pcs)
-        { wch: 16 }, // K: PO Weight (kg)
+        { wch: 17 }, // J: PO QTY (pcs)
+        { wch: 17 }, // K: PO Weight (kg)
         { wch: 16 }, // L: Planning Date
-        { wch: 16 }, // M: Planning (pcs)
-        { wch: 16 }, // N: Planning (kg)
+        { wch: 17 }, // M: Planning (pcs)
+        { wch: 17 }, // N: Planning (kg)
         { wch: 18 }, // O: Remarks
         { wch: 20 }, // P: Actual Delivery Date
         { wch: 18 }, // Q: No SJ
-        { wch: 16 }, // R: Delivery (pcs)
-        { wch: 16 }, // S: Delivery (kg)
-        { wch: 16 }, // T: Sisa OS (pcs)
-        { wch: 16 }, // U: Sisa OS (kg)
-        { wch: 14 }, // V: Harga
-        { wch: 14 }, // W: Rp/Kg
+        { wch: 17 }, // R: Delivery (pcs)
+        { wch: 17 }, // S: Delivery (kg)
+        { wch: 24 }, // T: Sisa OS (pcs) / Kombinasi
+        { wch: 24 }, // U: Sisa OS (kg) / Kombinasi
+        { wch: 15 }, // V: Harga / Lainnya
+        { wch: 15 }, // W: Rp/Kg / Lainnya
       ];
     }
   } else {
@@ -2870,16 +2910,16 @@ export function buildSalesOrderWorksheet(
         { wch: 10 }, // F: L
         { wch: 20 }, // G: Artikel
         { wch: 44 }, // H: Item Name (cukup lebar untuk item & label ringkasan)
-        { wch: 16 }, // I: PO QTY (pcs)
-        { wch: 16 }, // J: PO Weight (kg)
-        { wch: 16 }, // K: Planning (pcs)
-        { wch: 16 }, // L: Planning (kg)
-        { wch: 16 }, // M: Delivery (pcs)
-        { wch: 16 }, // N: Delivery (kg)
-        { wch: 16 }, // O: Sisa OS (pcs)
-        { wch: 16 }, // P: Sisa OS (kg)
-        { wch: 14 }, // Q: Harga
-        { wch: 14 }, // R: Rp/Kg
+        { wch: 17 }, // I: PO QTY (pcs)
+        { wch: 17 }, // J: PO Weight (kg)
+        { wch: 17 }, // K: Planning (pcs)
+        { wch: 17 }, // L: Planning (kg)
+        { wch: 17 }, // M: Delivery (pcs)
+        { wch: 17 }, // N: Delivery (kg)
+        { wch: 24 }, // O: Sisa OS (pcs) / Kombinasi
+        { wch: 24 }, // P: Sisa OS (kg) / Kombinasi
+        { wch: 15 }, // Q: Harga / Lainnya
+        { wch: 15 }, // R: Rp/Kg / Lainnya
       ];
     } else {
       worksheet['!cols'] = [
@@ -2891,20 +2931,20 @@ export function buildSalesOrderWorksheet(
         { wch: 10 }, // F: L
         { wch: 20 }, // G: Artikel
         { wch: 44 }, // H: Item Name (cukup lebar untuk item & label ringkasan)
-        { wch: 16 }, // I: PO QTY (pcs)
-        { wch: 16 }, // J: PO Weight (kg)
+        { wch: 17 }, // I: PO QTY (pcs)
+        { wch: 17 }, // J: PO Weight (kg)
         { wch: 16 }, // K: Planning Date
-        { wch: 16 }, // L: Planning (pcs)
-        { wch: 16 }, // M: Planning (kg)
+        { wch: 17 }, // L: Planning (pcs)
+        { wch: 17 }, // M: Planning (kg)
         { wch: 18 }, // N: Remarks
         { wch: 20 }, // O: Actual Delivery Date
         { wch: 18 }, // P: No SJ
-        { wch: 16 }, // Q: Delivery (pcs)
-        { wch: 16 }, // R: Delivery (kg)
-        { wch: 16 }, // S: Sisa OS (pcs)
-        { wch: 16 }, // T: Sisa OS (kg)
-        { wch: 14 }, // U: Harga
-        { wch: 14 }, // V: Rp/Kg
+        { wch: 17 }, // Q: Delivery (pcs)
+        { wch: 17 }, // R: Delivery (kg)
+        { wch: 24 }, // S: Sisa OS (pcs) / Kombinasi
+        { wch: 24 }, // T: Sisa OS (kg) / Kombinasi
+        { wch: 15 }, // U: Harga / Lainnya
+        { wch: 15 }, // V: Rp/Kg / Lainnya
       ];
     }
   }
